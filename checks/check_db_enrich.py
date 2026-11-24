@@ -9,7 +9,7 @@ import os
 import re
 import sqlite3
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +39,8 @@ def strings(obj):
 assert DB.is_file(), f"no database at {DB}: run the pipeline first"
 con = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)
 con.row_factory = sqlite3.Row
+assert "enrichment" in [c[1] for c in con.execute("PRAGMA table_info(events)")], \
+    "database predates the enrichment column; run the pipeline"
 
 run = con.execute("SELECT * FROM runs WHERE stage = 'enrich' "
                   "ORDER BY started_at DESC, id DESC LIMIT 1").fetchone()
@@ -48,7 +50,7 @@ for k in ("model", "temperature", "budget", "stats"):
     assert k in meta, f"enrich run meta lacks {k!r}"
 assert meta["model"] and meta["temperature"] is not None, "enrich meta: model/temperature empty"
 
-rows = con.execute("SELECT id, source_id, data FROM events WHERE run_id = ?",
+rows = con.execute("SELECT id, source_id, data, enrichment FROM events WHERE run_id = ?",
                    (run["id"],)).fetchall()
 con.close()
 events = [json.loads(r["data"]) for r in rows]
@@ -56,6 +58,57 @@ assert all(r["source_id"] == e.get("source_id") for r, e in zip(rows, events)), 
     "events.source_id column differs from the data JSON"
 assert len({r["id"] for r in rows}) == len(rows), "duplicate event ids in the enrich run"
 assert run["input"] == len(rows), f"runs.input {run['input']} != {len(rows)} stored events"
+
+# Nothing upcoming may disappear in enrich: every upcoming item of every source
+# fixture is stored, enriched or not (past items are only counted in stats).
+status = [r["enrichment"] or "enriched" for r in rows]
+STATUSES = ("enriched", "not_enriched_budget", "not_enriched_failed", "not_enriched_limit")
+assert all(st in STATUSES for st in status), "unknown enrichment status"
+
+
+def _dt(value):
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def upcoming(item, now):
+    """Same rule as enrich: an unparsable start counts as upcoming."""
+    start = _dt(item.get("start"))
+    if start is None:
+        return True
+    return ((_dt(item.get("end")) if item.get("end") else None) or start) >= now
+
+
+now = datetime.now(timezone.utc)
+stored = {(e.get("source_url"), e.get("start") or "") for e in events}
+for name in ("hamar_kommune", "ticketmaster", "kulturradar"):
+    fx = ROOT / "fixtures" / f"{name}.json"
+    if not fx.is_file():
+        continue
+    for item in json.loads(fx.read_text(encoding="utf-8")):
+        if upcoming(item, now):
+            assert (item["url"], item.get("start") or "") in stored, \
+                f"upcoming {name} item missing from the database: {item['url']}"
+
+# Counts agree with the stats in runs.meta (= out/run.json).
+stats = meta["stats"]
+by = {}
+for e, st in zip(events, status):
+    k = (st, e.get("source_id"))
+    by[k] = by.get(k, 0) + 1
+others = ("ticketmaster", "kulturradar")
+assert sum(n for (st, sid), n in by.items() if st == "enriched" and sid not in others) \
+    == stats["events"], "enriched Hamar events != stats.events"
+for sid in others:
+    assert by.get(("enriched", sid), 0) == stats.get(f"{sid}_events", 0), \
+        f"enriched {sid} events != stats.{sid}_events"
+budget = {sid: n for (st, sid), n in by.items() if st == "not_enriched_budget"}
+assert budget == stats["not_enriched_budget"], \
+    f"not_enriched_budget per source {budget} != stats {stats['not_enriched_budget']}"
+assert sum(n for (st, _), n in by.items() if st == "not_enriched_failed") == stats["failed"], \
+    "not_enriched_failed events != stats.failed"
 
 def usable_start(e):
     try:
@@ -66,12 +119,19 @@ def usable_start(e):
 
 
 raw = {r["url"] for r in json.loads(FIXTURE.read_text(encoding="utf-8"))}
-hamar = [e for e in events if e.get("source_id") == SOURCE_ID]
+# Every stored Hamar event (enriched or not) comes from the fixture.
+for e, st in zip(events, status):
+    if e.get("source_id") == SOURCE_ID:
+        assert e["source_url"] in raw, f"event not traceable to fixture: {e['source_url']}"
+# The export rules concern ENRICHED events only (only those reach out/events.json):
+# good = exportable, bad = unparsable start, counted in unparsable_start_not_exported.
+# The >= 5 gate is on enriched Hamar events, as in eval/check_enrich.py, so
+# `--limit` below 5 fails here exactly as it fails there.
+hamar = [e for e, st in zip(events, status)
+         if e.get("source_id") == SOURCE_ID and st == "enriched"]
 good = [e for e in hamar if usable_start(e)]
 bad = [e for e in hamar if not usable_start(e)]
-assert len(good) >= 5, f"expected >= 5 {SOURCE_ID} events, got {len(good)}"
-for e in good:
-    assert e["source_url"] in raw, f"event not traceable to fixture: {e['source_url']}"
+assert len(good) >= 5, f"expected >= 5 enriched {SOURCE_ID} events, got {len(good)}"
 # An unparsable start may be stored (it is published as skipped later) but must
 # stay out of out/events.json, whose eval/ checks parse every start.
 assert meta["stats"].get("unparsable_start_not_exported", 0) == len(bad), \

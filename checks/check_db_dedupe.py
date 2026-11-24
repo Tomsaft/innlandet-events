@@ -61,6 +61,8 @@ assert report["removed"] == 1, f"report.removed should be 1, got {report['remove
 assert DB.is_file(), f"no database at {DB}: run the pipeline first"
 con = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)
 con.row_factory = sqlite3.Row
+assert "enrichment" in [c[1] for c in con.execute("PRAGMA table_info(events)")], \
+    "database predates the enrichment column; run the pipeline"
 run = con.execute("SELECT * FROM runs WHERE stage = 'dedupe' "
                   "ORDER BY started_at DESC, id DESC LIMIT 1").fetchone()
 assert run, "no 'dedupe' run in the database"
@@ -73,10 +75,20 @@ overrides = json.loads(run["meta"] or "{}").get("overrides") or []
 
 src = {r["id"]: json.loads(r["data"]) for r in con.execute(
     "SELECT id, data FROM events WHERE run_id = ? AND feed = 'main' ORDER BY position", (rid,))}
-# The input is the Hamar part of the enrich run it names.
+status = {r["id"]: r["enrichment"] or "enriched" for r in con.execute(
+    "SELECT id, enrichment FROM events WHERE run_id = ? AND feed = 'main'", (rid,))}
+# The input is the Hamar part of the enrich run it names (same data and status).
 enriched = {r["id"]: json.loads(r["data"]) for r in con.execute(
     "SELECT id, data FROM events WHERE run_id = ? AND feed = 'main'", (run["source_run_id"],))}
 assert src == enriched, "dedupe input differs from its enrich run's Hamar events"
+src_status = {r["id"]: r["enrichment"] or "enriched" for r in con.execute(
+    "SELECT id, enrichment FROM events WHERE run_id = ? AND feed = 'main'",
+    (run["source_run_id"],))}
+assert status == src_status, "dedupe input enrichment status differs from its enrich run"
+# Not enriched (no LLM summary): stored, accounted for, never deduped or published.
+unenriched = {i for i, st in status.items() if st != "enriched"}
+assert all(st in ("enriched", "not_enriched_budget", "not_enriched_failed",
+                  "not_enriched_limit") for st in status.values()), "unknown enrichment status"
 assert all(e.get("source_id") == "hamar_kommune" for e in src.values()), "non-Hamar input"
 
 out = {r["event_id"]: json.loads(r["data"]) for r in con.execute(
@@ -128,7 +140,7 @@ for eid in bad:
     except (KeyError, TypeError, ValueError):
         pass
 for eid, e in src.items():
-    if eid not in bad:
+    if eid not in bad and eid not in unenriched:
         key(e)                         # every other input has a usable start
 assert len(dropped) == len(set(dropped)), "an event is dropped twice"
 assert set(dropped) <= set(src), "dropped id not in the input"
@@ -136,8 +148,11 @@ assert set(out) <= set(src), "published event not traceable to the input"
 for eid, e in out.items():             # dedupe never changes an event it keeps
     assert e == src[eid], f"published data of {eid} differs from its input"
 assert not set(dropped) & set(out), "an event is both published and dropped"
-assert len(out) + len(dropped) == len(src), \
-    f"kept {len(out)} + dropped {len(dropped)} != input {len(src)}"
+assert not unenriched & (set(out) | set(dropped) | bad), \
+    "a not-enriched event was published, dropped or skipped"
+assert len(out) + len(dropped) + len(unenriched) == len(src), \
+    f"kept {len(out)} + dropped {len(dropped)} + not enriched {len(unenriched)} " \
+    f"!= input {len(src)}"
 for d in decisions:
     assert d["kept_id"] in out, f"{d['dropped_id']} dropped into unpublished {d['kept_id']}"
     assert d["rule"] in ("exact_key", "admin_merge"), f"unknown dedupe rule {d['rule']}"
@@ -178,7 +193,8 @@ for k, ids in by_key.items():
             assert any(frozenset((p, q)) in splits for p in cluster[x] for q in cluster[y]), \
                 f"duplicate key left in output without a split override: {x}, {y}"
 if not overrides:
-    assert len(out) == len({key(e) for i, e in src.items() if i not in bad}) + len(bad), \
+    assert len(out) == len({key(e) for i, e in src.items()
+                            if i not in bad and i not in unenriched}) + len(bad), \
         "over- or under-merged vs unique keys in input"
 
 assert run["input"] == len(src) and run["output"] == len(out), "runs input/output wrong"

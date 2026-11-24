@@ -32,9 +32,14 @@ CONTENT_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/c
                  ".webp": "image/webp"}
 
 
-def load_events() -> list[dict]:
+def load_events(show_unenriched: bool = False) -> list[dict]:
     """Upcoming events from the latest published run in the database, soonest
-    first. Read-only connection: never creates or changes anything (MCP too)."""
+    first. Read-only connection: never creates or changes anything (MCP too).
+
+    Events the LLM did not enrich (no summaries or category) are not published,
+    so they are left out; show_unenriched=True (config/web.yaml) adds them from
+    the same run's input. The MCP server always uses the default (False).
+    """
     try:
         conn = db.connect(readonly=True)
     except db.NoData:
@@ -43,7 +48,13 @@ def load_events() -> list[dict]:
         run = db.latest_published_run(conn)
         if run is None:
             raise ServiceError(NO_EVENTS)
-        events = [p["data"] for p in db.published(conn, run["id"])]
+        # (public id, event): published events keep their usual id; a not-enriched
+        # event uses its stored id, which carries the -2/-3 suffix if its link and
+        # start repeat an enriched event's, so ids never collide.
+        events = [(event_id(p["data"]), p["data"]) for p in db.published(conn, run["id"])]
+        if show_unenriched:
+            events += [(r["id"], r["data"]) for r in db.run_events(conn, run["id"])
+                       if not db.is_enriched(r)]
     finally:
         conn.close()
     addresses = {}
@@ -54,7 +65,7 @@ def load_events() -> list[dict]:
 
     now = datetime.now(timezone.utc)
     out = []
-    for e in events:
+    for eid, e in events:
         try:
             start = datetime.fromisoformat(e["start"])
             end = datetime.fromisoformat(e["end"]) if e.get("end") else start
@@ -70,7 +81,7 @@ def load_events() -> list[dict]:
         if end < now:
             continue
         out.append({
-            "id": event_id(e), "title": e["title"], "start": e["start"],
+            "id": eid, "title": e["title"], "start": e["start"],
             "end": e.get("end"), "time_known": time_known, "venue": e["venue"],
             "address": addresses.get(e["source_url"], ""),
             "municipality": e.get("municipality", ""), "category": e.get("category", ""),
@@ -84,15 +95,19 @@ def load_events() -> list[dict]:
 
 
 class App:
-    def __init__(self, cfg: dict):
+    def __init__(self, cfg: dict, show_unenriched: bool | None = None):
+        """show_unenriched: None = config/web.yaml's value (web page); the MCP
+        server passes False, so its tools never see not-enriched events."""
         self.cfg = cfg
+        self.show_unenriched = (bool(cfg.get("show_unenriched")) if show_unenriched is None
+                                else show_unenriched)
         self.entur = Entur(cfg["entur"]["client_name"], cfg["focus"])
         self.yr = Yr()
         self._places: dict[str, dict] = {}
         self._lock = threading.Lock()
 
     def event(self, eid: str) -> dict:
-        for e in load_events():
+        for e in load_events(self.show_unenriched):
             if e["id"] == eid:
                 return e
         raise LookupError(eid)
@@ -279,7 +294,7 @@ def make_handler(app: App, admin: Admin | None = None):
                                       "entur": app.cfg["entur"]["enabled"],
                                       "yr": app.cfg["yr"]["enabled"]})
                 if parts == ["api", "events"]:
-                    return self.json(load_events())
+                    return self.json(load_events(app.show_unenriched))
                 if parts == ["api", "places"]:
                     return self.json(app.entur.places(q.get("q", "")) if q.get("q") else [])
                 if len(parts) == 4 and parts[:2] == ["api", "event"]:

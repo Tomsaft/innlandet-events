@@ -11,6 +11,11 @@ entur:
 yr:
   enabled: true      # MET Norway Locationforecast; needs CRAWLER_CONTACT
 
+# Events the LLM did not enrich (budget stop, failed reply, --limit) are stored
+# but have no summaries or category. false = the public page leaves them out
+# (the MCP server always does).
+show_unenriched: false
+
 # Fixed starting points offered as one-click buttons (docs/plan.md, Travel).
 # Users can also search for any stop or address; nothing they pick is stored.
 origins:

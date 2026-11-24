@@ -125,7 +125,7 @@
     overrides: "No overrides yet.",
     log: "No admin actions logged yet.",
   };
-  const S = { tab: "merged", q: "", reqSeq: 0, jumpTo: null, flash: "" };
+  const S = { tab: "merged", q: "", reqSeq: 0, jumpTo: null, flash: "", evFilter: "all" };
 
   // ---------- views ----------
 
@@ -196,8 +196,9 @@
   const COUNT_LABELS = [
     ["input", "Input events"], ["published", "Published"], ["merged", "Merged"],
     ["near_miss", "Near misses"], ["skipped", "Skipped"], ["overrides_active", "Active overrides"],
-    ["overrides_conflict", "Override conflicts"],
+    ["overrides_conflict", "Override conflicts"], ["not_enriched", "Not enriched"],
   ];
+  const REASON_TEXT = { budget: "AI budget ran out", failed: "AI reply failed", limit: "skipped by --limit" };
 
   async function loadSummary() {
     const errEl = $("summary-error");
@@ -229,6 +230,16 @@
         return h("div", { class: "a-count-conflict" + (bad ? " is-bad" : "") },
           h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }),
           bad ? h("dd", { class: "a-count-hint", text: "corrections that the latest data could not apply; see Overrides" }) : null);
+      }
+      if (k === "not_enriched") {
+        // Informational: stored but not public. Neutral style, never red.
+        const by = c.not_enriched_by_reason && typeof c.not_enriched_by_reason === "object" ? c.not_enriched_by_reason : {};
+        const parts = Object.entries(by).filter(([, n]) => Number(n) > 0)
+          .map(([r, n]) => `${REASON_TEXT[r] || r}: ${n}`);
+        return h("div", { class: "a-count-info" },
+          h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }),
+          h("dd", { class: "a-count-hint", text: "stored, but not enriched by the AI (budget ran out, reply failed or --limit), so not published" }),
+          parts.length ? h("dd", { class: "a-count-hint a-count-break", text: parts.join(" · ") }) : null);
       }
       return h("div", {}, h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }));
     }));
@@ -315,8 +326,10 @@
           text: S.q && SEARCHABLE.has(tab) ? `Nothing matches “${S.q}”.` : EMPTY[tab] })].filter(Boolean));
       } else {
         const render = { events: renderEvents, overrides: renderOverrides, log: renderLog }[tab] || renderDecisions;
-        panel.replaceChildren(...[flash].filter(Boolean), h("p", { class: "muted small", text: `${items.length} item${items.length === 1 ? "" : "s"}` }),
-          render(items, tab));
+        // All events renders its own count line (it depends on the status filter).
+        const count = tab === "events" ? null
+          : h("p", { class: "muted small", text: `${items.length} item${items.length === 1 ? "" : "s"}` });
+        panel.replaceChildren(...[flash, count].filter(Boolean), render(items, tab));
         if (S.jumpTo !== null && tab === "events") focusEvent(S.jumpTo);
       }
     } catch (ex) {
@@ -559,16 +572,25 @@
 
   // ---------- All events ----------
 
-  const STATUS_CLASS = { published: "b-published", merged: "b-merged", skipped: "b-skipped" };
+  const STATUS_CLASS = { published: "b-published", merged: "b-merged", skipped: "b-skipped", not_enriched: "b-info" };
+  const STATUS_TEXT = { published: "Published", merged: "Merged", skipped: "Skipped", not_enriched: "Not enriched" };
+  const FILTERS = ["all", "published", "merged", "skipped", "not_enriched"];
+  let applyEventFilter = null; // set by renderEvents; used by focusEvent
 
   function renderEvents(items) {
     const titles = new Map(items.map((e) => [String(e.id), e.title]));
-    return h("ul", { class: "a-list", role: "list" }, items.map((ev) => {
+    const counts = { all: items.length };
+    for (const ev of items) counts[ev.status] = (counts[ev.status] || 0) + 1;
+    if (!FILTERS.includes(S.evFilter)) S.evFilter = "all";
+
+    const rows = items.map((ev) => {
       const status = ev.status || "unknown";
       const where = [ev.venue, ev.municipality].filter(Boolean).join(", ");
-      const row = h("li", { class: "a-row", id: "ev-" + ev.id, tabindex: "-1" },
+      let statusText = STATUS_TEXT[status] || status;
+      if (status === "not_enriched" && ev.reason) statusText += ": " + (REASON_TEXT[ev.reason] || ev.reason);
+      const row = h("li", { class: "a-row", id: "ev-" + ev.id, tabindex: "-1", "data-status": status },
         h("div", { class: "a-row-top" },
-          badge(STATUS_CLASS[status] || "b-rule", status),
+          badge(STATUS_CLASS[status] || "b-rule", statusText),
           ev.cancelled ? badge("b-cancel", "Cancelled") : null,
           h("span", { class: "a-row-title", text: ev.title || "(untitled)" })),
         h("div", { class: "a-row-meta" },
@@ -581,13 +603,42 @@
             tTitle ? `${tTitle} (ID ${target})` : `ID ${target}`)));
       }
       return row;
-    }));
+    });
+
+    const shown = h("p", { class: "muted small", role: "status" });
+    const empty = h("p", { class: "a-empty", hidden: true });
+    const buttons = FILTERS.map((f) => h("button", {
+      type: "button", "data-filter": f, "aria-pressed": f === S.evFilter ? "true" : "false",
+      onclick: () => apply(f, true),
+    }, `${f === "all" ? "All" : STATUS_TEXT[f]} (${counts[f] || 0})`));
+    // Filtering only toggles `hidden` on rows that already exist: no re-render.
+    function apply(f, user) {
+      S.evFilter = f;
+      let n = 0;
+      for (const r of rows) {
+        const on = f === "all" || r.dataset.status === f;
+        r.hidden = !on;
+        if (on) n++;
+      }
+      for (const b of buttons) b.setAttribute("aria-pressed", b.dataset.filter === f ? "true" : "false");
+      shown.textContent = f === "all" ? `${items.length} event${items.length === 1 ? "" : "s"}`
+        : `Showing ${n} of ${items.length} events`;
+      empty.textContent = `No events with status “${STATUS_TEXT[f] || f}” in this list.`;
+      empty.hidden = n > 0;
+      if (user) announce(shown.textContent);
+    }
+    applyEventFilter = apply;
+    const bar = h("div", { class: "a-filter", role: "group", "aria-label": "Filter by status" }, buttons);
+    const list = h("ul", { class: "a-list", role: "list" }, rows);
+    apply(S.evFilter, false);
+    return h("div", {}, bar, shown, empty, list);
   }
 
   function focusEvent(id) {
     S.jumpTo = null;
     const el = document.getElementById("ev-" + id);
     if (!el) { announce(`Event ${id} is not in the list.`); return false; }
+    if (el.hidden && applyEventFilter) applyEventFilter("all", false); // target hidden by the status filter
     document.querySelectorAll(".a-row.is-target").forEach((n) => n.classList.remove("is-target"));
     el.classList.add("is-target");
     el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -620,12 +671,13 @@
 
   function renderOverrides(items) {
     return h("ul", { class: "a-list", role: "list" }, items.map((ov) => {
-      const row = h("li", { class: "a-row" + (ov.stale ? " is-stale" : "") + (ov.conflict ? " is-conflict" : "") },
+      const row = h("li", { class: "a-row" + (ov.stale ? " is-stale" : "") + (ov.conflict ? " is-conflict" : "") + (ov.inactive_reason ? " is-inactive" : "") },
         h("div", { class: "a-row-top" },
           badge("b-override", KIND_TEXT[ov.kind] || String(ov.kind)),
           ov.active ? badge("b-active", "active") : badge("b-revoked", "revoked"),
           ov.stale ? badge("b-stale", "Stale — event no longer in the latest data") : null,
           ov.conflict ? badge("b-conflict", "Conflict") : null,
+          ov.inactive_reason ? badge("b-inactive", "Inactive — " + String(ov.inactive_reason)) : null,
           h("span", { class: "a-row-meta", text: `#${ov.id} · created ${fmtDate(ov.created_at)}` +
             (ov.revoked_at ? ` · revoked ${fmtDate(ov.revoked_at)}` : "") })),
         ov.conflict ? h("p", { class: "a-conflict" }, h("strong", { text: "Could not be applied in the latest run: " }), String(ov.conflict)) : null,

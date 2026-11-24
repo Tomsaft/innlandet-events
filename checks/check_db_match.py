@@ -39,6 +39,8 @@ def strings(obj):
 assert DB.is_file(), f"no database at {DB}: run the pipeline first"
 con = sqlite3.connect(f"file:{DB.as_posix()}?mode=ro", uri=True)
 con.row_factory = sqlite3.Row
+assert "enrichment" in [c[1] for c in con.execute("PRAGMA table_info(events)")], \
+    "database predates the enrichment column; run the pipeline"
 run = con.execute("SELECT * FROM runs WHERE stage IN ('match', 'rebuild') "
                   "ORDER BY started_at DESC, id DESC LIMIT 1").fetchone()
 assert run, "no 'match' or 'rebuild' run in the database"
@@ -54,11 +56,21 @@ input_data = {r["id"]: json.loads(r["data"]) for r in con.execute(
     "SELECT id, data FROM events WHERE run_id = ?", (rid,))}
 feed = {r["id"]: r["feed"] for r in con.execute(
     "SELECT id, feed FROM events WHERE run_id = ?", (rid,))}
+status = {r["id"]: r["enrichment"] or "enriched" for r in con.execute(
+    "SELECT id, enrichment FROM events WHERE run_id = ?", (rid,))}
+src_status = {r["id"]: r["enrichment"] or "enriched" for r in con.execute(
+    "SELECT id, enrichment FROM events WHERE run_id = ?", (run["source_run_id"],))}
 inputs = list(input_data)
 enriched_data = {r["id"]: json.loads(r["data"]) for r in con.execute(
     "SELECT id, data FROM events WHERE run_id = ?", (run["source_run_id"],))}
 enriched = set(enriched_data)
 assert input_data == enriched_data, "run input data differs from its enrich run"
+assert status == src_status, "run input enrichment status differs from its enrich run"
+# Three-way accounting: every input is published, merged into a published event,
+# or recorded as not enriched (stored, never deduped, matched or published).
+unenriched = {i for i, st in status.items() if st != "enriched"}
+assert all(st in ("enriched", "not_enriched_budget", "not_enriched_failed",
+                  "not_enriched_limit") for st in status.values()), "unknown enrichment status"
 published = {r["event_id"]: json.loads(r["data"]) for r in con.execute(
     "SELECT event_id, data FROM published WHERE run_id = ?", (rid,))}
 decisions = [dict(r) for r in con.execute("SELECT * FROM decisions WHERE run_id = ?", (rid,))]
@@ -172,7 +184,10 @@ def final(eid):
     return path[-1]
 
 
-finals = {eid: final(eid) for eid in inputs}
+assert not unenriched & set(published), "a not-enriched event was published"
+assert not unenriched & {x for d in decisions for x in (d["kept_id"], d["dropped_id"])}, \
+    "a not-enriched event took part in dedupe/match"
+finals = {eid: final(eid) for eid in inputs if eid not in unenriched}
 
 # An admin_merge must come from the override it cites: kept and dropped end in
 # the same published event as that override's a and b (not just any merge).
@@ -186,8 +201,9 @@ for d in merged:
     assert finals[o["a_id"]] == finals[d["kept_id"]] and \
         finals[o["b_id"]] == finals[d["dropped_id"]], \
         f"decision {d['id']}: admin_merge does not belong to override #{o['id']}'s pair"
-assert len(published) + len(into) == len(inputs), \
-    f"published {len(published)} + merged {len(into)} != input {len(inputs)}"
+assert len(published) + len(into) + len(unenriched) == len(inputs), \
+    f"published {len(published)} + merged {len(into)} + not enriched {len(unenriched)} " \
+    f"!= input {len(inputs)}"
 
 # Published rows are the kept input events: identity fields unchanged (match
 # only fills empty fields, adds also_listed_at, may flag cancelled, and may

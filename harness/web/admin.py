@@ -33,6 +33,14 @@ DECISION_KINDS = ("merged", "near_miss", "skipped")
 E_DEFAULTS = {"title": "", "start": None, "end": None, "venue": "", "municipality": "",
               "category": "", "cancelled": False, "source_id": "", "source_url": ""}
 DB_BUSY = "database busy, try again"
+NOT_ENRICHED_REASONS = ("budget", "failed", "limit")
+
+
+def not_enriched_reason(row: dict) -> str | None:
+    """'budget' / 'failed' / 'limit' for an events row the LLM did not enrich."""
+    if db.is_enriched(row):
+        return None
+    return row["enrichment"].removeprefix("not_enriched_")
 MAX_FAILED_LOGINS = 10          # per minute (all clients together), then 429
 
 
@@ -207,7 +215,9 @@ class Admin:
         run = db.latest_published_run(conn)
         active = db.overrides(conn, active_only=True)
         counts = {"input": 0, "published": 0, "merged": 0, "near_miss": 0, "skipped": 0,
-                  "overrides_active": len(active), "overrides_conflict": 0, "lost": 0}
+                  "overrides_active": len(active), "overrides_conflict": 0, "lost": 0,
+                  "not_enriched": 0,
+                  "not_enriched_by_reason": {r: 0 for r in NOT_ENRICHED_REASONS}}
         if run is None:
             return {"run": None, "counts": counts}
         conflicts = self._conflicts(run)
@@ -219,6 +229,12 @@ class Admin:
         counts["skipped"] = len({d["dropped_id"] for d in decs if d["kind"] == "skipped"})
         counts.update(input=run["input"] or 0, published=run["output"] or 0,
                       lost=len(pipeline.audit(conn, run["id"])))
+        for r in db.run_events(conn, run["id"]):
+            reason = not_enriched_reason(r)
+            if reason:
+                counts["not_enriched"] += 1
+                by = counts["not_enriched_by_reason"]
+                by[reason] = by.get(reason, 0) + 1
         return {"run": {"id": run["id"], "stage": run["stage"], "started_at": run["started_at"]},
                 "counts": counts}
 
@@ -327,7 +343,7 @@ class Admin:
         q = (query.get("q") or "").strip().casefold()
         conn = self._read()
         try:
-            run, inputs = self._latest(conn)
+            run = db.latest_published_run(conn)
             if run is None:
                 return {"items": []}
             published = {p["event_id"] for p in db.published(conn, run["id"])}
@@ -335,15 +351,20 @@ class Admin:
             skipped = {d["dropped_id"] for d in db.decisions(conn, run["id"])
                        if d["kind"] == "skipped"}
             items = []
-            for eid, e in inputs.items():
+            for row in db.run_events(conn, run["id"]):
+                eid, e = row["id"], row["data"]
                 if q and not _matches(q, e):
                     continue
-                if eid in published:
-                    status, target = ("skipped" if eid in skipped else "published"), None
+                reason, target = not_enriched_reason(row), None
+                if reason:
+                    status = "not_enriched"          # stored, not published (no summaries)
+                elif eid in published:
+                    status = "skipped" if eid in skipped else "published"
                 else:
                     target = pipeline.final_id(eid, published, into)
                     status = "merged" if target else "lost"   # "lost" cannot pass the audit
-                items.append({**public_event(eid, e), "status": status, "merged_into": target})
+                items.append({**public_event(eid, e), "status": status, "merged_into": target,
+                              "reason": reason})
             return {"items": items}
         finally:
             conn.close()
@@ -353,24 +374,36 @@ class Admin:
         src = db.latest_run(conn, ["enrich"])
         return {} if src is None else {r["id"]: r["data"] for r in db.run_events(conn, src["id"])}
 
+    def _current_unenriched(self, conn) -> set:
+        """Ids of the latest enrich run that the LLM did not enrich."""
+        src = db.latest_run(conn, ["enrich"])
+        return set() if src is None else {r["id"] for r in db.run_events(conn, src["id"])
+                                          if not db.is_enriched(r)}
+
     @staticmethod
-    def _override_item(o: dict, current: dict, conflicts: dict) -> dict:
+    def _override_item(o: dict, current: dict, conflicts: dict,
+                       unenriched: set | None = None) -> dict:
         """a / b are null when the id is not in the latest enriched input
         (the event changed its link or start, or is gone); stale says so.
-        conflict: why the latest run could not honour it (active ones only)."""
+        conflict: why the latest run could not honour it (active ones only).
+        inactive_reason: set when an active override is not applied at all
+        because one of its events was not enriched in the latest run."""
         a, b = current.get(o["a_id"]), current.get(o["b_id"])
+        idle = bool(o["active"]) and bool({o["a_id"], o["b_id"]} & (unenriched or set()))
         return {"id": o["id"], "kind": o["kind"], "a": public_event(o["a_id"], a),
                 "b": public_event(o["b_id"], b), "note": o["note"] or "",
                 "created_at": o["created_at"], "active": bool(o["active"]),
                 "revoked_at": o["revoked_at"], "stale": a is None or b is None,
-                "conflict": conflicts.get(o["id"]) if o["active"] else None}
+                "conflict": conflicts.get(o["id"]) if o["active"] else None,
+                "inactive_reason": "event not enriched in the latest run" if idle else None}
 
     def overrides(self, query=None) -> dict:
         conn = self._read()
         try:
             current = self._current_input(conn)
             conflicts = self._conflicts(db.latest_published_run(conn))
-            return {"items": [self._override_item(o, current, conflicts)
+            unenriched = self._current_unenriched(conn)
+            return {"items": [self._override_item(o, current, conflicts, unenriched)
                               for o in reversed(db.overrides(conn))]}   # newest first
         finally:
             conn.close()
@@ -464,6 +497,11 @@ class Admin:
                     unknown = [x for x in (a_id, b_id) if x not in current]
                     if unknown:
                         raise AdminError(400, "unknown event id: " + ", ".join(unknown))
+                    src = db.latest_run(conn, ["enrich"])
+                    if any(not db.is_enriched(r) for r in db.run_events(conn, src["id"])
+                           if r["id"] in (a_id, b_id)):
+                        raise AdminError(400, "not enriched events are not published; "
+                                              "nothing to correct")
                     active = db.overrides(conn, active_only=True)
                     for o in active:
                         if {o["a_id"], o["b_id"]} == {a_id, b_id}:

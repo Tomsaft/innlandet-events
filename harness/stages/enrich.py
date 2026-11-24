@@ -69,24 +69,55 @@ def is_past(item: RawItem, now: datetime) -> bool:
     return (end or start) < now
 
 
-def enrich(items, client, model, temperature, budget, limit=None, now=None):
+def _event(item: RawItem, reply: dict | None = None) -> Event:
+    """Event from a raw item; without an LLM reply it has no category or
+    summaries (category "", summaries ""), everything else as usual."""
+    return Event(
+        title=item.title, start=item.start, end=item.end, venue=item.venue,
+        source_id=item.source_id, source_url=item.url, language=item.language,
+        original_url=item.original_url,
+        description=item.description,
+        # Hamar default only for the Hamar source; others keep their own city.
+        municipality=item.municipality or (
+            Event.municipality if item.source_id == "hamar_kommune" else ""),
+        cancelled=bool(CANCELLED.search(item.title)),
+        category=reply["category"] if reply else "",
+        summary_en=reply["summary_en"].strip() if reply else "",
+        summary_no=reply["summary_no"].strip() if reply else "",
+        summary_de=reply["summary_de"].strip() if reply else "",
+    )
+
+
+def enrich(items, client, model, temperature, budget, limit=None, now=None,
+           not_enriched: list | None = None):
     """`limit` caps the enriched events PER source_id, so one source cannot use
     it all. When the Budget stops, the upcoming items that were not reached
-    are counted per source_id in stats["not_enriched_budget"]."""
+    are counted per source_id in stats["not_enriched_budget"].
+
+    `not_enriched`, if given, receives (Event, reason) for every upcoming item
+    that was not enriched, reason "budget" (not reached when the Budget
+    stopped), "failed" (two bad replies) or "limit" (over --limit). Those
+    Events have no category or summaries. Nothing extra is asked of the model:
+    no additional Budget use. Past items are only counted (stats["past"]).
+    """
     now = now or datetime.now(timezone.utc)
     events, stats = [], {"past": 0, "failed": 0, "not_enriched_budget": {}}
     per_source: dict[str, int] = {}
     limited = False
+    rest = not_enriched if not_enriched is not None else []
 
-    def count_rest(rest):
+    def count_rest(items_left):
         left = stats["not_enriched_budget"]
-        for it in rest:
+        for it in items_left:
             if not is_past(it, now):
                 left[it.source_id] = left.get(it.source_id, 0) + 1
+                rest.append((_event(it), "budget"))
 
     for idx, item in enumerate(items):
         if limit is not None and per_source.get(item.source_id, 0) >= limit:
             limited = True
+            if not is_past(item, now):
+                rest.append((_event(item), "limit"))
             continue
         if is_past(item, now):
             stats["past"] += 1
@@ -116,21 +147,10 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None):
             break
         if reply is None:
             stats["failed"] += 1
+            rest.append((_event(item), "failed"))
             continue
         per_source[item.source_id] = per_source.get(item.source_id, 0) + 1
-        events.append(Event(
-            title=item.title, start=item.start, end=item.end, venue=item.venue,
-            source_id=item.source_id, source_url=item.url, language=item.language,
-            original_url=item.original_url,
-            description=item.description,
-            # Hamar default only for the Hamar source; others keep their own city.
-            municipality=item.municipality or (
-                Event.municipality if item.source_id == "hamar_kommune" else ""),
-            cancelled=bool(CANCELLED.search(item.title)),
-            category=reply["category"], summary_en=reply["summary_en"].strip(),
-            summary_no=reply["summary_no"].strip(),
-            summary_de=reply["summary_de"].strip(),
-        ))
+        events.append(_event(item, reply))
     if budget.stop_reason is None:
         budget.stop("limit" if limited else "all_items_done")
     return events, stats

@@ -19,7 +19,10 @@ Schema (see SCHEMA below):
   runs       one row per stage per run: enrich, dedupe, match, rebuild (admin
              re-run). meta = JSON (enrich: what out/run.json holds).
   events     every event that enters a stage, per run (run_id, id) with the
-             full event as JSON in data. Never deleted.
+             full event as JSON in data. Never deleted. enrichment says
+             whether the LLM enriched it: 'enriched', 'not_enriched_budget',
+             'not_enriched_failed' or 'not_enriched_limit' (NULL in rows
+             written before the column existed = enriched).
   decisions  per run and stage: merged / near_miss / skipped, with kept_id,
              dropped_id, rule ('exact_key', 'admin_merge', match rules) and
              details JSON.
@@ -65,6 +68,7 @@ SCHEMA = [
         data TEXT NOT NULL,
         first_seen VARCHAR(40) NOT NULL,
         last_seen VARCHAR(40) NOT NULL,
+        enrichment VARCHAR(32),
         PRIMARY KEY (run_id, id))""",
     """CREATE TABLE IF NOT EXISTS decisions (
         id INTEGER PRIMARY KEY,
@@ -99,6 +103,17 @@ SCHEMA = [
     "CREATE INDEX IF NOT EXISTS decisions_run ON decisions (run_id)",
     "CREATE INDEX IF NOT EXISTS events_id ON events (id)",
 ]
+
+
+# (table, column, type) added to existing databases by connect(); portable
+# ALTER TABLE ... ADD COLUMN, so old databases keep working.
+MIGRATIONS = [("events", "enrichment", "VARCHAR(32)")]
+ENRICHED = "enriched"
+
+
+def is_enriched(row: dict) -> bool:
+    """An events row (or input dict) the LLM enriched; NULL = old row = enriched."""
+    return (row.get("enrichment") or ENRICHED) == ENRICHED
 
 
 class NoData(Exception):
@@ -167,6 +182,15 @@ def connect(path=None, readonly: bool = False) -> sqlite3.Connection:
     with conn:
         for stmt in SCHEMA:
             conn.execute(stmt)
+        for table, column, sql_type in MIGRATIONS:   # columns added after release
+            cols = [d[0] for d in conn.execute(f"SELECT * FROM {table} LIMIT 0").description]
+            if column not in cols:
+                try:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}")
+                except sqlite3.OperationalError as e:
+                    # Another process added it between our check and ALTER: fine.
+                    if "duplicate column name" not in str(e):
+                        raise
     return conn
 
 
@@ -259,7 +283,8 @@ def latest_published_run(conn) -> dict | None:
 # --- events (stage inputs) ----------------------------------------------------
 
 def add_events(conn, run_id: int, rows: list[dict]):
-    """rows: {id, feed, data}. first_seen is carried over from earlier runs."""
+    """rows: {id, feed, data, enrichment?} (default 'enriched'). first_seen is
+    carried over from earlier runs."""
     t = now()
     for pos, r in enumerate(rows):
         e = r["data"]
@@ -267,9 +292,11 @@ def add_events(conn, run_id: int, rows: list[dict]):
                              (r["id"],)).fetchone()[0]
         conn.execute(
             "INSERT INTO events (run_id, id, position, feed, source_id, title, start, venue, "
-            "source_url, data, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "source_url, data, first_seen, last_seen, enrichment) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (run_id, r["id"], pos, r["feed"], e.get("source_id"), e.get("title"),
-             e.get("start"), e.get("venue"), e.get("source_url"), _dumps(e), first or t, t))
+             e.get("start"), e.get("venue"), e.get("source_url"), _dumps(e), first or t, t,
+             r.get("enrichment") or ENRICHED))
 
 
 def run_events(conn, run_id: int) -> list[dict]:

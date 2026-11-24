@@ -172,7 +172,7 @@ def public_event(e: dict) -> dict:
 
 class BevegTools:
     def __init__(self, cfg: dict):
-        self.app = App(cfg)
+        self.app = App(cfg, show_unenriched=False)   # never not-enriched events
 
     def search_events(self, args: dict):
         query = args.get("query", "").strip().lower()

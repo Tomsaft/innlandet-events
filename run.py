@@ -126,8 +126,12 @@ def cmd_enrich(args):
     # One call, one Budget: Hamar first, then Ticketmaster, then Kulturradar (the
     # aggregator), so a budget stop costs the least original listings first.
     # out/events.json stays Hamar-only (eval/check_enrich.py traces it to its fixture).
+    # Upcoming items that were not enriched (budget stop, failed, --limit) are
+    # stored too, marked not enriched; they are not exported or published.
+    not_enriched = []
     enriched, stats = enrich(items + tm_items + kr_items, client, llm["model"],
-                             llm["temperature"], budget, limit=args.limit)
+                             llm["temperature"], budget, limit=args.limit,
+                             not_enriched=not_enriched)
     others = {TicketmasterSource.id, KulturradarSource.id}
     events = [e for e in enriched if e.source_id not in others]
     tm_events = [e for e in enriched if e.source_id == TicketmasterSource.id]
@@ -153,10 +157,12 @@ def cmd_enrich(args):
     try:
         with db.write_transaction(conn):
             run_id = pipeline.store_enriched(
-                conn, [asdict(e) for e in events + tm_events + kr_events], run_meta)
+                conn, [asdict(e) for e in events + tm_events + kr_events], run_meta,
+                [(asdict(e), reason) for e, reason in not_enriched])
     finally:
         conn.close()
-    print(f"stored {len(enriched)} events in {db.DB_PATH.as_posix()} (run {run_id})")
+    print(f"stored {len(enriched)} enriched + {len(not_enriched)} not enriched events in "
+          f"{db.DB_PATH.as_posix()} (run {run_id})")
     # JSON exports (eval/ reads them). Old ones, and downstream exports that
     # describe the previous input, are archived right before writing.
     moved = keep(["out/events.json", "out/run.json", TM_EVENTS, KR_EVENTS,
@@ -213,8 +219,9 @@ def cmd_dedupe(args):
     # Exports for eval/check_dedupe.py: the plain exact-key dedupe of the same
     # input (admin overrides only change the database, see README).
     # (Events with an unparsable start are not in out/events.json either.)
+    # (Not-enriched events are not in out/events.json either.)
     kept, report = dedupe([r["data"] for r in res["inputs"]
-                           if pipeline.usable_start(r["data"])])
+                           if db.is_enriched(r) and pipeline.usable_start(r["data"])])
     moved = keep(["out/events_deduped.json", "out/dedupe.json",
                   "out/events_matched.json", "out/match.json"], run_stamp("dedupe"))
     if moved:

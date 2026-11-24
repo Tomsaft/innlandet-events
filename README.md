@@ -415,9 +415,25 @@ are kept in memory (8 h, cookie `admin_session`, HttpOnly, SameSite=Strict).
   result that `eval/check_dedupe.py` checks; `out/events_matched.json` /
   `out/match.json` include the overrides.
 - No event can vanish: after every run an audit checks that each input is
-  published or merged (via a chain of decisions) into a published event.
-  The stage prints `audit: 0 lost`; otherwise it fails (exit 2) and nothing
-  is stored.
+  published, merged (via a chain of decisions) into a published event, or
+  recorded as not enriched (below). The stage prints `audit: 0 lost`;
+  otherwise it fails (exit 2) and nothing is stored.
+- Not enriched events: `enrich` stores every upcoming item (not past), also
+  those the model did not enrich: not reached when the Budget stopped
+  (`not_enriched_budget`, e.g. ~368 Kulturradar items on the offline mock
+  run with `max_turns: 60`), two bad replies (`not_enriched_failed`), or over
+  `--limit` (`not_enriched_limit`). The status is in `events.enrichment`.
+  They keep title, start, end, venue, links, source and municipality, but
+  have no summaries and category `""`; no extra model calls are made. They do
+  not take part in dedupe/match and are not published: the public page and
+  the MCP server do not show them (`show_unenriched: false` in
+  `config/web.yaml` switches the page on later). The admin page lists them
+  (status `not_enriched`, `reason` budget/failed/limit, counted in the
+  summary) and refuses corrections on them. An active override that touches
+  an event which is not enriched in the latest run is not applied; the
+  overrides list says so in `inactive_reason`. The JSON exports and
+  `run.json` are unchanged (enriched events only). Past items are only
+  counted (`stats.past`).
 - An event whose start is missing or unparsable no longer crashes dedupe:
   it passes through unchanged (never dropped or merged by the exact key), is
   recorded as `skipped` with rule `unparsable_start` and the raw value (in
@@ -473,9 +489,9 @@ database side, run after them by `python run.py all` (6 checks in total):
 
 | Check | What it asserts |
 |---|---|
-| `checks/check_db_enrich.py` | latest enrich run exists with model/temperature/budget/stats in `runs.meta`; Hamar events traceable to the fixture; no emails/phone numbers |
+| `checks/check_db_enrich.py` | latest enrich run exists with model/temperature/budget/stats in `runs.meta`; every upcoming item of every source fixture is stored (enriched or not); enriched / not-enriched counts match the stats (per source, failed); Hamar events traceable to the fixture; no emails/phone numbers |
 | `checks/check_db_dedupe.py` | synthetic dedupe boundary test; latest dedupe run: kept + dropped = input, each drop unique and traceable, `exact_key` drops have the same key, duplicate keys only where a split explains them, run counts, no PII |
-| `checks/check_db_match.py` | latest match/admin re-run: every input published or merged into a published event (no cycles, nothing lost), no event dropped twice or both skipped and merged, applied split/merge overrides respected, `runs.lost = 0`, no PII |
+| `checks/check_db_match.py` | latest match/admin re-run: every input published or merged into a published event (no cycles, nothing lost), no event dropped twice or both skipped and merged, applied split/merge overrides respected, `runs.lost = 0`, no PII; three-way accounting: published + merged + not enriched = input, and not-enriched events are never published or in a decision |
 
 Each reads the database read-only with `sqlite3` directly (not
 `harness/db.py`), so the database assertions do not trust the code they

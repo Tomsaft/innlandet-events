@@ -13,8 +13,10 @@ them with an LLM, and produces an EN/NO digest for everyone in Innlandet and vis
 - SQLite (`out/events.db`, stdlib sqlite3) is the source of truth; all SQL
   lives in `harness/db.py` (portable, so MySQL stays a later option).
 - JSON in `out/` is still written only because eval/ reads it; keep it unchanged.
-- No event may disappear: every input event is published or recorded as
-  merged into one. The per-run audit must report 0 lost.
+- No event may disappear: every upcoming event is stored, and every stored
+  input is published, merged into a published one, or marked not enriched
+  (budget/failed/limit; hidden publicly unless `show_unenriched`). The
+  per-run audit must report 0 lost.
 - Admin corrections (overrides) and admin_log are never deleted; revoke is soft.
   Override changes snapshot the DB first; login/logout log rows are
   append-only and not snapshotted (so failed logins can't fill archive/).

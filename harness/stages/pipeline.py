@@ -4,9 +4,11 @@ Used by run.py (`dedupe`, `match`) and by the admin API, which re-runs it
 after every override change. Pure code, no LLM: no model call, so Budget
 does not apply. All SQL goes through harness.db.
 
-No event may disappear silently: every run's inputs are stored, every drop is
-a 'merged' decision, and audit() lists any input that is neither published
-nor dropped via a chain of merged decisions ending at a published event.
+No event may disappear silently: every run's inputs are stored (including
+upcoming items the LLM did not enrich, which are recorded as not enriched and
+do not take part in dedupe/match), every drop is a 'merged' decision, and
+audit() lists any input that is neither published, nor dropped via a chain of
+merged decisions ending at a published event, nor recorded as not enriched.
 record() raises LostEventsError (and the caller's transaction rolls back) if
 that list is not empty.
 """
@@ -37,14 +39,20 @@ def feed_of(e: dict) -> str:
     return sid if sid in (TICKETMASTER, KULTURRADAR) else "main"
 
 
-def store_enriched(conn, events: list[dict], meta: dict) -> int:
-    """One 'enrich' run: every enriched event (all sources) plus the run
-    metadata that out/run.json holds (runs.meta). Caller commits."""
+def store_enriched(conn, events: list[dict], meta: dict,
+                   not_enriched: list[tuple[dict, str]] | None = None) -> int:
+    """One 'enrich' run: every enriched event (all sources), then every
+    upcoming item that was not enriched as (event, reason) with reason
+    'budget' / 'failed' / 'limit' (events.enrichment 'not_enriched_<reason>'),
+    plus the run metadata that out/run.json holds (runs.meta). Caller commits."""
+    rest = list(not_enriched or [])
+    alls = list(events) + [e for e, _ in rest]
+    status = [db.ENRICHED] * len(events) + [f"not_enriched_{r}" for _, r in rest]
     run_id = db.start_run(conn, "enrich", meta=meta)
-    ids = db.assign_ids(events)
-    db.add_events(conn, run_id, [{"id": i, "feed": feed_of(e), "data": e}
-                                 for i, e in zip(ids, events)])
-    db.finish_run(conn, run_id, len(events), len(events), 0)
+    ids = db.assign_ids(alls)
+    db.add_events(conn, run_id, [{"id": i, "feed": feed_of(e), "data": e, "enrichment": st}
+                                 for i, e, st in zip(ids, alls, status)])
+    db.finish_run(conn, run_id, len(alls), len(alls), 0)
     return run_id
 
 
@@ -98,6 +106,7 @@ class Outcome:
 
     def __init__(self, inputs: list[dict], decisions: list, published: list):
         self.data = {r["id"]: r["data"] for r in inputs}
+        self.unenriched = {r["id"] for r in inputs if not db.is_enriched(r)}
         self.published = {eid for eid, _ in published}
         self.into = {d[3]: d[2] for d in decisions if d[1] == "merged"}
         self.rep = {d[3]: d[2] for d in decisions
@@ -161,6 +170,8 @@ def evaluate(out: Outcome, overrides, stage: str | None = None) -> list[dict]:
         a, b = o["a_id"], o["b_id"]
         if a not in out.data or b not in out.data:
             continue
+        if a in out.unenriched or b in out.unenriched:
+            continue                           # not enriched: not published, not judged
         if stage == "dedupe" and o["kind"] == "merge" and not (
                 usable_start(out.data[a]) and usable_start(out.data[b])):
             continue
@@ -192,7 +203,8 @@ def compute_dedupe(conn, overrides=None) -> dict:
     src, inputs = enriched_input(conn)
     rows = [r for r in inputs if r["feed"] == "main"]
     decisions, rep = [], {}
-    kept, kept_ids, report = _dedupe_feed(rows, overrides, decisions, rep)
+    kept, kept_ids, report = _dedupe_feed([r for r in rows if db.is_enriched(r)],
+                                          overrides, decisions, rep)
     return {"src": src, "inputs": rows, "decisions": decisions,
             "published": list(zip(kept_ids, kept)), "kept": kept, "report": report,
             "overrides": list(overrides or [])}
@@ -205,8 +217,8 @@ def compute(conn, overrides=None, match_cfg: dict | None = None) -> dict:
     mcfg = match_cfg or {}
     src, inputs = enriched_input(conn)
     decisions, rep, events, ids, extra = [], {}, [], [], {}
-    for feed in FEEDS:
-        rows = [r for r in inputs if r["feed"] == feed]
+    for feed in FEEDS:   # only enriched events are deduped, matched and published
+        rows = [r for r in inputs if r["feed"] == feed and db.is_enriched(r)]
         kept, kept_ids, report = _dedupe_feed(rows, overrides, decisions, rep)
         events += kept
         ids += kept_ids
@@ -250,8 +262,8 @@ def record(conn, stage: str, res: dict) -> dict:
             "conflicts": conflicts}
     inputs, published = res["inputs"], res["published"]
     run_id = db.start_run(conn, stage, res["src"]["id"], meta)
-    db.add_events(conn, run_id, [{"id": r["id"], "feed": r["feed"], "data": r["data"]}
-                                 for r in inputs])
+    db.add_events(conn, run_id, [{"id": r["id"], "feed": r["feed"], "data": r["data"],
+                                  "enrichment": r.get("enrichment")} for r in inputs])
     for d in res["decisions"]:
         db.add_decision(conn, run_id, *d)
     db.add_published(conn, run_id, published)
@@ -299,9 +311,10 @@ def merged_into(conn, run_id: int) -> dict:
 
 
 def audit(conn, run_id: int) -> list[dict]:
-    """Input events of the run that are neither published nor dropped through
-    a chain of 'merged' decisions that ends at a published event. Must be []."""
+    """Input events of the run that are not accounted for: every input must be
+    published, dropped through a chain of 'merged' decisions that ends at a
+    published event, or recorded as not enriched (events.enrichment). Must be []."""
     published = {p["event_id"] for p in db.published(conn, run_id)}
     into = merged_into(conn, run_id)
     return [e for e in db.run_events(conn, run_id)
-            if final_id(e["id"], published, into) is None]
+            if db.is_enriched(e) and final_id(e["id"], published, into) is None]

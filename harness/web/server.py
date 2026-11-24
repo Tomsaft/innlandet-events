@@ -1,12 +1,15 @@
 """Demo web page: pick an event and a date, see how to get there and the weather.
 
-Stdlib http.server only. Reads the pipeline's output (out/events_matched.json,
-else events_deduped.json, else events.json) and never writes files. Event
-descriptions are not sent to the browser, because they can name contact people (CLAUDE.md: no personal data).
+Stdlib http.server only. The public pages read the latest published list
+from the database (out/events.db, see harness/db.py) and write nothing. The
+only writes come from the admin API (harness/web/admin.py, behind a login):
+overrides, the admin log and the dedupe+match re-run they trigger, all in the
+database (copied into archive/ first). Event descriptions are not sent to the
+browser, because they can name contact people (CLAUDE.md: no personal data).
 """
-import hashlib
 import json
 import threading
+from http.cookies import CookieError, SimpleCookie
 from datetime import datetime, time as dtime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -14,11 +17,13 @@ from urllib.parse import parse_qs, urlparse
 
 import yaml
 
+from harness import db
+from harness.db import event_id  # noqa: F401  (re-exported: harness.web.server.event_id)
+from harness.web.admin import COOKIE, MAX_BODY, Admin, error_response
 from harness.web.services import Entur, ServiceError, Yr
 
 STATIC = Path(__file__).parent / "static"
-EVENT_FILES = [Path("out/events_matched.json"), Path("out/events_deduped.json"),
-               Path("out/events.json")]
+NO_EVENTS = "No events yet: run `python run.py all --offline --mock` first."
 # Venue addresses come from the probe fixtures (one per source).
 FIXTURES = [Path("fixtures/hamar_kommune.json"), Path("fixtures/ticketmaster.json"),
             Path("fixtures/kulturradar.json")]
@@ -27,16 +32,20 @@ CONTENT_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/c
                  ".webp": "image/webp"}
 
 
-def event_id(e: dict) -> str:
-    return hashlib.sha1(f"{e['source_url']}|{e['start']}".encode()).hexdigest()[:10]
-
-
 def load_events() -> list[dict]:
-    """Upcoming events from the newest pipeline output, soonest first."""
-    path = next((p for p in EVENT_FILES if p.is_file()), None)
-    if path is None:
-        raise ServiceError("No events yet: run `python run.py all --offline --mock` first.")
-    events = json.loads(path.read_text(encoding="utf-8"))
+    """Upcoming events from the latest published run in the database, soonest
+    first. Read-only connection: never creates or changes anything (MCP too)."""
+    try:
+        conn = db.connect(readonly=True)
+    except db.NoData:
+        raise ServiceError(NO_EVENTS) from None
+    try:
+        run = db.latest_published_run(conn)
+        if run is None:
+            raise ServiceError(NO_EVENTS)
+        events = [p["data"] for p in db.published(conn, run["id"])]
+    finally:
+        conn.close()
     addresses = {}
     for fixture in FIXTURES:
         if fixture.is_file():
@@ -46,8 +55,14 @@ def load_events() -> list[dict]:
     now = datetime.now(timezone.utc)
     out = []
     for e in events:
-        start = datetime.fromisoformat(e["start"])
-        end = datetime.fromisoformat(e["end"]) if e.get("end") else start
+        try:
+            start = datetime.fromisoformat(e["start"])
+            end = datetime.fromisoformat(e["end"]) if e.get("end") else start
+        except (KeyError, TypeError, ValueError):
+            # Unparsable start/end (published unmatched, see the admin page):
+            # it cannot be placed on a date, so it is left out here rather
+            # than breaking the whole list.
+            continue
         # Midnight starts come from date-only listings: the time is unknown.
         time_known = start.timetz().replace(tzinfo=None) != dtime(0, 0)
         if not time_known:
@@ -160,31 +175,103 @@ class App:
                 **self.yr.at(place["lat"], place["lon"], start, end)}
 
 
-def make_handler(app: App):
+class BodyError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status, self.message = status, message
+
+
+def make_handler(app: App, admin: Admin | None = None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             # Log the path only: query strings can hold a typed starting point.
             print(f"{self.command} {urlparse(self.path).path} -> {args[1] if len(args) > 1 else ''}")
 
-        def send(self, status: int, body: bytes, ctype: str):
+        def send(self, status: int, body: bytes, ctype: str, cookie: str | None = None):
             self.send_response(status)
             self.send_header("Content-Type", f"{ctype}; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
             self.end_headers()
             self.wfile.write(body)
 
-        def json(self, data, status: int = 200):
+        def json(self, data, status: int = 200, cookie: str | None = None):
             self.send(status, json.dumps(data, ensure_ascii=False).encode("utf-8"),
-                      "application/json")
+                      "application/json", cookie)
+
+        def session_token(self) -> str | None:
+            try:
+                morsel = SimpleCookie(self.headers.get("Cookie") or "").get(COOKIE)
+            except CookieError:
+                return None
+            return morsel.value if morsel else None
+
+        def read_json(self) -> dict:
+            """POST body: at most MAX_BODY bytes of a JSON object ({} if empty)."""
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                raise BodyError(400, "bad Content-Length") from None
+            if length > MAX_BODY or length < 0:
+                self.close_connection = True       # the body is left unread
+                raise BodyError(413, "request body too large")
+            raw = self.rfile.read(length) if length else b""
+            if not raw.strip():
+                return {}
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise BodyError(400, "invalid JSON") from None
+            if not isinstance(data, dict):
+                raise BodyError(400, "JSON body must be an object")
+            return data
+
+        def admin_api(self, method: str, parts: list[str], q: dict):
+            if admin is None:
+                return self.json({"error": "not found"}, 404)
+            try:
+                body = self.read_json() if method == "POST" else None
+            except BodyError as e:
+                return self.json({"error": e.message}, e.status)
+            try:   # Admin.handle answers every error itself; this is a last guard
+                status, data, cookie = admin.handle(method, parts[2:], q, body,
+                                                    self.session_token())
+            except Exception as e:
+                (status, data), cookie = error_response(e), None
+            self.json(data, status, cookie)
+
+        def do_POST(self):
+            self.route("POST")
+
+        def do_DELETE(self):
+            self.route("DELETE")
+
+        def route(self, method: str):
+            url = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(url.query).items()}
+            parts = [p for p in url.path.split("/") if p]
+            if parts[:2] == ["api", "admin"]:
+                try:
+                    return self.admin_api(method, parts, q)
+                except Exception as e:
+                    status, data = error_response(e)
+                    return self.json(data, status)
+            self.close_connection = True           # any body is left unread
+            self.json({"error": "not found"}, 404)
 
         def do_GET(self):
             url = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             parts = [p for p in url.path.split("/") if p]
             try:
+                if parts[:2] == ["api", "admin"]:
+                    return self.admin_api("GET", parts, q)
                 if not parts or parts == ["index.html"]:
                     return self.static("index.html")
+                if parts == ["admin"]:
+                    return self.static("admin.html")
                 if parts[0] == "static" and len(parts) == 2:
                     return self.static(parts[1])
                 if parts == ["api", "config"]:
@@ -209,6 +296,9 @@ def make_handler(app: App):
                 self.json({"error": "unknown event"}, 404)
             except ServiceError as e:
                 self.json({"error": str(e)}, 502)
+            except Exception as e:     # e.g. database locked: always answer
+                status, data = error_response(e)
+                self.json(data, status)
 
         def static(self, name: str):
             path = (STATIC / name).resolve()
@@ -220,9 +310,13 @@ def make_handler(app: App):
     return Handler
 
 
-def serve(config_path: str, host: str, port: int):
+def serve(config_path: str, host: str, port: int,
+          pipeline_config: str = "config/pipeline.yaml"):
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
-    server = ThreadingHTTPServer((host, port), make_handler(App(cfg)))
+    pcfg = yaml.safe_load(Path(pipeline_config).read_text(encoding="utf-8")) or {}
+    # The admin re-run must match like `python run.py match` does.
+    admin = Admin(cfg.get("admin"), pcfg.get("match") or {})
+    server = ThreadingHTTPServer((host, port), make_handler(App(cfg), admin))
     print(f"Serving on http://{host}:{port}  (Ctrl+C to stop)")
     try:
         server.serve_forever()
@@ -230,3 +324,7 @@ def serve(config_path: str, host: str, port: int):
         pass
     finally:
         server.server_close()
+        try:
+            admin.flush_failed_logins(force=True)   # keep the last failed-login count
+        except Exception as e:
+            print(f"admin: could not write the failed-login count ({type(e).__name__})")

@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 from datetime import datetime, timezone
 
 import requests
@@ -49,8 +50,23 @@ def parse_reply(text: str) -> dict:
     return d
 
 
+def _parse(value: str | None) -> datetime | None:
+    try:
+        return datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def is_past(item: RawItem, now: datetime) -> bool:
-    return datetime.fromisoformat(item.end or item.start) < now
+    """Ended (or, without an end, started) before now. A missing or unparsable
+    start counts as NOT past: the event is kept (and enriched like any other)
+    so one bad date cannot crash the run; dedupe/match pass it through as
+    skipped and run.py keeps it out of the exports eval/ reads."""
+    start = _parse(item.start)
+    if start is None:
+        return False
+    end = _parse(item.end) if item.end else None
+    return (end or start) < now
 
 
 def enrich(items, client, model, temperature, budget, limit=None, now=None):
@@ -76,6 +92,9 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None):
             stats["past"] += 1
             continue
         name = item.url.rsplit("/", 1)[1]
+        if _parse(item.start) is None:
+            print(f"warn: unparsable start {item.start!r} for {name}; kept (not past)",
+                  file=sys.stderr)
         reply = None
         for attempt in range(2):                      # one retry
             if budget.exhausted():

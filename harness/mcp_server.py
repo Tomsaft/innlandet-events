@@ -11,8 +11,9 @@ protocol messages go to stdout; all logging goes to stderr.
 
 Rules (CLAUDE.md):
 - No LLM calls are made here, so `Budget` does not apply.
-- It reads `out/`, `fixtures/` and the web config and writes no files, so
-  `harness.archive.keep` does not apply.
+- It reads the database (`out/events.db`, through a read-only connection
+  in `load_events`), `fixtures/` and the web config, and writes nothing,
+  so `harness.archive.keep` does not apply. The admin API is not exposed.
 - No personal data: event descriptions, performers, contacts and organiser
   people are never returned; only the fields listed in `EVENT_FIELDS`.
   Tool arguments (which can hold a typed starting point) are not logged.

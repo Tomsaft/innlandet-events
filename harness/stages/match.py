@@ -64,6 +64,8 @@ import unicodedata
 from datetime import date, datetime, time as dtime, timedelta, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from harness.stages.overrides import Overrides
+
 MAX_MINUTES = 30
 TITLE_JACCARD = 0.6
 TITLE_RATIO = 0.85
@@ -428,7 +430,9 @@ def _ambiguous_links(infos: list[_Info]) -> set:
 
 
 def match(events: list[dict], priority: list[str] | None = None,
-          venue_aliases: dict[str, str] | None = None) -> tuple[list[dict], dict]:
+          venue_aliases: dict[str, str] | None = None, overrides=None,
+          ids: list[str] | None = None, trace: dict | None = None
+          ) -> tuple[list[dict], dict]:
     """Merge fuzzy duplicates. Returns (kept events, report).
 
     `priority` lists source_ids, most original first; sources not in it come
@@ -447,7 +451,20 @@ def match(events: list[dict], priority: list[str] | None = None,
     Never crashes on bad starts: an event whose start is missing or
     unparsable is passed through unmatched and listed in report["skipped"].
     A naive start is read as Oslo wall time.
+
+    Admin `overrides` (rows {id, kind, a_id, b_id}; harness/stages/overrides.py)
+    refer to `ids` (parallel to `events`, default harness.db.assign_ids):
+    a split pair never shares a cluster; a merge pair's clusters are joined
+    after matching (rule "admin_merge", any day; the event merged in may have
+    an unparsable start, the one kept may not); prefer/merge pick the kept
+    copy. A split pair kept apart on one day is listed as a near miss with
+    reason "admin_split". Without overrides the result is unchanged.
+
+    `trace`, if given, is filled with indices into `events`: "kept" (one per
+    output event), "merged" ([{kept, dropped, entry}]), "near"
+    ([{a, b, entry}]) and "skipped" ([index]).
     """
+    ov = Overrides.build(overrides, events, ids)
     prio = {s: i for i, s in enumerate(priority or [])}
     aliases = {_fold(k): _fold(v) for k, v in (venue_aliases or {}).items() if k and v}
 
@@ -456,88 +473,164 @@ def match(events: list[dict], priority: list[str] | None = None,
 
     infos = [_try_info(e, aliases) for e in events]
     ambiguous = _ambiguous_links([x for x in infos if x is not None])
+    index_of = {id(x): i for i, x in enumerate(infos) if x is not None}
 
     clusters = []   # {"head": _Info, "rank", "members": [(i, _Info)], "links": []}
     by_day: dict[date, list] = {}
     cluster_of: dict[int, int] = {}          # id(_Info) -> cluster index
-    skipped = []
+    cluster_at: dict[int, int] = {}          # event index -> cluster index
+    skipped, skipped_idx = [], []
     for i, (e, info) in enumerate(zip(events, infos)):
         if info is None:
             skipped.append(e.get("source_url"))
-            clusters.append({"head": None, "e": e, "members": [], "links": []})
+            skipped_idx.append(i)
+            cluster_at[i] = len(clusters)
+            clusters.append({"head": None, "e": e, "i": i, "members": [], "links": []})
             continue
         hit = None
         for c in by_day.get(info.day, []):
+            if ov.apart([j for j, _ in c["members"]], [i]):
+                continue                     # admin split: never in one cluster
             if all(compare(m, info, ambiguous) for _, m in c["members"]):
                 hit = (c, compare(c["head"], info, ambiguous))
                 break
         if hit is None:
             c = {"head": info, "rank": rank(i, e), "members": [(i, info)], "links": []}
             cluster_of[id(info)] = len(clusters)
+            cluster_at[i] = len(clusters)
             clusters.append(c)
             by_day.setdefault(info.day, []).append(c)
             continue
         c, res = hit
         cluster_of[id(info)] = cluster_of[id(c["members"][0][1])]
+        cluster_at[i] = cluster_of[id(info)]
         # (event that joined, cluster head it was compared with, result)
         c["links"].append((e, c["head"].e, res))
         c["members"].append((i, info))
         if rank(i, e) < c["rank"]:  # more original source: becomes the head
             c["head"], c["rank"] = info, rank(i, e)
 
-    kept, merged = [], []
-    for c in clusters:                       # clusters are in first-seen order
+    # Admin merges: join b's cluster into a's. Clusters stay in place; the
+    # absorbed one is marked in `into` and its events listed in extra[root].
+    into: dict[int, int] = {}
+    extra: dict[int, list] = {}              # root -> [(event index, override id)]
+
+    def root(ci: int) -> int:
+        while ci in into:
+            ci = into[ci]
+        return ci
+
+    def own(ci: int) -> list[int]:
+        c = clusters[ci]
+        return [j for j, _ in c["members"]] if c["head"] is not None else [c["i"]]
+
+    def group(ci: int) -> list[int]:
+        return own(ci) + [j for j, _ in extra.get(ci, [])]
+
+    for oid, a, b in ov.merges:              # in override order
+        ra, rb = root(cluster_at[a]), root(cluster_at[b])
+        if ra == rb or clusters[ra]["head"] is None or ov.apart(group(ra), group(rb)):
+            continue                         # together already, no valid keeper, or split
+        extra.setdefault(ra, []).extend([(j, oid) for j in own(rb)] + extra.pop(rb, []))
+        into[rb] = ra
+        for j in group(ra):
+            if infos[j] is not None:
+                cluster_of[id(infos[j])] = ra
+    if into:  # an unparsable start an admin merged in is merged, not skipped
+        folded = {clusters[ci]["i"] for ci in into if clusters[ci]["head"] is None}
+        skipped = [u for i, u in zip(skipped_idx, skipped) if i not in folded]
+        skipped_idx = [i for i in skipped_idx if i not in folded]
+
+    kept, merged, kept_idx, traced = [], [], [], []
+    for ci, c in enumerate(clusters):        # clusters are in first-seen order
+        if ci in into:
+            continue                         # merged into another cluster by an admin
         if c["head"] is None:                # unparsable start: passed through
             kept.append({**c["e"], "also_listed_at": [c["e"].get("source_url")]})
+            kept_idx.append(c["i"])
             continue
-        keeper = c["head"].e
+        via = dict(extra.get(ci, []))        # event index -> admin merge override id
+        members = list(c["members"]) + [(j, infos[j]) for j in via if infos[j] is not None]
+        absorbed = [j for j in via if infos[j] is None]   # merged-in unparsable starts
+        head_info = c["head"]
+        if via:
+            head_info = min(members, key=lambda im: rank(im[0], im[1].e))[1]
+        if ov.prefer:
+            order = [j for j, _ in sorted(members, key=lambda im: rank(im[0], im[1].e))]
+            head_info = infos[ov.keeper(order, index_of[id(head_info)])]
+        keeper = head_info.e
         head = dict(keeper)
-        others = sorted(((i, m) for i, m in c["members"] if m is not c["head"]),
+        others = sorted(((i, m) for i, m in members if m is not head_info),
                         key=lambda im: rank(im[0], im[1].e))
         for _, m in others:
             _fill(head, m.e)
+        for j in absorbed:
+            _fill(head, events[j])
         # Kept copy is date-only but another copy has the time: take it.
         time_from = None
-        if not c["head"].known:
+        if not head_info.known:
             timed = next((m for _, m in others if m.known), None)
             if timed is not None:
                 head["start"], head["end"] = timed.e["start"], timed.e.get("end")
                 head["time_known"] = True
                 time_from = timed.e["source_url"]
-        copies = [keeper] + [m.e for _, m in others]
+        copies = [keeper] + [m.e for _, m in others] + [events[j] for j in absorbed]
         conflict = len({bool(x.get("cancelled")) for x in copies}) > 1
         if conflict:  # never hide a cancellation from users
             head["cancelled"] = True
-        head["also_listed_at"] = list(dict.fromkeys(x["source_url"] for x in copies))
+        head["also_listed_at"] = list(dict.fromkeys(x.get("source_url") for x in copies))
         kept.append(head)
+        kept_idx.append(index_of[id(head_info)])
+
         # One report entry per dropped copy, with the comparison that pulled it in
         # (the cluster's first event never "joined", so it uses the first link).
-        for _, m in others:
-            link = next((l for l in c["links"] if l[0] is m.e), c["links"][0])
-            entry = {"kept": keeper["source_url"], "dropped": m.e["source_url"],
+        dropped = [(i, m.e) for i, m in others] + [(j, events[j]) for j in absorbed]
+        head_via = via.get(index_of[id(head_info)])   # keeper came in by an admin merge
+        for i, de in dropped:
+            link = None
+            if i not in via and head_via is None:
+                link = next((l for l in c["links"] if l[0] is de),
+                            c["links"][0] if c["links"] else None)
+            if link is None:                 # in this cluster through an admin merge
+                oid = via.get(i, head_via if head_via is not None
+                              else next(iter(via.values()), None))
+                link = (de, keeper, {"rule": "admin_merge", "override_id": oid})
+            entry = {"kept": keeper["source_url"], "dropped": de.get("source_url"),
                      "kept_source": keeper.get("source_id"),
-                     "dropped_source": m.e.get("source_id"),
-                     "kept_title": keeper["title"], "dropped_title": m.e["title"],
-                     "compared": [link[1]["source_url"], link[0]["source_url"]],
+                     "dropped_source": de.get("source_id"),
+                     "kept_title": keeper["title"], "dropped_title": de.get("title"),
+                     "compared": [link[1].get("source_url"), link[0].get("source_url")],
                      **link[2]}
             if conflict:
                 entry["cancelled_conflict"] = True
-            if time_from == m.e["source_url"]:
+            if time_from is not None and time_from == de.get("source_url"):
                 entry["time_taken_from_dropped"] = True
             merged.append(entry)
+            traced.append({"kept": index_of[id(head_info)], "dropped": i, "entry": entry})
 
-    # Near misses: same-day pairs from different sources left in different clusters.
-    near = []
+    # Near misses: same-day pairs from different sources left in different
+    # clusters, plus any same-day pair an admin split kept apart.
+    near, near_idx = [], []
     for day_clusters in by_day.values():
         members = [m for c in day_clusters for _, m in c["members"]]
         for x in range(len(members)):
             for y in range(x + 1, len(members)):
                 a, b = members[x], members[y]
-                if a.origin == b.origin or cluster_of[id(a)] == cluster_of[id(b)]:
+                if cluster_of[id(a)] == cluster_of[id(b)]:
                     continue
-                nm = _near_miss(a, b, compare(a, b, ambiguous) is not None)
+                split = ov.apart([index_of[id(a)]], [index_of[id(b)]])
+                if a.origin == b.origin and not split:
+                    continue
+                if split:
+                    nm = {**_near_miss(a, b, True), "reason": "admin_split"}
+                else:
+                    nm = _near_miss(a, b, compare(a, b, ambiguous) is not None)
                 if nm:
                     near.append(nm)
+                    near_idx.append({"a": index_of[id(a)], "b": index_of[id(b)], "entry": nm})
+
+    if trace is not None:
+        trace.update(kept=kept_idx, merged=traced, near=near_idx, skipped=skipped_idx)
 
     by_rule: dict[str, int] = {}
     for m in merged:

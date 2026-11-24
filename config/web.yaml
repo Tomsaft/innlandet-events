@@ -25,3 +25,10 @@ focus: {lat: 60.7945, lon: 11.0680}
 
 # Manual fixes for venues the geocoder gets wrong: "venue text": [lat, lon]
 venues: {}
+
+# Admin page (/admin): review and correct dedupe/match decisions.
+# DEMO / PROOF OF CONCEPT ONLY: a fixed username and a weak password, chosen
+# on purpose for the class demo. Never use this for a real deployment.
+admin:
+  username: "admin"
+  password: "123"

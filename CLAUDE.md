@@ -6,6 +6,19 @@ them with an LLM, and produces an EN/NO digest for everyone in Innlandet and vis
 - Probe: `$env:CRAWLER_CONTACT = "<contact>"; python run.py probe` (required)
 - Enrich: `python run.py enrich`; add `--mock` for the mock LLM
 - Other flags: `--offline`, `--max-pages N`, `--limit N`
+- Whole chain + all checks: `python run.py all --offline --mock`
+- Web + admin: `python run.py serve` → `/` and `/admin` (demo login admin / 123)
+
+## Data
+- SQLite (`out/events.db`, stdlib sqlite3) is the source of truth; all SQL
+  lives in `harness/db.py` (portable, so MySQL stays a later option).
+- JSON in `out/` is still written only because eval/ reads it; keep it unchanged.
+- No event may disappear: every input event is published or recorded as
+  merged into one. The per-run audit must report 0 lost.
+- Admin corrections (overrides) and admin_log are never deleted; revoke is soft.
+  Override changes snapshot the DB first; login/logout log rows are
+  append-only and not snapshotted (so failed logins can't fill archive/).
+- Our own SQLite checks live in `checks/` (editable); eval/ is the course's.
 
 ## Rules
 - Never edit eval/ without asking.
@@ -16,12 +29,12 @@ them with an LLM, and produces an EN/NO digest for everyone in Innlandet and vis
 - Always open files with encoding="utf-8".
 - Never overwrite earlier outputs: before a stage writes a file, pass the old
   one to `harness.archive.keep` (move outputs, copy inputs). Never delete
-  `archive/`.
+  `archive/`. Snapshot `out/events.db` (`db.snapshot`) before a stage writes to it.
 - stdlib + requests + PyYAML + beautifulsoup4 only.
 
 ## Agents (.claude/agents/)
 The main session is the master: it talks with the user, plans, and delegates.
-- `backend`: Python in harness/, run.py, config/ (not harness/web/static/)
+- `backend`: Python in harness/, run.py, config/, checks/ (not harness/web/static/)
 - `frontend`: harness/web/static/ only
 - `qa`: read-only, independent check of every change before it goes to the user
 Workflow: agree the task with the user, brief backend and/or frontend (they

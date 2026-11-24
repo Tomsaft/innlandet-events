@@ -1,0 +1,680 @@
+// Beveg admin: review how the pipeline handled duplicates and correct mistakes.
+// Plain JS, no libraries. All API text goes through textContent / createElement
+// (titles come from scraped sites), never innerHTML.
+"use strict";
+
+(() => {
+  // ---------- helpers ----------
+
+  const $ = (id) => document.getElementById(id);
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  const DT = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Oslo", weekday: "short", day: "numeric", month: "short",
+    year: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+  const D_ONLY = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric",
+  });
+  const ZWSP = String.fromCharCode(0x200b); // break opportunity in long rule names
+  const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  function fmtDate(v) {
+    if (v === null || v === undefined || v === "") return "–";
+    const s = String(v);
+    // A bare date is a calendar day, not UTC midnight; don't shift it.
+    if (DATE_ONLY_RE.test(s)) {
+      const d = new Date(s + "T00:00:00Z");
+      return isNaN(d) ? s : D_ONLY.format(d);
+    }
+    const d = new Date(s);
+    return isNaN(d) ? s : DT.format(d);
+  }
+
+  function sameInstant(a, b) {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    const da = new Date(a), db = new Date(b);
+    return !isNaN(da) && !isNaN(db) && da.getTime() === db.getTime();
+  }
+
+  const norm = (v) => (v === null || v === undefined ? "" : String(v)).trim().toLowerCase();
+
+  function fmtValue(v) {
+    if (v === null || v === undefined) return "–";
+    if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Math.round(v * 1000) / 1000);
+    if (typeof v === "boolean") return v ? "yes" : "no";
+    if (typeof v === "object") {
+      try { return JSON.stringify(v); } catch { return String(v); }
+    }
+    return String(v);
+  }
+
+  function announce(msg) {
+    const live = $("live");
+    live.textContent = "";
+    setTimeout(() => { live.textContent = msg; }, 30);
+  }
+
+  function safeUrl(u) {
+    try {
+      const url = new URL(String(u), location.href);
+      return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    } catch { return null; }
+  }
+
+  // ---------- API ----------
+
+  class AuthError extends Error {}
+  class ApiError extends Error {
+    constructor(msg, status) { super(msg); this.status = status || 0; }
+  }
+
+  async function api(method, path, body, { authCall = false } = {}) {
+    const opts = { method, credentials: "same-origin", headers: { Accept: "application/json" } };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(path, opts);
+    } catch {
+      throw new ApiError("Could not reach the server. Is it running?");
+    }
+    let data = null;
+    const text = await res.text().catch(() => "");
+    if (text) {
+      try { data = JSON.parse(text); } catch { data = null; }
+    }
+    const errText = data && typeof data.error === "string" && data.error ? data.error : null;
+    if (res.status === 401) {
+      if (authCall) throw new ApiError(errText || "Wrong username or password.", 401);
+      showLogin("Your session has ended. Please log in again.");
+      throw new AuthError(errText || "Not logged in");
+    }
+    if (!res.ok) throw new ApiError(errText || `Request failed (HTTP ${res.status}).`, res.status);
+    if (data === null) throw new ApiError("The server sent an unexpected response.");
+    return data;
+  }
+
+  // ---------- state ----------
+
+  const TABS = ["merged", "near_miss", "skipped", "events", "overrides", "log"];
+  const SEARCHABLE = new Set(["merged", "near_miss", "skipped", "events"]);
+  const EMPTY = {
+    merged: "No merged events in the latest run.",
+    near_miss: "No near misses in the latest run.",
+    skipped: "No skipped events in the latest run.",
+    events: "No events in the latest run.",
+    overrides: "No overrides yet.",
+    log: "No admin actions logged yet.",
+  };
+  const S = { tab: "merged", q: "", reqSeq: 0, jumpTo: null, flash: "" };
+
+  // ---------- views ----------
+
+  function showLogin(message) {
+    $("boot").hidden = true;
+    $("dash-view").hidden = true;
+    $("logout").hidden = true;
+    $("login-view").hidden = false;
+    const err = $("login-error");
+    err.textContent = message || "";
+    err.hidden = !message;
+    $("login-submit").disabled = false;
+    $("login-pass").value = "";
+    $("login-user").focus();
+  }
+
+  function showDash() {
+    $("boot").hidden = true;
+    $("login-view").hidden = true;
+    $("dash-view").hidden = false;
+    $("logout").hidden = false;
+    loadSummary();
+    selectTab(S.tab, false);
+  }
+
+  // ---------- login / logout ----------
+
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const user = $("login-user").value.trim();
+    const pass = $("login-pass").value;
+    const err = $("login-error");
+    if (!user || !pass) {
+      err.textContent = "Enter both username and password.";
+      err.hidden = false;
+      return;
+    }
+    const btn = $("login-submit");
+    btn.disabled = true;
+    btn.textContent = "Logging in…";
+    err.hidden = true;
+    try {
+      await api("POST", "/api/admin/login", { username: user, password: pass }, { authCall: true });
+      $("login-pass").value = "";
+      showDash();
+      $("dash-h").setAttribute("tabindex", "-1");
+      $("dash-h").focus();
+    } catch (ex) {
+      err.textContent = ex.message;
+      err.hidden = false;
+      $("login-pass").focus();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Log in";
+    }
+  });
+
+  $("logout").addEventListener("click", async () => {
+    const btn = $("logout");
+    btn.disabled = true;
+    try { await api("POST", "/api/admin/logout", {}); } catch { /* log out locally anyway */ }
+    btn.disabled = false;
+    showLogin("You are logged out.");
+  });
+
+  // ---------- summary ----------
+
+  const COUNT_LABELS = [
+    ["input", "Input events"], ["published", "Published"], ["merged", "Merged"],
+    ["near_miss", "Near misses"], ["skipped", "Skipped"], ["overrides_active", "Active overrides"],
+    ["overrides_conflict", "Override conflicts"],
+  ];
+
+  async function loadSummary() {
+    const errEl = $("summary-error");
+    try {
+      renderSummary(await api("GET", "/api/admin/summary"));
+      errEl.hidden = true;
+    } catch (ex) {
+      if (ex instanceof AuthError) return;
+      errEl.textContent = "Could not load the summary: " + ex.message;
+      errEl.hidden = false;
+    }
+  }
+
+  function renderSummary(sum) {
+    if (!sum || typeof sum !== "object") return;
+    const run = sum.run || {};
+    const c = sum.counts || {};
+    const bits = [];
+    if (run.id !== undefined && run.id !== null) bits.push(`Run ${run.id}`);
+    if (run.stage) bits.push(`stage: ${run.stage}`);
+    if (run.started_at) bits.push(`started ${fmtDate(run.started_at)}`);
+    $("run-info").textContent = bits.length ? bits.join(" · ") : "No pipeline run found yet.";
+
+    const dl = $("counts");
+    dl.replaceChildren(...COUNT_LABELS.map(([k, label]) => {
+      if (k === "overrides_conflict") {
+        const n = Number(c[k]);
+        const bad = Number.isFinite(n) && n > 0;
+        return h("div", { class: "a-count-conflict" + (bad ? " is-bad" : "") },
+          h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }),
+          bad ? h("dd", { class: "a-count-hint", text: "corrections that the latest data could not apply; see Overrides" }) : null);
+      }
+      return h("div", {}, h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }));
+    }));
+
+    const lost = Number(c.lost);
+    const box = $("lost");
+    box.classList.toggle("ok", lost === 0);
+    box.classList.toggle("bad", Number.isFinite(lost) && lost !== 0);
+    $("lost-n").textContent = Number.isFinite(lost) ? String(lost) : "–";
+  }
+
+  // ---------- tabs ----------
+
+  const tabButtons = () => Array.from(document.querySelectorAll(".a-tabs [role=tab]"));
+
+  function selectTab(tab, focus) {
+    if (!TABS.includes(tab)) tab = "merged";
+    S.tab = tab;
+    for (const b of tabButtons()) {
+      const on = b.dataset.tab === tab;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    }
+    $("panel").setAttribute("aria-labelledby", "tab-" + tab);
+    $("search-wrap").hidden = !SEARCHABLE.has(tab);
+    loadTab();
+  }
+
+  document.querySelector(".a-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[role=tab]");
+    if (b) selectTab(b.dataset.tab, false);
+  });
+  document.querySelector(".a-tabs").addEventListener("keydown", (e) => {
+    const btns = tabButtons();
+    const i = btns.findIndex((b) => b.dataset.tab === S.tab);
+    let j = null;
+    if (e.key === "ArrowRight") j = (i + 1) % btns.length;
+    else if (e.key === "ArrowLeft") j = (i - 1 + btns.length) % btns.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = btns.length - 1;
+    if (j === null) return;
+    e.preventDefault();
+    selectTab(btns[j].dataset.tab, true);
+  });
+
+  let searchTimer = null;
+  $("search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const q = $("search").value.trim();
+      if (q === S.q) return;
+      S.q = q;
+      loadTab();
+    }, 300);
+  });
+
+  // ---------- panel loading ----------
+
+  function panelState(cls, text) {
+    $("panel").replaceChildren(h("p", { class: cls, text }));
+  }
+
+  async function loadTab() {
+    const seq = ++S.reqSeq;
+    const tab = S.tab;
+    const panel = $("panel");
+    panel.setAttribute("aria-busy", "true");
+    panelState("a-state", "Loading…");
+    const qs = S.q && SEARCHABLE.has(tab) ? "&q=" + encodeURIComponent(S.q) : "";
+    let path;
+    if (tab === "events") path = "/api/admin/events" + (qs ? "?" + qs.slice(1) : "");
+    else if (tab === "overrides") path = "/api/admin/overrides";
+    else if (tab === "log") path = "/api/admin/log?limit=100";
+    else path = "/api/admin/decisions?kind=" + encodeURIComponent(tab) + qs;
+    try {
+      const data = await api("GET", path);
+      if (seq !== S.reqSeq) return; // a newer request has started
+      const items = Array.isArray(data.items) ? data.items : [];
+      const flash = S.flash ? h("p", { class: "a-flash", role: "status", text: S.flash }) : null;
+      S.flash = "";
+      if (!items.length) {
+        panel.replaceChildren(...[flash, h("p", { class: "a-empty",
+          text: S.q && SEARCHABLE.has(tab) ? `Nothing matches “${S.q}”.` : EMPTY[tab] })].filter(Boolean));
+      } else {
+        const render = { events: renderEvents, overrides: renderOverrides, log: renderLog }[tab] || renderDecisions;
+        panel.replaceChildren(...[flash].filter(Boolean), h("p", { class: "muted small", text: `${items.length} item${items.length === 1 ? "" : "s"}` }),
+          render(items, tab));
+        if (S.jumpTo !== null && tab === "events") focusEvent(S.jumpTo);
+      }
+    } catch (ex) {
+      if (seq !== S.reqSeq || ex instanceof AuthError) return;
+      panel.replaceChildren(
+        h("p", { class: "a-error", role: "alert", text: ex.message }),
+        h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: () => loadTab() }, "Try again"));
+    } finally {
+      if (seq === S.reqSeq) panel.setAttribute("aria-busy", "false");
+    }
+  }
+
+  // ---------- event rendering ----------
+
+  const DIFF_FIELDS = ["title", "start", "venue", "source_id"];
+
+  function diffSet(a, b) {
+    const out = new Set();
+    if (!a || !b) return out;
+    for (const f of DIFF_FIELDS) {
+      const same = f === "start" ? sameInstant(a[f], b[f]) : norm(a[f]) === norm(b[f]);
+      if (!same) out.add(f);
+    }
+    return out;
+  }
+
+  function sourceLink(ev) {
+    const url = safeUrl(ev.source_url);
+    const label = ev.source_id || (url ? new URL(url).hostname : "–");
+    if (!url) return document.createTextNode(String(label));
+    return h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, String(label), h("span", { class: "sr-only", text: " (opens in a new tab)" }));
+  }
+
+  function field(label, value, isDiff) {
+    const dd = h("dd", {});
+    if (value instanceof Node) dd.append(value); else dd.textContent = value;
+    if (isDiff) {
+      dd.classList.add("diff");
+      dd.append(h("span", { class: "sr-only", text: " (differs)" }));
+    }
+    return [h("dt", { text: label }), dd];
+  }
+
+  function eventBlock(ev, role, diffs) {
+    if (!ev) {
+      return h("div", { class: "a-ev" }, h("div", { class: "a-ev-role", text: role }),
+        h("p", { class: "muted", text: "Event no longer listed in the latest data." }));
+    }
+    const d = diffs || new Set();
+    const title = h("p", { class: "a-ev-title" + (d.has("title") ? " diff" : ""), text: ev.title || "(untitled)" });
+    if (d.has("title")) title.append(h("span", { class: "sr-only", text: " (differs)" }));
+    const where = [ev.venue, ev.municipality].filter(Boolean).join(", ");
+    return h("div", { class: "a-ev" },
+      h("div", { class: "a-ev-role", text: role }),
+      title,
+      ev.cancelled ? h("span", { class: "badge b-cancel", text: "Cancelled" }) : null,
+      h("dl", { class: "a-fields" },
+        field("Start", fmtDate(ev.start), d.has("start")),
+        ev.end ? field("End", fmtDate(ev.end), false) : null,
+        field("Venue", where || "–", d.has("venue")),
+        field("Category", ev.category || "–", false),
+        field("Source", sourceLink(ev), d.has("source_id")),
+        field("ID", String(ev.id ?? "–"), false)));
+  }
+
+  function detailsBlock(details) {
+    if (details === null || details === undefined) return null;
+    let entries;
+    if (typeof details === "object" && !Array.isArray(details)) entries = Object.entries(details);
+    else entries = [["value", details]];
+    if (!entries.length) return null;
+    // Flatten nested plain objects to dotted keys (scores.title_jaccard: 0.5);
+    // arrays of scalars become a comma list.
+    const flat = [];
+    const walk = (prefix, val, depth) => {
+      if (val && typeof val === "object" && !Array.isArray(val) && depth < 3 && Object.keys(val).length) {
+        for (const [k, v] of Object.entries(val)) walk(prefix ? `${prefix}.${k}` : k, v, depth + 1);
+      } else if (Array.isArray(val) && val.every((x) => x === null || typeof x !== "object")) {
+        flat.push([prefix, val.length ? val.map(fmtValue).join(", ") : "–"]);
+      } else {
+        flat.push([prefix, fmtValue(val)]);
+      }
+    };
+    for (const [k, v] of entries) walk(k, v, 0);
+    return h("div", { class: "a-details" },
+      h("dl", { class: "a-fields" }, flat.map(([k, v]) => [h("dt", { text: k }), h("dd", { text: v })])));
+  }
+
+  function badge(cls, text) { return h("span", { class: "badge " + cls, text }); }
+
+  // ---------- inline confirm (note + confirm/cancel) ----------
+
+  function openConfirm(container, { message, confirmLabel, withNote, run }) {
+    const old = container.querySelector(".a-confirm");
+    if (old) old.remove();
+    const noteId = "note-" + Math.random().toString(36).slice(2);
+    const note = withNote ? h("input", { id: noteId, class: "text-input", type: "text", maxlength: "500", placeholder: "Why? (optional)" }) : null;
+    const err = h("p", { class: "a-error", role: "alert", hidden: true });
+    const ok = h("button", { class: "btn btn-primary btn-sm", type: "button" }, confirmLabel);
+    const cancel = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, "Cancel");
+    const box = h("div", { class: "a-confirm" },
+      h("p", { text: message }),
+      note ? h("label", { for: noteId, text: "Note (optional)" }) : null,
+      note, err,
+      h("div", { class: "a-actions" }, ok, cancel));
+    const actionBtns = Array.from(container.querySelectorAll(".a-actions > button"));
+    const setBusy = (busy) => {
+      for (const b of [ok, cancel, ...actionBtns]) b.disabled = busy;
+      ok.textContent = busy ? "Saving…" : confirmLabel;
+    };
+    cancel.addEventListener("click", () => {
+      box.remove();
+      if (actionBtns[0]) actionBtns[0].focus();
+    });
+    ok.addEventListener("click", async () => {
+      setBusy(true);
+      err.hidden = true;
+      try {
+        await run(note ? note.value.trim() : "");
+      } catch (ex) {
+        if (ex instanceof AuthError) return;
+        // A 400 is the server explaining why it won't apply this correction:
+        // an expected answer, shown calmly. Other failures are real errors.
+        const refusal = ex.status === 400;
+        err.className = refusal ? "a-refusal" : "a-error";
+        err.replaceChildren(h("strong", { text: refusal ? "Not applied: " : "Error: " }), ex.message);
+        err.hidden = false;
+        setBusy(false);
+      }
+    });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") cancel.click(); });
+    if (note) note.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } });
+    container.append(box);
+    (note || ok).focus();
+  }
+
+  async function createOverride(kind, aId, bId, note) {
+    const body = { kind, a_id: aId, b_id: bId };
+    if (note) body.note = note;
+    const res = await api("POST", "/api/admin/overrides", body);
+    if (res.summary) renderSummary(res.summary); else loadSummary();
+    const where = { split: "The two events are now published separately; the pair may show up under Near misses.",
+      merge: "The pair now shows under Merged.", prefer: "The other version is now the one published." }[kind] || "";
+    S.flash = `Override “${kind}” saved. ${where} You can undo it from the Overrides tab.`;
+    announce(S.flash);
+    loadTab();
+  }
+
+  async function revokeOverride(id) {
+    const res = await api("DELETE", "/api/admin/overrides/" + encodeURIComponent(id));
+    if (res.summary) renderSummary(res.summary); else loadSummary();
+    S.flash = "Override revoked. The pipeline's own decision applies again.";
+    announce(S.flash);
+    loadTab();
+  }
+
+  // ---------- Merged / Near misses / Skipped ----------
+
+  function renderDecisions(items, tab) {
+    return h("ul", { class: "a-list", role: "list" }, items.map((it) => h("li", {}, decisionCard(it, tab))));
+  }
+
+  function decisionCard(it, tab) {
+    const card = h("article", { class: "a-card" });
+    const kind = it.kind || tab;
+    const head = h("div", { class: "a-card-head" },
+      it.stage ? badge("b-stage", "Stage: " + it.stage) : null,
+      // Zero-width spaces after , : and _ give long rule names nice break points.
+      it.rule ? badge("b-rule", "Rule: " + String(it.rule).replace(/([,:_])/g, (m) => m + ZWSP)) : null,
+      it.override ? badge("b-override", `Override: ${it.override.kind || "?"} #${it.override.id}`) : null,
+      it.override && Array.isArray(it.override.others) && it.override.others.length
+        ? h("span", { class: "a-more", text: `(+${it.override.others.length} more override${it.override.others.length === 1 ? "" : "s"})` }) : null);
+    card.append(head);
+
+    if (kind === "skipped") {
+      card.append(eventBlock(it.dropped || it.kept, "Skipped event", null));
+      const d = it.details && typeof it.details === "object" ? it.details : {};
+      const raw = d.start === null || d.start === undefined || d.start === "" ? "missing" : fmtValue(d.start);
+      const stages = Array.isArray(d.stages) && d.stages.length ? d.stages.map(String).join(", ") : (it.stage || "–");
+      card.append(h("div", { class: "a-why" },
+        h("p", {}, h("strong", { text: "Start time could not be read: " }), raw),
+        h("p", {}, h("strong", { text: "Skipped in: " }), stages)));
+    } else {
+      const diffs = diffSet(it.kept, it.dropped);
+      const isNear = kind === "near_miss";
+      card.append(h("div", { class: "a-pair" },
+        eventBlock(it.kept, isNear ? "Event A" : "Kept", diffs),
+        eventBlock(it.dropped, isNear ? "Event B" : "Dropped (merged into kept)", diffs)));
+    }
+    let detSrc = it.details;
+    if (kind === "skipped" && detSrc && typeof detSrc === "object" && !Array.isArray(detSrc)) {
+      detSrc = Object.fromEntries(Object.entries(detSrc).filter(([k]) => k !== "start" && k !== "stages"));
+    }
+    const det = detailsBlock(detSrc);
+    if (det) card.append(det);
+
+    const actions = h("div", { class: "a-actions" });
+    if (it.override) {
+      const ovId = it.override.id;
+      const ovName = `${it.override.kind || "override"} #${ovId}`;
+      actions.append(h("button", {
+        class: "btn btn-danger btn-sm", type: "button",
+        onclick: () => openConfirm(card, {
+          message: `Revoke ${ovName}? This undoes the whole override, including every event it covers, ` +
+            "not just the pair on this card. The pipeline's own decision applies again.",
+          confirmLabel: `Confirm: revoke ${ovName}`, withNote: false, run: () => revokeOverride(ovId),
+        }),
+      }, `Revoke ${ovName}`));
+    } else if (it.kept && it.dropped && kind === "merged") {
+      actions.append(
+        h("button", {
+          class: "btn btn-secondary btn-sm", type: "button",
+          onclick: () => openConfirm(card, {
+            message: "Mark these as NOT duplicates? Both events will be published separately.",
+            confirmLabel: "Confirm: not duplicates", withNote: true,
+            run: (note) => createOverride("split", it.kept.id, it.dropped.id, note),
+          }),
+        }, "Not duplicates"),
+        h("button", {
+          class: "btn btn-secondary btn-sm", type: "button",
+          onclick: () => openConfirm(card, {
+            message: "Keep the other version? The dropped event is published instead of the kept one.",
+            confirmLabel: "Confirm: keep other version", withNote: true,
+            run: (note) => createOverride("prefer", it.dropped.id, it.kept.id, note),
+          }),
+        }, "Keep the other version"));
+    } else if (it.kept && it.dropped && kind === "near_miss") {
+      actions.append(h("button", {
+        class: "btn btn-secondary btn-sm", type: "button",
+        onclick: () => openConfirm(card, {
+          message: "Merge these two events? Event A is kept, event B is merged into it.",
+          confirmLabel: "Confirm: merge", withNote: true,
+          run: (note) => createOverride("merge", it.kept.id, it.dropped.id, note),
+        }),
+      }, "Merge these"));
+    }
+    if (actions.childNodes.length) card.append(actions);
+    return card;
+  }
+
+  // ---------- All events ----------
+
+  const STATUS_CLASS = { published: "b-published", merged: "b-merged", skipped: "b-skipped" };
+
+  function renderEvents(items) {
+    const titles = new Map(items.map((e) => [String(e.id), e.title]));
+    return h("ul", { class: "a-list", role: "list" }, items.map((ev) => {
+      const status = ev.status || "unknown";
+      const where = [ev.venue, ev.municipality].filter(Boolean).join(", ");
+      const row = h("li", { class: "a-row", id: "ev-" + ev.id, tabindex: "-1" },
+        h("div", { class: "a-row-top" },
+          badge(STATUS_CLASS[status] || "b-rule", status),
+          ev.cancelled ? badge("b-cancel", "Cancelled") : null,
+          h("span", { class: "a-row-title", text: ev.title || "(untitled)" })),
+        h("div", { class: "a-row-meta" },
+          fmtDate(ev.start), where ? " · " + where : "", " · ", sourceLink(ev), ` · ID ${ev.id}`));
+      if (status === "merged" && ev.merged_into !== null && ev.merged_into !== undefined) {
+        const target = String(ev.merged_into);
+        const tTitle = titles.get(target);
+        row.append(h("div", { class: "a-row-meta" }, "Merged into: ",
+          h("button", { class: "btn btn-plain btn-sm", type: "button", onclick: () => jumpToEvent(target) },
+            tTitle ? `${tTitle} (ID ${target})` : `ID ${target}`)));
+      }
+      return row;
+    }));
+  }
+
+  function focusEvent(id) {
+    S.jumpTo = null;
+    const el = document.getElementById("ev-" + id);
+    if (!el) { announce(`Event ${id} is not in the list.`); return false; }
+    document.querySelectorAll(".a-row.is-target").forEach((n) => n.classList.remove("is-target"));
+    el.classList.add("is-target");
+    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+    return true;
+  }
+
+  function jumpToEvent(id) {
+    if (document.getElementById("ev-" + id)) { focusEvent(id); return; }
+    // Target filtered out by the search: clear it and reload, then jump.
+    S.jumpTo = id;
+    S.q = "";
+    $("search").value = "";
+    loadTab();
+  }
+
+  // ---------- Overrides ----------
+
+  function miniEvent(ev, label) {
+    if (!ev) {
+      return h("div", { class: "a-mini a-mini-gone" }, h("strong", { text: label + ": " }), "Event no longer listed",
+        h("div", { class: "muted", text: "Not in the latest pipeline input (it may have changed at the source)." }));
+    }
+    return h("div", { class: "a-mini" },
+      h("strong", { text: label + ": " }), ev.title || "(untitled)",
+      h("div", { class: "muted", text: `${fmtDate(ev.start)} · ${ev.source_id || "–"} · ID ${ev.id}` }));
+  }
+
+  const KIND_TEXT = { split: "split (not duplicates)", merge: "merge", prefer: "prefer (keep A over B)" };
+
+  function renderOverrides(items) {
+    return h("ul", { class: "a-list", role: "list" }, items.map((ov) => {
+      const row = h("li", { class: "a-row" + (ov.stale ? " is-stale" : "") + (ov.conflict ? " is-conflict" : "") },
+        h("div", { class: "a-row-top" },
+          badge("b-override", KIND_TEXT[ov.kind] || String(ov.kind)),
+          ov.active ? badge("b-active", "active") : badge("b-revoked", "revoked"),
+          ov.stale ? badge("b-stale", "Stale — event no longer in the latest data") : null,
+          ov.conflict ? badge("b-conflict", "Conflict") : null,
+          h("span", { class: "a-row-meta", text: `#${ov.id} · created ${fmtDate(ov.created_at)}` +
+            (ov.revoked_at ? ` · revoked ${fmtDate(ov.revoked_at)}` : "") })),
+        ov.conflict ? h("p", { class: "a-conflict" }, h("strong", { text: "Could not be applied in the latest run: " }), String(ov.conflict)) : null,
+        h("div", { class: "a-ov-pair" }, miniEvent(ov.a, "A"), miniEvent(ov.b, "B")),
+        ov.note ? h("p", { class: "a-row-meta" }, h("strong", { text: "Note: " }), String(ov.note)) : null);
+      if (ov.active) {
+        row.append(h("div", { class: "a-actions" }, h("button", {
+          class: "btn btn-danger btn-sm", type: "button",
+          onclick: () => openConfirm(row, {
+            message: `Revoke ${ov.kind} #${ov.id}?`, confirmLabel: `Confirm: revoke #${ov.id}`, withNote: false,
+            run: () => revokeOverride(ov.id),
+          }),
+        }, "Revoke")));
+      }
+      return row;
+    }));
+  }
+
+  // ---------- Log ----------
+
+  function renderLog(items) {
+    const sorted = items.slice().sort((a, b) => {
+      const ta = new Date(a.at).getTime(), tb = new Date(b.at).getTime();
+      if (!isNaN(ta) && !isNaN(tb) && ta !== tb) return tb - ta;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+    return h("ul", { class: "a-list", role: "list" }, sorted.map((it) => {
+      let payload = "";
+      if (it.payload !== null && it.payload !== undefined && it.payload !== "") {
+        try { payload = typeof it.payload === "string" ? it.payload : JSON.stringify(it.payload, null, 2); }
+        catch { payload = String(it.payload); }
+      }
+      return h("li", { class: "a-row" },
+        h("div", { class: "a-row-top" },
+          badge("b-stage", String(it.action || "action")),
+          h("span", { class: "a-row-meta", text: fmtDate(it.at) })),
+        payload ? h("pre", { class: "a-log-payload", text: payload }) : null);
+    }));
+  }
+
+  // ---------- boot ----------
+
+  (async () => {
+    try {
+      const me = await api("GET", "/api/admin/me", undefined, { authCall: true });
+      if (me && me.logged_in) showDash(); else showLogin();
+    } catch (ex) {
+      if (ex.status === 401) { showLogin(); return; }
+      showLogin("Could not check the login: " + ex.message);
+    }
+  })();
+})();

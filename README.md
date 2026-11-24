@@ -18,9 +18,9 @@ hamar.kommune.no ──probe──▶ fixtures/hamar_kommune.json ──enrich (
 | Stage | Command | Reads | Writes | Check |
 |---|---|---|---|---|
 | 1. Probe | `python run.py probe` | hamar.kommune.no (live) | `fixtures/hamar_kommune.json`, `fixtures/raw/*.html` | `eval/check_probe.py` |
-| 2. Enrich | `python run.py enrich` | fixtures (offline) | `out/events.json`, `out/run.json` | `eval/check_enrich.py` |
-| 3. Dedupe | `python run.py dedupe` | `out/events.json` | `out/events_deduped.json`, `out/dedupe.json` | `eval/check_dedupe.py` |
-| 4. Match | `python run.py match` | `out/events_deduped.json`, `out/events_ticketmaster.json`, `out/events_kulturradar.json` | `out/events_matched.json`, `out/match.json` | none yet (draft pending review) |
+| 2. Enrich | `python run.py enrich` | fixtures (offline) | `out/events.db` (enrich run), exports `out/events.json`, `out/run.json` | `eval/check_enrich.py` |
+| 3. Dedupe | `python run.py dedupe` | `out/events.db` | `out/events.db` (dedupe run), exports `out/events_deduped.json`, `out/dedupe.json` | `eval/check_dedupe.py` |
+| 4. Match | `python run.py match` | `out/events.db` (all sources) | `out/events.db` (match run), exports `out/events_matched.json`, `out/match.json` | none yet (draft pending review) |
 
 Ticketmaster (second source, optional) runs beside this chain: `probe` also
 writes `fixtures/ticketmaster.json`, `enrich` also writes
@@ -135,6 +135,16 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+**Database: SQLite, nothing to install.** The pipeline's working data lives
+in `out/events.db` (Python's built-in `sqlite3`; created on first run). It is
+the source of truth after `enrich`: every event that enters dedupe/match per
+run, every merge/near-miss/skipped decision, the published list the web page
+and MCP server read, and the admin overrides and log. Nothing in it is ever
+deleted. The JSON files in `out/` are still written as exports (the `eval/`
+checks read them). All SQL is in `harness/db.py` and kept plain, so moving to
+MySQL later is a change to that one file (driver, `?` → `%s`, id columns).
+To look inside: `python -c "import sqlite3; print(sqlite3.connect('out/events.db').execute('select * from runs').fetchall())"`.
 
 ## Quick start: reproduce the run (no network, no model)
 
@@ -336,10 +346,13 @@ $env:CRAWLER_CONTACT = "your.name@example.com"   # MET Norway requires contact i
 python run.py serve                                # http://127.0.0.1:8000
 ```
 
-- Reads `out/events_matched.json` (falls back to `out/events_deduped.json`,
-  then `out/events.json`) and
+- Reads the latest published list from `out/events.db` (the newest
+  dedupe/match/admin re-run that is newer than the last `enrich`) and
   `fixtures/hamar_kommune.json` / `fixtures/ticketmaster.json` (venue
-  addresses); writes nothing.
+  addresses). The public pages write nothing; only the admin API below writes
+  (to the database). After `python run.py enrich` alone the page shows
+  "No events yet" until `dedupe`/`match` (or `all`) has run, so it never
+  serves a list built from an older input.
 - Starting points: fixed buttons (Hamar stasjon, the campus, Oslo S, Oslo
   lufthavn; set in `config/web.yaml`) or any stop/address via Entur search.
   Trips arrive 10 minutes before the event starts; return trips (venue back
@@ -360,6 +373,67 @@ python run.py serve                                # http://127.0.0.1:8000
 - Animations are turned off for users who ask their system for reduced motion.
 - Descriptions are not sent to the browser (they can name contact people);
   the user's starting point is not logged or stored.
+
+### Admin page (review dedupe/match decisions)
+
+`http://127.0.0.1:8000/admin` lists every merge, near miss and skipped event
+of the latest run and lets an admin correct them. **Demo / proof of concept
+only:** the login is `admin` / `123` (`config/web.yaml`, `admin:`), sessions
+are kept in memory (8 h, cookie `admin_session`, HttpOnly, SameSite=Strict).
+
+- Overrides: `split` (never merge a and b, also not through other copies),
+  `merge` (always merge b into a, rule `admin_merge`; a is kept), `prefer`
+  (when a and b merge, keep a). Revoking only deactivates (never deleted).
+  A correction that would change nothing is refused with the reason: a
+  split of events that are neither merged nor a near miss, a prefer of
+  events that are not merged or whose published copy would stay the same
+  (e.g. a higher-priority source's copy is published), a merge that is
+  already in place or that a split forbids (also through copies merged
+  with a or b). Every new override (and every revoke) is dry-run first and
+  refused if it would break another active override, e.g. "this would undo
+  merge override #3 (A + B): revoke it first".
+- When new data makes active overrides contradict each other (say a new
+  enrich makes X match B while split(A, X) and merge(A, B) are active), the
+  run does not fail and does not skip it silently: it records the override
+  it could not honour in `runs.meta.conflicts`, `run.py` prints a WARNING,
+  and the admin page shows it (`conflict` on the override, count
+  `overrides_conflict`). Revoke one of the two to resolve it.
+- After 10 failed logins in a minute the login answers 429 for the rest of
+  the minute; failed logins are written to the log at most once a minute,
+  with a count (attempts answered with 429 are not counted).
+- Event ids are the first 10 hex digits of sha1(`source_url`|`start`); if
+  two events of one run would get the same id, the later ones get `-2`,
+  `-3` ... appended (not seen in the data so far). An
+  override refers to those ids, so it stops matching when a later `enrich`
+  gives the event another link or start time (or the event is gone or past).
+  `/api/admin/overrides` then returns `a` / `b` as null and `"stale": true`;
+  revoke it and create a new one on the current events.
+- Each change re-runs dedupe + match on the latest stored `enrich` input (no
+  model call) and the public list updates immediately. `run.py dedupe` and
+  `match` apply the active overrides too. The exports
+  `out/events_deduped.json` / `out/dedupe.json` stay the plain exact-key
+  result that `eval/check_dedupe.py` checks; `out/events_matched.json` /
+  `out/match.json` include the overrides.
+- No event can vanish: after every run an audit checks that each input is
+  published or merged (via a chain of decisions) into a published event.
+  The stage prints `audit: 0 lost`; otherwise it fails (exit 2) and nothing
+  is stored.
+- An event whose start is missing or unparsable no longer crashes dedupe:
+  it passes through unchanged (never dropped or merged by the exact key), is
+  recorded as `skipped` with rule `unparsable_start` and the raw value (in
+  dedupe and again in match), prints a one-line warning, and stays published
+  (the public page leaves it out, since it has no date). `enrich` keeps
+  it too (it counts as not past, with a warning). It is left out of the
+  exports the `eval/` checks parse (`out/events.json`,
+  `out/events_deduped.json`, `out/dedupe.json`) and counted in
+  `run.json`/`runs.meta` stats as `unparsable_start_not_exported` (only
+  when there is one). `eval/check_probe.py` still parses every start in
+  the fixture, so a bad date there fails that check (by design: it checks
+  the probed data).
+- Logins, logouts and override changes are logged in the database (never
+  the password). Login/logout log rows are append-only and not snapshotted
+  (a copy per failed login would let anyone fill `archive/`); every
+  override change is. API: `/api/admin/{login,logout,me,summary,decisions,events,overrides,log}`.
 
 ## MCP server (Beveg for AI assistants)
 
@@ -391,6 +465,36 @@ runs from the repo folder, so `out/` is found, and a relative `--web-config`
 writes no files, makes no LLM calls, logs only to stderr (method and tool
 names, never arguments) and never returns descriptions or person fields.
 
+## SQLite checks (`checks/`) vs `eval/`
+
+`eval/` holds the course acceptance checks; they read the JSON exports in
+`out/` and are left unchanged. `checks/` holds separate checks for the
+database side, run after them by `python run.py all` (6 checks in total):
+
+| Check | What it asserts |
+|---|---|
+| `checks/check_db_enrich.py` | latest enrich run exists with model/temperature/budget/stats in `runs.meta`; Hamar events traceable to the fixture; no emails/phone numbers |
+| `checks/check_db_dedupe.py` | synthetic dedupe boundary test; latest dedupe run: kept + dropped = input, each drop unique and traceable, `exact_key` drops have the same key, duplicate keys only where a split explains them, run counts, no PII |
+| `checks/check_db_match.py` | latest match/admin re-run: every input published or merged into a published event (no cycles, nothing lost), no event dropped twice or both skipped and merged, applied split/merge overrides respected, `runs.lost = 0`, no PII |
+
+Each reads the database read-only with `sqlite3` directly (not
+`harness/db.py`), so the database assertions do not trust the code they
+check. Exception: the synthetic boundary test at the top of
+`check_db_dedupe.py` calls the real `harness.stages.dedupe.dedupe()` (which
+imports `harness.db`), as `eval/check_dedupe.py` does. A match/dedupe run
+must be newer than the latest enrich run, its input data must equal that
+run's, and dedupe's published data must equal its input. An applied
+override that did not hold only passes if the run recorded it as a
+conflict. The run must have applied exactly the overrides that were active
+(per the `overrides` table) when it started; every merged decision needs a
+known rule, details naming its kept/dropped events, and for `admin_merge`
+an applied merge override; published rows keep their input's title, link,
+source and start, and `also_listed_at` must list exactly the copies merged
+into them. To check another
+copy: `python checks/check_db_match.py path/to/copy.db` (or set
+`EVENTS_DB`). The PII search ignores URLs (an id in a link path can look like
+a phone number).
+
 ## Command reference
 
 | Flag | Applies to | Effect |
@@ -414,10 +518,22 @@ Before a run replaces a file, the old version is saved to
   pass on. `dedupe` does the same with `out/events_deduped.json` and
   `out/dedupe.json`, and `match` with `out/events_matched.json` and
   `out/match.json`. `enrich` and `dedupe` also move any old
-  `out/events_matched.json` and `out/match.json`, so the web page never
-  serves a stale match result.
+  `out/events_matched.json` and `out/match.json`, so no match export from
+  an older input is left lying next to the new ones (the web page reads
+  the database, not these files).
 - A live `probe` **copies** the current fixtures into the archive before
   fetching, so a failed fetch still leaves fixtures to run offline on.
+- `enrich`, `dedupe`, `match` and every admin change **copy**
+  `out/events.db` (SQLite online backup, so the copy is consistent) before
+  writing to it: `archive/<date>_<time>_<stage>_db/out/events.db` for the
+  CLI stages, `archive/<date>_<time>_admin_override_<n>/...` when an
+  override is created and `..._admin_revoke_<n>/...` when one is revoked.
+  Every admin click that changes something therefore adds a database copy,
+  so the archive grows with clicks (refused changes are copied too). The
+  database itself only ever grows.
+- The JSON exports are archived only after the database step succeeded,
+  right before the new ones are written: if the audit fails (exit 2) or the
+  database is busy (exit 3), `out/` is left as it was.
 
 `archive/` and `out/` are git-ignored: they are local history, not part of
 the submission.
@@ -428,16 +544,18 @@ the submission.
 run.py                  CLI entry point (probe, enrich, dedupe, match, all, serve, mcp)
 config/pipeline.yaml    model, temperature, budget limits, audience, languages
 config/regions.yaml     regions and their sources (Hamar now, more towns later)
-config/web.yaml         demo page: Entur/Yr on/off, fixed starting points
+config/web.yaml         demo page: Entur/Yr on/off, fixed starting points, demo admin login
+harness/db.py           SQLite store (out/events.db); the only module with SQL
 harness/sources/        one adapter per calendar (hamar_kommune.py, sitemap.py, ticketmaster.py, kulturradar.py)
-harness/stages/         pipeline stages (enrich.py, dedupe.py, match.py)
+harness/stages/         pipeline stages (enrich.py, dedupe.py, match.py), pipeline.py (dedupe+match pass, audit), overrides.py
 harness/llm/            Ollama client and mock client
-harness/web/            demo web page: stdlib server, Entur + MET clients, static UI
+harness/web/            demo web page: stdlib server, admin API, Entur + MET clients, static UI
 harness/budget.py       turn/token/time budget (unchanged course starter code)
 harness/pii.py          redacts emails and phone numbers at extraction
 harness/archive.py      keeps earlier outputs instead of overwriting them
 harness/models.py       RawItem and Event dataclasses (no person fields)
 eval/                   acceptance checks, one per task (exit 0 = PASS)
+checks/                 SQLite checks on out/events.db (exit 0 = PASS), run by `all` after eval/
 fixtures/               committed sample of the source (input for offline runs)
 tasks/                  task specifications given to the coding agent
 docs/                   prompt log, source notes, exam plan, meeting reports

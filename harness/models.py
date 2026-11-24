@@ -11,7 +11,7 @@ class RawItem:
     url: str
     fetched_at: str
     title: str
-    start: str                  # ISO 8601 with offset, from JSON-LD
+    start: str = ""             # ISO 8601 with offset, from JSON-LD; "" = missing
     end: str | None = None
     venue: str = ""
     address: str = ""

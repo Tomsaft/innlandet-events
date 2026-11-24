@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from harness import db
 from harness.archive import keep, run_stamp
 from harness.budget import Budget
 from harness.llm import make_client
@@ -16,7 +17,7 @@ from harness.sources.kulturradar import KulturradarSource
 from harness.sources.ticketmaster import KEY_ENV, TicketmasterSource
 from harness.stages.dedupe import dedupe
 from harness.stages.enrich import enrich
-from harness.stages.match import match
+from harness.stages import pipeline
 
 
 TM_FIXTURE = Path("fixtures/ticketmaster.json")
@@ -120,11 +121,6 @@ def cmd_enrich(args):
     items = HamarKommuneSource().fetch(offline=True)
     tm_items = _ticketmaster(args).fetch(offline=True)     # [] without a fixture
     kr_items = _kulturradar(args).fetch(offline=True)      # [] without a fixture
-    # Downstream match output would otherwise be served stale (server prefers it).
-    moved = keep(["out/events.json", "out/run.json", TM_EVENTS, KR_EVENTS,
-                  "out/events_matched.json", "out/match.json"], run_stamp("enrich"))
-    if moved:
-        print(f"archived previous output to archive/{moved[0].parts[1]}")
     budget = Budget(**cfg["budget"])
     client = make_client(llm["provider"], mock=args.mock)
     # One call, one Budget: Hamar first, then Ticketmaster, then Kulturradar (the
@@ -136,81 +132,146 @@ def cmd_enrich(args):
     events = [e for e in enriched if e.source_id not in others]
     tm_events = [e for e in enriched if e.source_id == TicketmasterSource.id]
     kr_events = [e for e in enriched if e.source_id == KulturradarSource.id]
-
-    out = Path("out")
-    out.mkdir(exist_ok=True)
-    (out / "events.json").write_text(
-        json.dumps([asdict(e) for e in events], ensure_ascii=False, indent=2),
-        encoding="utf-8")
-    TM_EVENTS.write_text(
-        json.dumps([asdict(e) for e in tm_events], ensure_ascii=False, indent=2),
-        encoding="utf-8")
-    KR_EVENTS.write_text(
-        json.dumps([asdict(e) for e in kr_events], ensure_ascii=False, indent=2),
-        encoding="utf-8")
-    (out / "run.json").write_text(json.dumps({
+    run_meta = {
         "model": "mock" if args.mock else llm["model"],
         "temperature": llm["temperature"],
         "budget": budget.summary(),
         "stats": {**stats, "events": len(events), "ticketmaster_items": len(tm_items),
                   "ticketmaster_events": len(tm_events),
                   "kulturradar_items": len(kr_items), "kulturradar_events": len(kr_events)},
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    }
+    # Hamar events with a missing/unparsable start stay in the database (dedupe
+    # and match pass them through as skipped) but not in out/events.json: the
+    # eval/ checks parse every start there. Counted only when there are any.
+    exported = [e for e in events if pipeline.usable_start(asdict(e))]
+    if len(exported) < len(events):
+        run_meta["stats"]["unparsable_start_not_exported"] = len(events) - len(exported)
+    # The database is the source of truth; runs.meta of the enrich row holds
+    # what out/run.json holds. Stored first: if that fails, out/ is untouched.
+    _snapshot("enrich")
+    conn = db.connect()
+    try:
+        with db.write_transaction(conn):
+            run_id = pipeline.store_enriched(
+                conn, [asdict(e) for e in events + tm_events + kr_events], run_meta)
+    finally:
+        conn.close()
+    print(f"stored {len(enriched)} events in {db.DB_PATH.as_posix()} (run {run_id})")
+    # JSON exports (eval/ reads them). Old ones, and downstream exports that
+    # describe the previous input, are archived right before writing.
+    moved = keep(["out/events.json", "out/run.json", TM_EVENTS, KR_EVENTS,
+                  "out/events_matched.json", "out/match.json"], run_stamp("enrich"))
+    if moved:
+        print(f"archived previous output to archive/{moved[0].parts[1]}")
+    out = Path("out")
+    out.mkdir(exist_ok=True)
+    _write_json(out / "events.json", [asdict(e) for e in exported])
+    _write_json(TM_EVENTS, [asdict(e) for e in tm_events])
+    _write_json(KR_EVENTS, [asdict(e) for e in kr_events])
+    _write_json(out / "run.json", run_meta)
     print(f"{len(events)} events, {stats}, stopped: {budget.stop_reason}")
+    if len(exported) < len(events):
+        print(f"WARNING: {len(events) - len(exported)} Hamar event(s) with an unparsable "
+              "start: kept in the database, left out of out/events.json")
     if stats["not_enriched_budget"]:
         print(f"not enriched (budget stop), per source: {stats['not_enriched_budget']}")
     print(f"ticketmaster: {len(tm_events)} events from {len(tm_items)} items")
     print(f"kulturradar: {len(kr_events)} events from {len(kr_items)} items")
 
 
+def _snapshot(stage: str):
+    """Copy out/events.db into archive/ before a stage writes to it (CLAUDE.md)."""
+    moved = db.snapshot(run_stamp(f"{stage}_db"))
+    if moved:
+        print(f"archived database copy to archive/{moved[0].parts[1]}")
+
+
+def _write_json(path: Path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _report_overrides(res: dict):
+    if res["overrides"]:
+        print(f"{len(res['overrides'])} active admin overrides applied")
+    for c in res["conflicts"]:   # recorded in runs.meta, shown on the admin page
+        print(f"WARNING: admin override #{c['id']} could not be honoured: {c['reason']}")
+
+
 def cmd_dedupe(args):
-    events = json.loads(Path("out/events.json").read_text(encoding="utf-8"))
+    """Exact duplicates in the Hamar feed. Input from the database (latest enrich run)."""
+    conn = db.connect()
+    try:
+        pipeline.enriched_input(conn)          # fails early with a clear message
+        _snapshot("dedupe")
+        # One write transaction, overrides read inside it: a concurrent admin
+        # change is either included or waits. Rolled back if the audit fails,
+        # and then out/ is left as it was.
+        with db.write_transaction(conn):
+            res = pipeline.run_dedupe(conn, db.overrides(conn, active_only=True))
+    finally:
+        conn.close()
+    # Exports for eval/check_dedupe.py: the plain exact-key dedupe of the same
+    # input (admin overrides only change the database, see README).
+    # (Events with an unparsable start are not in out/events.json either.)
+    kept, report = dedupe([r["data"] for r in res["inputs"]
+                           if pipeline.usable_start(r["data"])])
     moved = keep(["out/events_deduped.json", "out/dedupe.json",
                   "out/events_matched.json", "out/match.json"], run_stamp("dedupe"))
     if moved:
         print(f"archived previous output to archive/{moved[0].parts[1]}")
-    kept, report = dedupe(events)
     out = Path("out")
-    (out / "events_deduped.json").write_text(
-        json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out / "dedupe.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_json(out / "events_deduped.json", kept)
+    _write_json(out / "dedupe.json", report)
     print(f"{report['input']} in, {report['output']} out, {report['removed']} removed")
+    if res["overrides"]:
+        print(f"database: {res['report']['output']} published")
+    _report_overrides(res)
+    print(f"audit: 0 lost (run {res['run_id']})")
 
 
 def cmd_match(args):
-    """Fuzzy duplicates across listings (no LLM). Reads dedupe's output."""
-    events = json.loads(Path("out/events_deduped.json").read_text(encoding="utf-8"))
-    extra_reports = {}
-    for name, path in (("ticketmaster", TM_EVENTS), ("kulturradar", KR_EVENTS)):
-        if path.is_file():         # exact duplicates within the source first
-            more, extra_reports[name] = dedupe(json.loads(path.read_text(encoding="utf-8")))
-            events = events + more
+    """Dedupe per source + fuzzy match over all sources (no LLM), from the
+    database. Writes the run to the database and exports the JSON files."""
     cfg = _load_cfg(args.config)
-    mcfg = cfg.get("match") or {}
-    priority = mcfg.get("source_priority") or []
+    conn = db.connect()
+    try:
+        pipeline.enriched_input(conn)          # fails early with a clear message
+        _snapshot("match")
+        # One write transaction, overrides read inside it: a concurrent admin
+        # change is either included or waits. Rolled back if the audit fails,
+        # and then out/ is left as it was.
+        with db.write_transaction(conn):
+            res = pipeline.rebuild(conn, db.overrides(conn, active_only=True),
+                                   cfg.get("match") or {}, stage="match")
+    finally:
+        conn.close()
+    kept, report = res["kept"], res["report"]
+    for name, path in (("ticketmaster", TM_EVENTS), ("kulturradar", KR_EVENTS)):
+        if not path.is_file():   # as before: only for a source whose file exists
+            report.pop(f"{name}_dedupe", None)
+            res["extra"].pop(name, None)
+    for name, rep in res["extra"].items():
+        print(f"{name}: {rep['input']} in, {rep['removed']} exact duplicates removed")
     moved = keep(["out/events_matched.json", "out/match.json"], run_stamp("match"))
     if moved:
         print(f"archived previous output to archive/{moved[0].parts[1]}")
-    kept, report = match(events, priority, mcfg.get("venue_aliases"))
-    for name, rep in extra_reports.items():
-        report[f"{name}_dedupe"] = {k: rep[k] for k in ("input", "output", "removed")}
-        print(f"{name}: {rep['input']} in, {rep['removed']} exact duplicates removed")
     out = Path("out")
-    (out / "events_matched.json").write_text(
-        json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out / "match.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_json(out / "events_matched.json", kept)
+    _write_json(out / "match.json", report)
     print(f"{report['input']} in, {report['output']} out, {report['removed']} merged "
           f"{report['merged_by_rule']}, {len(report['near_misses'])} near misses")
+    _report_overrides(res)
+    print(f"audit: 0 lost (run {res['run_id']})")
 
 
 def cmd_serve(args):
-    """Demo web page: events + Entur travel + Yr weather. Reads out/, writes nothing."""
+    """Demo web page: events + Entur travel + Yr weather, plus the admin page.
+    Reads out/events.db; writes only admin overrides/log (and the re-run they
+    trigger) to it, after copying it into archive/."""
     from harness.web.server import serve
     if not os.environ.get("CRAWLER_CONTACT"):
         print("note: CRAWLER_CONTACT is not set, so the weather (MET Norway) is off")
-    serve(args.web_config, args.host, args.port)
+    serve(args.web_config, args.host, args.port, pipeline_config=args.config)
 
 
 def cmd_mcp(args):
@@ -232,6 +293,9 @@ def cmd_mcp(args):
 
 # One check per implemented stage, in pipeline order.
 CHECKS = ["eval/check_probe.py", "eval/check_enrich.py", "eval/check_dedupe.py"]
+# SQLite side (out/events.db), independent of eval/ and the JSON exports.
+DB_CHECKS = ["checks/check_db_enrich.py", "checks/check_db_dedupe.py",
+             "checks/check_db_match.py"]
 
 
 def cmd_all(args):
@@ -245,7 +309,8 @@ def cmd_all(args):
     print("== match")
     cmd_match(args)
     failed = []
-    for check in CHECKS:
+    checks = CHECKS + DB_CHECKS
+    for check in checks:
         res = subprocess.run([sys.executable, check], capture_output=True,
                              text=True, encoding="utf-8")
         ok = res.returncode == 0
@@ -253,7 +318,7 @@ def cmd_all(args):
         if not ok:
             print((res.stdout + res.stderr).strip().splitlines()[-1])
             failed.append(check)
-    print(f"{len(CHECKS) - len(failed)}/{len(CHECKS)} checks passed")
+    print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
     sys.exit(1 if failed else 0)
 
 
@@ -269,9 +334,20 @@ def main():
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     args = p.parse_args()
-    {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe, "match": cmd_match, "all": cmd_all,
-     "serve": cmd_serve, "mcp": cmd_mcp}[args.command](args)
-
+    commands = {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe,
+                "match": cmd_match, "all": cmd_all, "serve": cmd_serve, "mcp": cmd_mcp}
+    try:
+        commands[args.command](args)
+    except pipeline.LostEventsError as e:      # no-loss invariant broken: fail loudly
+        print(f"AUDIT FAILED, nothing stored and out/ left as it was: {e}", file=sys.stderr)
+        sys.exit(2)
+    except pipeline.NoInputError as e:
+        print(e, file=sys.stderr)
+        sys.exit(1)
+    except db.DatabaseError as e:
+        print(f"database is busy (another run or the admin page is writing); try again "
+              f"({e}). Nothing was stored and out/ was left as it was.", file=sys.stderr)
+        sys.exit(3)
 
 if __name__ == "__main__":
     main()

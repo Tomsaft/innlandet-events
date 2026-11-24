@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Beveg admin</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="admin">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar admin-top">
+    <div class="topbar-row">
+      <a class="wordmark" href="/" aria-label="Beveg, back to the public page">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="12" class="mark-bg"/>
+          <circle cx="27" cy="14" r="6" class="mark-sun"/>
+          <path d="M0 27c7-6 13-6 20-1s13 5 20-1v15H0z" class="mark-hill"/>
+          <path d="M5 33c4-2.5 8-2.5 12 0s8 2.5 12 0 6-2 9-1" class="mark-wave"/>
+        </svg>
+        <span class="wm-text" aria-hidden="true">Beve<span class="wm-g">g</span><span class="wm-dash"></span></span>
+        <span class="admin-tag">Admin</span>
+      </a>
+      <div class="tools">
+        <button id="logout" class="btn btn-secondary btn-sm" type="button" hidden>Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p id="boot" class="a-state">Loading…</p>
+
+    <!-- Login -->
+    <section id="login-view" class="a-login" hidden aria-labelledby="login-h">
+      <h1 id="login-h">Admin login</h1>
+      <form id="login-form" class="stack" novalidate>
+        <label class="label" for="login-user">Username</label>
+        <input id="login-user" class="text-input" name="username" autocomplete="username" required>
+        <label class="label" for="login-pass">Password</label>
+        <input id="login-pass" class="text-input" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="a-error" role="alert" hidden></p>
+        <button id="login-submit" class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dash-view" hidden aria-labelledby="dash-h">
+      <h1 id="dash-h" class="a-h1">Duplicate review</h1>
+      <p id="run-info" class="muted a-run"></p>
+
+      <div id="lost" class="a-lost" role="status">
+        <span class="a-lost-n" id="lost-n">–</span>
+        <span class="a-lost-text"><strong>Lost</strong>
+          <span>events that were neither published nor merged into another event</span></span>
+      </div>
+      <dl id="counts" class="a-counts"></dl>
+      <p id="summary-error" class="a-error" role="alert" hidden></p>
+
+      <div class="a-tabs" role="tablist" aria-label="Review sections">
+        <button type="button" role="tab" id="tab-merged" data-tab="merged" aria-controls="panel" aria-selected="true">Merged</button>
+        <button type="button" role="tab" id="tab-near_miss" data-tab="near_miss" aria-controls="panel" aria-selected="false" tabindex="-1">Near misses</button>
+        <button type="button" role="tab" id="tab-skipped" data-tab="skipped" aria-controls="panel" aria-selected="false" tabindex="-1">Skipped</button>
+        <button type="button" role="tab" id="tab-events" data-tab="events" aria-controls="panel" aria-selected="false" tabindex="-1">All events</button>
+        <button type="button" role="tab" id="tab-overrides" data-tab="overrides" aria-controls="panel" aria-selected="false" tabindex="-1">Overrides</button>
+        <button type="button" role="tab" id="tab-log" data-tab="log" aria-controls="panel" aria-selected="false" tabindex="-1">Log</button>
+      </div>
+
+      <div class="a-search" id="search-wrap">
+        <label class="sr-only" for="search">Search</label>
+        <input id="search" class="text-input" type="search" placeholder="Search title, venue, source…" autocomplete="off">
+      </div>
+
+      <div id="panel" role="tabpanel" aria-labelledby="tab-merged" tabindex="0" aria-live="polite" aria-busy="false"></div>
+    </section>
+  </main>
+
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/static/admin.js"></script>
+</body>
+</html>

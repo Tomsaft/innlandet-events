@@ -649,8 +649,8 @@ precision 1.0, recall 1.0 (13/13), groups 13/13 (both doors groups by `doors_vs_
 `time_conflict` labels met), apart 13/13, mechanical failures 0. Real data: unchanged
 (`docs/eval/dupes_time_after_qa.txt` and `.json` are byte-identical to the baseline).
 
-**Regression.** `checks/check_dupes_time.py` (in `run.py all`) pins 46 cases on pure `match()`
-calls: the doors-time parser (12 texts, including "Ingen innslipp etter ...", "Dørene åpner en
+**Regression.** `checks/check_dupes_time.py` (in `run.py all`) pins 55 cases on pure `match()`
+calls: the doors-time parser (20 texts, including "Ingen innslipp etter ...", "Dørene åpner en
 time før", an hour without "kl"); `doors_vs_show` with the time in the show copy's text
 (Norwegian, English pm, German, ±5 min) or in the doors copy's text naming the show; apart for a
 doors copy stating only its own time, no time, a non-matching time, "innslipp", QA's Mjøsgutta

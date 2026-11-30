@@ -87,8 +87,12 @@ src_status = {r["id"]: r["enrichment"] or "enriched" for r in con.execute(
     "SELECT id, enrichment FROM events WHERE run_id = ? AND feed = 'main'",
     (run["source_run_id"],))}
 assert status == src_status, "dedupe input enrichment status differs from its enrich run"
-# Not enriched (no LLM summary): stored, accounted for, never deduped or published.
-unenriched = {i for i, st in status.items() if st != "enriched"}
+# Not enriched (no LLM summary): stored, accounted for, never deduped or published,
+# except a suspect an admin approved (runs.meta "approved"; verified below).
+approved = {a["id"] for a in json.loads(run["meta"] or "{}").get("approved") or []}
+unenriched = {i for i, st in status.items() if st != "enriched"} - approved
+assert all(status.get(i) == "not_enriched_suspect" for i in approved), \
+    "an approved event is not a suspect"
 assert all(st in ("enriched", "not_enriched_budget", "not_enriched_failed",
                   "not_enriched_limit", "not_enriched_suspect") for st in status.values()), "unknown enrichment status"
 assert all(e.get("source_id") == "hamar_kommune" for e in src.values()), "non-Hamar input"
@@ -126,6 +130,23 @@ for o in overrides:
         f"run meta override #{o['id']} differs from the overrides table"
 merge_ids = {o["id"] for o in overrides if o["kind"] == "merge"}
 
+
+# Admin approvals of suspects: exactly the applied approve_suspect overrides
+# whose (Hamar) event is still held as suspect with the reviewed text hash.
+def text_hash(eid):
+    return ((src.get(eid) or {}).get("suspect") or {}).get("text_hash")
+
+
+want = {o["a_id"] for o in overrides if o["kind"] == "approve_suspect" and o["a_id"] in src
+        and status.get(o["a_id"]) == "not_enriched_suspect"
+        and text_hash(o["a_id"]) and text_hash(o["a_id"]) == by_id[o["id"]].get("text_hash")}
+assert approved == want, f"approved suspects {sorted(approved)} != valid approvals {sorted(want)}"
+for a in json.loads(run["meta"] or "{}").get("approved") or []:
+    o = by_id.get(a["override_id"])
+    assert o and o["kind"] == "approve_suspect" and o["a_id"] == a["id"] and \
+        a["override_id"] in {x["id"] for x in overrides}, \
+        f"approved {a['id']}: override #{a['override_id']} is not its applied approve_suspect"
+
 assert len(src) >= 5, f"input too small: {len(src)}"
 assert others == 0, "dedupe run has decisions of another stage or kind"
 dropped = [d["dropped_id"] for d in decisions]
@@ -148,6 +169,12 @@ assert len(dropped) == len(set(dropped)), "an event is dropped twice"
 assert set(dropped) <= set(src), "dropped id not in the input"
 assert set(out) <= set(src), "published event not traceable to the input"
 for eid, e in out.items():             # dedupe never changes an event it keeps
+    if eid in approved:                # ... except: an approved suspect has no summaries
+        assert (e.get("review") or {}).get("approved") is True, f"{eid}: no review mark"
+        assert {k: v for k, v in e.items() if k != "review"} == \
+            {**src[eid], "category": "other", "summary_en": "", "summary_no": "",
+             "summary_de": ""}, f"published data of approved {eid} differs from its input"
+        continue
     assert e == src[eid], f"published data of {eid} differs from its input"
 assert not set(dropped) & set(out), "an event is both published and dropped"
 assert not unenriched & (set(out) | set(dropped) | bad), \

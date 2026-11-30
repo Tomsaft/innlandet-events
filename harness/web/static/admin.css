@@ -47,6 +47,22 @@ body.admin .topbar, body.admin main { max-width: 64rem; }
 }
 .a-filter button[aria-pressed="true"] { background: var(--lake); color: var(--surface); border-color: var(--lake); }
 .a-counts dd.a-count-hint { font: 600 .85rem/1.3 var(--font-body); color: var(--ink); }
+.a-counts .a-count-review { grid-column: span 2; }
+.a-counts .a-count-review.is-bad { border-color: var(--sunset-ink); border-left-width: 6px; background: var(--sunset-soft); }
+.a-counts dd.a-count-line { font: 800 1rem/1.3 var(--font-head); }
+.a-counts .a-count-review .btn { margin-top: .15rem; }
+
+/* suspected prompt injection: human review on the All events tab */
+.a-row.is-review { border-color: var(--sunset-ink); border-left-width: 6px; }
+.a-suspect { display: grid; gap: .3rem; margin-top: .3rem; padding: .45rem .6rem; border-radius: .8rem; background: var(--surface-2); overflow-wrap: anywhere; }
+.a-suspect.is-pending { background: var(--sunset-soft); }
+.a-suspect p { margin: 0; }
+.a-suspect-label { font-weight: 700; }
+.a-suspect-rules { margin: 0; padding-left: 1.2rem; display: grid; gap: .1rem; }
+.a-suspect-rules code, .a-mini code { font-family: var(--font-mono); font-size: .85rem; background: var(--surface); padding: 0 .25rem; border-radius: .3rem; overflow-wrap: anywhere; }
+.a-suspect .a-actions { margin-top: .2rem; }
+.a-suspect-halted { padding: .25rem .5rem; border-left: 5px solid var(--sunset-ink); background: var(--surface); border-radius: .5rem; }
+.a-halt-hint .btn { margin-top: .25rem; }
 
 /* login */
 .a-login { max-width: 24rem; margin: 2rem auto; padding: 1.2rem; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -132,7 +148,10 @@ body.admin .topbar, body.admin main { max-width: 64rem; }
 /* decision cards */
 .a-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
 .a-card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: .7rem; box-shadow: var(--shadow); min-width: 0; }
+.a-card.is-conflict { border-color: var(--sunset-ink); border-left-width: 6px; }
 .a-card.is-target { border-color: var(--focus); }
+.a-time-conflict { margin-top: .5rem; }
+.a-note { margin: .4rem 0 0; }
 .a-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-bottom: .5rem; }
 .a-pair { display: grid; grid-template-columns: 1fr; gap: .5rem; }
 @media (min-width: 40rem) { .a-pair { grid-template-columns: 1fr 1fr; } }

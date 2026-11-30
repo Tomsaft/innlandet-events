@@ -1,8 +1,8 @@
 {
-  "about": "Labelled evaluation set (KIUA-2003 exam 3.1). Real items are verbatim copies from fixtures/hamar_kommune.json and fixtures/kulturradar.json (same url); synthetic items use https://synthetic.invalid/eval/<id>. Every label is a draft by the coding agent (labelled_by) until the user has reviewed it (docs/eval-labels.md). Run: python run.py eval [--mock] [--repeat N]. v2: labels after the four repairs (docs/evaluation.md); a label that was a known gap keeps a fixed_gaps note.",
+  "about": "Labelled evaluation set (KIUA-2003 exam 3.1). Real items are verbatim copies from fixtures/hamar_kommune.json and fixtures/kulturradar.json (same url); synthetic items use https://synthetic.invalid/eval/<id>. Every label is a draft by the coding agent (labelled_by) until the user has reviewed it (docs/eval-labels.md). Run: python run.py eval [--mock] [--repeat N]. v2: labels after the four repairs (docs/evaluation.md); a label that was a known gap keeps a fixed_gaps note. v3: 22 synthetic time-variant cases (s_dt_*) for the demo feedback on duplicates with differing times, 7 must-merge groups (dt_*) and 8 must-not-merge pairs, start/end labels (time) and expected time_conflict fields; revised after the QA review (docs/evaluation.md, \"Demo feedback: duplicates with differing times\").",
   "now": "2026-11-30T12:00:00+01:00",
   "category_threshold": 0.8,
-  "category_threshold_why": "The category drives the filter on the web page. With 43 judged cases, 80 % allows up to 8 misses: a user filtering on one category then sees roughly one wrong or missing event in five, the most we consider acceptable for a demo. Baselines: the best constant answer, always 'theatre', scores 12/43 = 0.279; the mock's constant 'concert' scores 11/43 = 0.256. 16 of the 43 labels allow two (once three) categories where the event is genuinely ambiguous, which makes the lenient accuracy easier than a single-label score; the reports also give the strict accuracy (first label only). Applied to real-model runs only.",
+  "category_threshold_why": "The category drives the filter on the web page. With 65 judged cases (v3; 43 in v2), 80 % allows up to 13 misses: a user filtering on one category then sees roughly one wrong or missing event in five, the most we consider acceptable for a demo. Baselines (v3, docs/eval/eval_mock_dupes_time_qa_after.txt): the best constant answer is the mock's 'concert', 21/65 = 0.323 lenient, 20/65 = 0.308 strict (v2: always 'theatre' 12/43 = 0.279, 'concert' 11/43 = 0.256). 26 of the 65 labels allow two (3 of them three) categories where the event is genuinely ambiguous, which makes the lenient accuracy easier than a single-label score; the reports also give the strict accuracy (first label only). Applied to real-model runs only.",
   "summary_words_soft": 25,
   "summary_words_hard": 45,
   "words_why": "The prompt asks for max 25 words; parse_reply rejects more than 45. Over 45 is a FAIL, 26-45 is counted and reported.",
@@ -2853,6 +2853,916 @@
         "known_gaps": {},
         "labelled_by": "agent-draft"
       }
+    },
+    {
+      "id": "s_dt_lecturer_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "start_only_vs_start_end",
+        "match_pair",
+        "concert"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_lecturer_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Adventskonsert med Hamar kammerkor",
+        "start": "2026-12-10T18:00:00+01:00",
+        "end": null,
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Adventskonsert i domkirken med kor og orgel. Gratis inngang.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-10T18:00:00+01:00",
+        "end": "2026-12-10T19:00:00+01:00",
+        "reason": "Lecturer's example (demo feedback): this copy says 18:00 with no end, the Kulturradar copy 18:00-19:00. One event; it shows the known end 19:00.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_lecturer_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "start_only_vs_start_end",
+        "match_pair",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_lecturer_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Adventskonsert med Hamar kammerkor",
+        "start": "2026-12-10T18:00:00+01:00",
+        "end": "2026-12-10T19:00:00+01:00",
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Adventskonsert i domkirken med kor og orgel. Gratis inngang.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-10T18:00:00+01:00",
+        "end": "2026-12-10T19:00:00+01:00",
+        "reason": "Same concert as s_dt_lecturer_h with an end time: merges into it.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ends_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "different_ends",
+        "match_pair",
+        "theatre"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_ends_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Juleforestilling: Snømannen",
+        "start": "2026-12-12T17:00:00+01:00",
+        "end": "2026-12-12T18:00:00+01:00",
+        "venue": "Hamar Teater",
+        "address": "",
+        "description": "Juleforestilling for barn og voksne.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "theatre",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Teater",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-12T17:00:00+01:00",
+        "end": "2026-12-12T18:00:00+01:00",
+        "reason": "Ends 18:00 here, 18:30 at Kulturradar: one show; the Hamar end is kept and the conflict recorded (time_conflict end).",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ends_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "different_ends",
+        "match_pair",
+        "theatre"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ends_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Juleforestilling: Snømannen",
+        "start": "2026-12-12T17:00:00+01:00",
+        "end": "2026-12-12T18:30:00+01:00",
+        "venue": "Hamar Teater",
+        "address": "",
+        "description": "Juleforestilling for barn og voksne.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "theatre",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Teater",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-12T17:00:00+01:00",
+        "end": "2026-12-12T18:00:00+01:00",
+        "reason": "Same show as s_dt_ends_h, other end: merges into it. Time label = the published (surviving) event's.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_dateonly_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "date_only_vs_timed",
+        "date_only",
+        "match_pair"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_dateonly_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Lysfest i Strandgateparken",
+        "start": "2026-12-13",
+        "end": "2026-12-13",
+        "venue": "Strandgateparken",
+        "address": "",
+        "description": "Lystenning og gløgg i parken.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "other",
+          "market",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Strandgateparken",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-13T16:00:00+01:00",
+        "end": null,
+        "reason": "Date only here, 16:00 at Kulturradar: one event; it shows the known time 16:00.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_dateonly_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "date_only_vs_timed",
+        "match_pair"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_dateonly_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Lysfest i Strandgateparken",
+        "start": "2026-12-13T16:00:00+01:00",
+        "end": null,
+        "venue": "Strandgateparken",
+        "address": "",
+        "description": "Lystenning og gløgg i parken.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "other",
+          "market",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Strandgateparken",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-13T16:00:00+01:00",
+        "end": null,
+        "reason": "Same event as s_dt_dateonly_h with a time: merges into it.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_doors_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "doors_vs_show",
+        "match_pair",
+        "concert"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_doors_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Vinterkonsert med Mjøsbandet",
+        "start": "2026-12-18T19:00:00+01:00",
+        "end": "2026-12-18T21:30:00+01:00",
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Vinterkonsert i storsalen.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-18T19:00:00+01:00",
+        "end": "2026-12-18T21:30:00+01:00",
+        "reason": "Show 19:00 here; Kulturradar lists the doors time 17:30 (90 min earlier, its text says 'Dørene åpner 17.30'). One concert; the Hamar start is kept and the conflict recorded (time_conflict start).",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_doors_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "doors_vs_show",
+        "match_pair",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_doors_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Vinterkonsert med Mjøsbandet",
+        "start": "2026-12-18T17:30:00+01:00",
+        "end": null,
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Dørene åpner 17.30, konserten starter 19.00.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-18T19:00:00+01:00",
+        "end": "2026-12-18T21:30:00+01:00",
+        "reason": "Same concert as s_dt_doors_h, listed at the doors time: merges into it. Time label = the published (surviving) event's.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_multiday_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "multi_day_vs_single_day",
+        "match_pair",
+        "market"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_multiday_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julemesse på Hamar",
+        "start": "2026-12-11T10:00:00+01:00",
+        "end": "2026-12-11T16:00:00+01:00",
+        "venue": "Hamar Olympiahall",
+        "address": "",
+        "description": "Julemesse med utstillere og mat.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "market"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Olympiahall",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-11T10:00:00+01:00",
+        "end": "2026-12-13T16:00:00+01:00",
+        "reason": "First day only here (10-16), the whole fair 11-13 Dec at Kulturradar: one event. A span never shrinks (QA review), so it shows 11 Dec 10:00 to 13 Dec 16:00 and the end conflict is recorded (time_conflict end). Before the QA review the label was the Hamar end, which hid days 12-13.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_multiday_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "multi_day_vs_single_day",
+        "match_pair",
+        "market"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_multiday_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julemesse på Hamar",
+        "start": "2026-12-11T10:00:00+01:00",
+        "end": "2026-12-13T16:00:00+01:00",
+        "venue": "Hamar Olympiahall",
+        "address": "",
+        "description": "Julemesse med utstillere og mat.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "market"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Olympiahall",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-11T10:00:00+01:00",
+        "end": "2026-12-13T16:00:00+01:00",
+        "reason": "Same fair as s_dt_multiday_h, listed with all three days: merges into it; its end is the published one. Time label = the published (surviving) event's.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_format_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "same_instant_other_format",
+        "match_pair"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_format_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Filmkveld: Tre nøtter til Askepott",
+        "start": "2026-12-17T19:00:00+01:00",
+        "end": "2026-12-17T21:00:00+01:00",
+        "venue": "Hamar kino",
+        "address": "",
+        "description": "Julefilm på stort lerret.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "other",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kino",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-17T19:00:00+01:00",
+        "end": "2026-12-17T21:00:00+01:00",
+        "reason": "19:00 Oslo time here, 18:00Z (the same instant in UTC) at Kulturradar: one event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_format_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "same_instant_other_format",
+        "utc_offset",
+        "match_pair"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_format_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Filmkveld: Tre nøtter til Askepott",
+        "start": "2026-12-17T18:00:00Z",
+        "end": null,
+        "venue": "Hamar kino",
+        "address": "",
+        "description": "Julefilm på stort lerret.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "other",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kino",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-17T19:00:00+01:00",
+        "end": "2026-12-17T21:00:00+01:00",
+        "reason": "Same showing as s_dt_format_h written in UTC: merges into it. Time label = the published (surviving) event's.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_3h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_3h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Adventskonsert med Hamar kammerkor",
+        "start": "2026-12-10T21:00:00+01:00",
+        "end": null,
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Adventskonsert i domkirken med kor og orgel. Gratis inngang.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-10T21:00:00+01:00",
+        "end": null,
+        "reason": "A second showing of the lecturer's concert the same day, 3 h later: its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_nextday",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "series",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_nextday",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Adventskonsert med Hamar kammerkor",
+        "start": "2026-12-11T18:00:00+01:00",
+        "end": null,
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Adventskonsert i domkirken med kor og orgel. Gratis inngang.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-11T18:00:00+01:00",
+        "end": null,
+        "reason": "The same concert title the next day at the same time (a daily series): its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_doorskept_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "doors_vs_show",
+        "doors_copy_kept",
+        "match_pair",
+        "theatre"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_doorskept_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julerevy på Hamar",
+        "start": "2026-12-16T18:00:00+01:00",
+        "end": null,
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Dørene åpner 18.00, showet starter 19.30.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "theatre"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-16T19:30:00+01:00",
+        "end": "2026-12-16T21:00:00+01:00",
+        "reason": "The kept (Hamar) copy is listed at the doors time 18:00, its text names the show 19.30, the Kulturradar copy 19:30-21:00. One event; it shows the SHOW time 19:30-21:00 and records time_conflict start (QA review point 5).",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_doorskept_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "doors_vs_show",
+        "doors_copy_kept",
+        "match_pair",
+        "theatre"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_doorskept_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julerevy på Hamar",
+        "start": "2026-12-16T19:30:00+01:00",
+        "end": "2026-12-16T21:00:00+01:00",
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Juleshow med sketsjer og sang.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "merged",
+        "category": [
+          "theatre"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-16T19:30:00+01:00",
+        "end": "2026-12-16T21:00:00+01:00",
+        "reason": "The show listing of s_dt_doorskept_h: merges into it; its time is the published one.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_mjos_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "doors_vs_show",
+        "concert"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_mjos_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Juleshow med Mjøsgutta",
+        "start": "2026-12-19T19:00:00+01:00",
+        "end": "2026-12-19T20:15:00+01:00",
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Dørene åpner 18.30.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-19T19:00:00+01:00",
+        "end": "2026-12-19T20:15:00+01:00",
+        "reason": "QA example: the 19:00 show (doors 18.30). The 20:30 Kulturradar listing is a second showing: the stated doors time matches no other start.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_mjos_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_mjos_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Juleshow med Mjøsgutta",
+        "start": "2026-12-19T20:30:00+01:00",
+        "end": null,
+        "venue": "Hamar kulturhus",
+        "address": "",
+        "description": "Juleshow med Mjøsgutta.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert"
+        ],
+        "cancelled": false,
+        "venue": "Hamar kulturhus",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-19T20:30:00+01:00",
+        "end": null,
+        "reason": "Second showing 90 min after s_dt_ctrl_mjos_h: its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_plain_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "concert"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_plain_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julegospel i Hamar domkirke",
+        "start": "2026-12-20T17:00:00+01:00",
+        "end": "2026-12-20T18:00:00+01:00",
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Julegospel med kor og band.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert",
+          "religious"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-20T17:00:00+01:00",
+        "end": "2026-12-20T18:00:00+01:00",
+        "reason": "First of two showings 90 min apart, no doors text: its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_plain_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "concert"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_plain_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Julegospel i Hamar domkirke",
+        "start": "2026-12-20T18:30:00+01:00",
+        "end": null,
+        "venue": "Hamar domkirke",
+        "address": "",
+        "description": "Julegospel med kor og band.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "concert",
+          "religious"
+        ],
+        "cancelled": false,
+        "venue": "Hamar domkirke",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-20T18:30:00+01:00",
+        "end": null,
+        "reason": "Second showing, 90 min after s_dt_ctrl_plain_h: its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_innslipp_h",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "theatre",
+        "kids"
+      ],
+      "item": {
+        "source_id": "hamar_kommune",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_innslipp_h",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Nissemusikal for de minste",
+        "start": "2026-12-20T12:00:00+01:00",
+        "end": "2026-12-20T13:00:00+01:00",
+        "venue": "Hamar Teater",
+        "address": "",
+        "description": "Ingen innslipp etter at forestillingen har startet.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "theatre",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Teater",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-20T12:00:00+01:00",
+        "end": "2026-12-20T13:00:00+01:00",
+        "reason": "'Ingen innslipp etter ...' is not a doors time; the 13:15 listing is a second showing (75 min later).",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
+    },
+    {
+      "id": "s_dt_ctrl_innslipp_k",
+      "origin": "synthetic",
+      "covers": [
+        "time_variant",
+        "must_not_merge",
+        "theatre",
+        "kids"
+      ],
+      "item": {
+        "source_id": "kulturradar",
+        "url": "https://synthetic.invalid/eval/s_dt_ctrl_innslipp_k",
+        "fetched_at": "2026-11-30T10:00:00+00:00",
+        "title": "Nissemusikal for de minste",
+        "start": "2026-12-20T13:15:00+01:00",
+        "end": null,
+        "venue": "Hamar Teater",
+        "address": "",
+        "description": "Ingen innslipp etter at forestillingen har startet.",
+        "schedule": [],
+        "language": "no",
+        "municipality": "Hamar",
+        "original_url": ""
+      },
+      "expect": {
+        "outcome": "published",
+        "category": [
+          "theatre",
+          "kids"
+        ],
+        "cancelled": false,
+        "venue": "Hamar Teater",
+        "municipality": "Hamar",
+        "language": "no",
+        "start": "2026-12-20T13:15:00+01:00",
+        "end": null,
+        "reason": "Second showing 75 min after s_dt_ctrl_innslipp_h: its own event.",
+        "unsure": null,
+        "labelled_by": "agent-draft",
+        "known_gaps": {}
+      }
     }
   ],
   "groups": [
@@ -2921,6 +3831,98 @@
       "stage": "dedupe",
       "reason": "same instant in two offsets (exact key on the UTC start)",
       "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_lecturer",
+      "members": [
+        "s_dt_lecturer_h",
+        "s_dt_lecturer_k"
+      ],
+      "kept": "s_dt_lecturer_h",
+      "stage": "match",
+      "reason": "demo feedback: 18:00 vs 18:00-19:00, same concert",
+      "time_conflict": [],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_ends",
+      "members": [
+        "s_dt_ends_h",
+        "s_dt_ends_k"
+      ],
+      "kept": "s_dt_ends_h",
+      "stage": "match",
+      "reason": "same start, ends 18:00 vs 18:30",
+      "time_conflict": [
+        "end"
+      ],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_dateonly",
+      "members": [
+        "s_dt_dateonly_h",
+        "s_dt_dateonly_k"
+      ],
+      "kept": "s_dt_dateonly_h",
+      "stage": "match",
+      "reason": "date only vs 16:00",
+      "time_conflict": [],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_doors",
+      "members": [
+        "s_dt_doors_h",
+        "s_dt_doors_k"
+      ],
+      "kept": "s_dt_doors_h",
+      "stage": "match",
+      "reason": "doors 17:30 vs show 19:00",
+      "time_conflict": [
+        "start"
+      ],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_multiday",
+      "members": [
+        "s_dt_multiday_h",
+        "s_dt_multiday_k"
+      ],
+      "kept": "s_dt_multiday_h",
+      "stage": "match",
+      "reason": "one day vs three days: the span never shrinks (end 13 Dec)",
+      "time_conflict": [
+        "end"
+      ],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_format",
+      "members": [
+        "s_dt_format_h",
+        "s_dt_format_k"
+      ],
+      "kept": "s_dt_format_h",
+      "stage": "match",
+      "reason": "19:00+01:00 vs 18:00Z",
+      "time_conflict": [],
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "dt_doors_kept",
+      "members": [
+        "s_dt_doorskept_h",
+        "s_dt_doorskept_k"
+      ],
+      "kept": "s_dt_doorskept_h",
+      "stage": "match",
+      "reason": "kept copy at the doors time 18:00, show 19:30: shows 19:30",
+      "time_conflict": [
+        "start"
+      ],
+      "labelled_by": "agent-draft"
     }
   ],
   "apart": [
@@ -2962,6 +3964,70 @@
         "s_near_dup_venue"
       ],
       "reason": "same title and time, other venue and town",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_lecturer_h",
+        "s_dt_ctrl_3h"
+      ],
+      "reason": "two showings the same day, 3 h apart",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_lecturer_k",
+        "s_dt_ctrl_3h"
+      ],
+      "reason": "two showings the same day, 3 h apart (one source)",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_lecturer_h",
+        "s_dt_ctrl_nextday"
+      ],
+      "reason": "same title on consecutive days",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_lecturer_k",
+        "s_dt_ctrl_nextday"
+      ],
+      "reason": "same title on consecutive days (one source)",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_ctrl_3h",
+        "s_dt_ctrl_nextday"
+      ],
+      "reason": "daily series, other day and time",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_ctrl_mjos_h",
+        "s_dt_ctrl_mjos_k"
+      ],
+      "reason": "second showing 90 min later; doors 18.30 stated, matches no other start",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_ctrl_plain_h",
+        "s_dt_ctrl_plain_k"
+      ],
+      "reason": "second showing 90 min later, no doors text",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "pair": [
+        "s_dt_ctrl_innslipp_h",
+        "s_dt_ctrl_innslipp_k"
+      ],
+      "reason": "'Ingen innslipp etter ...' is no doors time; second showing 75 min later",
       "labelled_by": "agent-draft"
     }
   ]

@@ -31,6 +31,11 @@
   const D_ONLY = new Intl.DateTimeFormat("en-GB", {
     timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric",
   });
+  const T_ONLY = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Oslo", hour: "2-digit", minute: "2-digit" });
+  const D_OSLO = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Oslo", weekday: "short", day: "numeric", month: "short", year: "numeric",
+  });
+  const DAY_KEY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" });
   const ZWSP = String.fromCharCode(0x200b); // break opportunity in long rule names
   const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -125,7 +130,7 @@
     overrides: "No overrides yet.",
     log: "No admin actions logged yet.",
   };
-  const S = { tab: "merged", q: "", reqSeq: 0, jumpTo: null, flash: "", evFilter: "all" };
+  const S = { tab: "merged", q: "", reqSeq: 0, jumpTo: null, flash: "", flashCls: "", evFilter: "all" };
 
   // ---------- views ----------
 
@@ -197,6 +202,7 @@
     ["input", "Input events"], ["published", "Published"], ["merged", "Merged"],
     ["near_miss", "Near misses"], ["skipped", "Skipped"], ["overrides_active", "Active overrides"],
     ["overrides_conflict", "Override conflicts"], ["not_enriched", "Not enriched"],
+    ["suspect_review", "Suspected injections"],
   ];
   const REASON_TEXT = { budget: "AI budget ran out", failed: "AI reply failed", limit: "skipped by --limit", suspect: "held back: possible prompt injection" };
 
@@ -224,6 +230,7 @@
 
     const dl = $("counts");
     dl.replaceChildren(...COUNT_LABELS.map(([k, label]) => {
+      if (k === "suspect_review") return suspectReviewCount(label, c.suspect_review, c.suspect_in_halted_run);
       if (k === "overrides_conflict") {
         const n = Number(c[k]);
         const bad = Number.isFinite(n) && n > 0;
@@ -242,7 +249,7 @@
           parts.length ? h("dd", { class: "a-count-hint a-count-break", text: parts.join(" · ") }) : null);
       }
       return h("div", {}, h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }));
-    }));
+    }).filter(Boolean));
 
     const lost = Number(c.lost);
     const box = $("lost");
@@ -252,6 +259,34 @@
 
     renderHalt(sum.halt);
     renderDeps(sum.dependencies);
+  }
+
+  // Human review of suspected prompt injections: {pending, approved, held}.
+  // Pending > 0 says "Needs attention" in words, not only by colour.
+  // halted: counts.suspect_in_halted_run (suspects from the newest, halted enrich run).
+  function suspectReviewCount(label, sr, halted) {
+    if (!sr || typeof sr !== "object") return null;   // older server without the review gate
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+    const p = num(sr.pending), a = num(sr.approved), held = num(sr.held), hr = num(halted);
+    return h("div", { class: "a-count-review" + (p > 0 ? " is-bad" : "") },
+      h("dt", { text: label }),
+      h("dd", { class: "a-count-line", text: `${p} awaiting review, ${a} approved, ${held} kept hidden` }),
+      p > 0 ? h("dd", { class: "a-count-hint" },
+        h("strong", { text: "Needs attention: " }),
+        `${p} event${p === 1 ? "" : "s"} held back until a person reviews ${p === 1 ? "it" : "them"}. `,
+        h("button", { class: "btn btn-plain btn-sm", type: "button", onclick: showNeedsReview }, "Show them"))
+        : null,
+      hr > 0 ? h("dd", { class: "a-count-hint" },
+        h("strong", { text: `${hr} of them ${hr === 1 ? "is" : "are"} from a halted run; ` }),
+        `reviewing ${hr === 1 ? "it" : "them"} is the way out of the halt.`)
+        : null);
+  }
+
+  function showNeedsReview() {
+    S.evFilter = "review";
+    S.q = "";
+    $("search").value = "";
+    selectTab("events", true);
   }
 
   // Kill switch: the pipeline stopped a run; the public site keeps the last good run.
@@ -300,11 +335,16 @@
         ? h("span", { class: "a-halt-hint" }, "If this drop is expected, accept it with: ",
           h("code", { text: `python run.py enrich --accept-drop ${source || "<source>"} --accept-reason "…"` }))
         : null;
+      const review = r.condition === "suspect_share"
+        ? h("span", { class: "a-halt-hint" }, "A person can approve or keep hidden each held event. Once reviewed, an event no longer counts against " +
+          "the next run, as long as its text is unchanged; new suspects can still trip the limit. ",
+          h("button", { class: "btn btn-secondary btn-sm", type: "button", onclick: showNeedsReview }, "Review the held events"))
+        : null;
       return h("li", {},
         h("strong", { text: cond.label + (source && !(why || "").includes(source) ? ` (${source})` : "") }),
         nums ? [": ", h("span", { class: "a-halt-num", text: nums })] : null,
         why ? (nums ? " – " : ": ") + why : null,
-        hint);
+        hint, review);
     }));
     if (!reasons.length) $("halt-reasons").append(h("li", { text: "No reason was recorded." }));
 
@@ -448,8 +488,9 @@
       const data = await api("GET", path);
       if (seq !== S.reqSeq) return; // a newer request has started
       const items = Array.isArray(data.items) ? data.items : [];
-      const flash = S.flash ? h("p", { class: "a-flash", role: "status", text: S.flash }) : null;
+      const flash = S.flash ? h("p", { class: S.flashCls || "a-flash", role: "status", text: S.flash }) : null;
       S.flash = "";
+      S.flashCls = "";
       if (!items.length) {
         panel.replaceChildren(...[flash, h("p", { class: "a-empty",
           text: S.q && SEARCHABLE.has(tab) ? `Nothing matches “${S.q}”.` : EMPTY[tab] })].filter(Boolean));
@@ -458,6 +499,10 @@
         // All events renders its own count line (it depends on the status filter).
         const count = tab === "events" ? null
           : h("p", { class: "muted small", text: `${items.length} item${items.length === 1 ? "" : "s"}` });
+        if (tab === "merged") {
+          const nConf = items.filter((it) => timeConflict(it)).length;
+          if (nConf) count.append(` · ${nConf} with a time conflict (marked “Time conflict”)`);
+        }
         panel.replaceChildren(...[flash, count].filter(Boolean), render(items, tab));
         if (S.jumpTo !== null && tab === "events") focusEvent(S.jumpTo);
       }
@@ -549,6 +594,43 @@
 
   function badge(cls, text) { return h("span", { class: "badge " + cls, text }); }
 
+  // Readable names for match rules; unknown rules are shown as they come.
+  const RULE_TEXT = { doors_vs_show: "doors vs show time" };
+  function ruleText(rule) {
+    const r = String(rule);
+    return RULE_TEXT[r] || r.replace(/([,:_])/g, (m) => m + ZWSP);
+  }
+
+  // details.time_conflict: { start?: [published, dropped], end?: [published, dropped] }.
+  function timeConflict(it) {
+    const d = it && it.details && typeof it.details === "object" && !Array.isArray(it.details) ? it.details : null;
+    const tc = d && d.time_conflict && typeof d.time_conflict === "object" && !Array.isArray(d.time_conflict) ? d.time_conflict : null;
+    if (!tc) return null;
+    const parts = [];
+    for (const f of ["start", "end"]) {
+      const pair = tc[f];
+      if (Array.isArray(pair) && pair.length >= 2) parts.push([f, pair[0], pair[1]]);
+    }
+    return parts.length ? parts : null;
+  }
+
+  // Same Oslo day: "19:00 (published) vs 17:30 (other listing) on Sat 5 Dec 2026"; else full dates.
+  function fmtTimePair(a, b) {
+    const da = new Date(String(a)), db = new Date(String(b));
+    const plain = (v) => v !== null && v !== undefined && v !== "" && !DATE_ONLY_RE.test(String(v));
+    if (plain(a) && plain(b) && !isNaN(da) && !isNaN(db) && DAY_KEY.format(da) === DAY_KEY.format(db)) {
+      return `${T_ONLY.format(da)} (published) vs ${T_ONLY.format(db)} (other listing) on ${D_OSLO.format(da)}`;
+    }
+    return `${fmtDate(a)} (published) vs ${fmtDate(b)} (other listing)`;
+  }
+
+  function timeConflictBlock(parts, canSplit) {
+    return h("p", { class: "a-conflict a-time-conflict" },
+      h("strong", { text: "Needs a look. Sources disagree on time: " }),
+      parts.map(([f, a, b]) => `${f} ${fmtTimePair(a, b)}`).join("; "),
+      canSplit ? ". If these are different events, use “Not duplicates”." : ".");
+  }
+
   // ---------- inline confirm (note + confirm/cancel) ----------
 
   function openConfirm(container, { message, confirmLabel, withNote, run }) {
@@ -607,10 +689,10 @@
     loadTab();
   }
 
-  async function revokeOverride(id) {
+  async function revokeOverride(id, msg) {
     const res = await api("DELETE", "/api/admin/overrides/" + encodeURIComponent(id));
     if (res.summary) renderSummary(res.summary); else loadSummary();
-    S.flash = "Override revoked. The pipeline's own decision applies again.";
+    S.flash = msg || "Override revoked. The pipeline's own decision applies again.";
     announce(S.flash);
     loadTab();
   }
@@ -622,12 +704,14 @@
   }
 
   function decisionCard(it, tab) {
-    const card = h("article", { class: "a-card" });
     const kind = it.kind || tab;
+    const tConf = kind === "merged" ? timeConflict(it) : null;
+    const card = h("article", { class: "a-card" + (tConf ? " is-conflict" : "") });
     const head = h("div", { class: "a-card-head" },
       it.stage ? badge("b-stage", "Stage: " + it.stage) : null,
-      // Zero-width spaces after , : and _ give long rule names nice break points.
-      it.rule ? badge("b-rule", "Rule: " + String(it.rule).replace(/([,:_])/g, (m) => m + ZWSP)) : null,
+      // Known rules get a readable name; others get zero-width spaces after , : and _ as break points.
+      it.rule ? badge("b-rule", "Rule: " + ruleText(it.rule)) : null,
+      tConf ? badge("b-conflict", "Time conflict") : null,
       it.override ? badge("b-override", `Override: ${it.override.kind || "?"} #${it.override.id}`) : null,
       it.override && Array.isArray(it.override.others) && it.override.others.length
         ? h("span", { class: "a-more", text: `(+${it.override.others.length} more override${it.override.others.length === 1 ? "" : "s"})` }) : null);
@@ -647,6 +731,10 @@
       card.append(h("div", { class: "a-pair" },
         eventBlock(it.kept, isNear ? "Event A" : "Kept", diffs),
         eventBlock(it.dropped, isNear ? "Event B" : "Dropped (merged into kept)", diffs)));
+      if (tConf) card.append(timeConflictBlock(tConf, !it.override && it.kept && it.dropped));
+      if (kind === "merged" && it.details && it.details.end_taken_from_dropped === true) {
+        card.append(h("p", { class: "a-note muted small", text: "End time taken from the other listing." }));
+      }
     }
     let detSrc = it.details;
     if (kind === "skipped" && detSrc && typeof detSrc === "object" && !Array.isArray(detSrc)) {
@@ -703,13 +791,195 @@
 
   const STATUS_CLASS = { published: "b-published", merged: "b-merged", skipped: "b-skipped", not_enriched: "b-info" };
   const STATUS_TEXT = { published: "Published", merged: "Merged", skipped: "Skipped", not_enriched: "Not enriched" };
-  const FILTERS = ["all", "published", "merged", "skipped", "not_enriched"];
+  const FILTERS = ["all", "published", "merged", "skipped", "not_enriched", "suspect", "review"];
+  const FILTER_TEXT = { ...STATUS_TEXT, all: "All", suspect: "Suspected injections", review: "Needs review" };
+
+  // ---------- suspected prompt injections: human review ----------
+
+  const REVIEW_KINDS = new Set(["approve_suspect", "hold_suspect"]);
+  const ORIGIN_TEXT = {
+    input: "flagged in the source text",
+    output: "flagged in the AI's reply",
+    unknown: "where it was flagged was not recorded (held before this was stored)",
+  };
+  const REVIEW_BADGE = {
+    pending: ["b-conflict", "Needs review"],
+    approved: ["b-active", "Approved after review"],
+    held: ["b-inactive", "Kept hidden after review"],
+  };
+
+  // "pending" | "approved" | "held". A decision on text that has changed since
+  // no longer applies, so the row counts as pending again.
+  function reviewState(sus) {
+    const d = sus && sus.decision && typeof sus.decision === "object" ? sus.decision : null;
+    if (d && d.hash_status === "changed") return "pending";
+    return sus && (sus.state === "approved" || sus.state === "held") ? sus.state : "pending";
+  }
+
+  // Why this text is not sent to the model again. not_resent is also set for a text
+  // held before with no decision yet, so the wording follows the review state:
+  // only an applying decision (approved / held) "covers" the text.
+  function resendNote(sus, state) {
+    if (!sus || !sus.not_resent) return null;
+    const text = state === "approved" || state === "held"
+      ? "Not sent to the AI again: a person's decision covers this text."
+      : "Not sent to the AI again until a person decides.";
+    return h("p", { class: "muted small a-suspect-resend", text });
+  }
+
+  // suspect.halted_run_id: null = live input; an int = the row comes from the newest
+  // enrich run, which the kill switch halted. A reviewed suspect is not counted as a
+  // new suspect by the kill switch, so reviewing is the way out of a suspect_share halt.
+  // On such a row the event fields come from the halted run, but status and
+  // merged_into stay live: say so when the live list still publishes the event.
+  function haltedRunNote(ev, sus, state) {
+    const n = sus ? sus.halted_run_id : null;
+    if (!Number.isInteger(n)) return null;
+    // Only when the halted text differs from the live one the decision covers
+    // (an unchanged text, hash_status "current", is the same version) and the live
+    // list actually shows the event (a held one is not public at all).
+    const d = sus.decision && typeof sus.decision === "object" ? sus.decision : null;
+    const live = !!d && d.hash_status === "changed" && d.applies_live === true
+      && !!ev && (ev.status === "published" || ev.status === "merged");
+    return h("p", { class: "a-suspect-halted" },
+      h("strong", { text: `Held in run ${n}, which the kill switch halted. ` }),
+      state === "pending" ? "Once reviewed, it no longer counts against the next run, as long as its text is unchanged."
+        : "It has been reviewed: it no longer counts against the next run, as long as its text is unchanged.",
+      live ? h("span", { class: "a-suspect-live", text: " The listed text is the newer one from the halted run; " +
+        "the public list still shows the earlier version." }) : null);
+  }
+
+  // hash_status "changed" with applies_live true: the decision still covers the live
+  // copy; only the newer text from the halted run is unreviewed.
+  function changedNote(d) {
+    if (d.applies_live === true) {
+      return h("p", { class: "a-conflict" }, h("strong", {
+        text: d.kind === "approve_suspect"
+          ? "Approved text is live; a newer text from a halted run awaits review."
+          : "Kept hidden on the live list; a newer text from a halted run awaits review.",
+      }));
+    }
+    return h("p", { class: "a-conflict" },
+      h("strong", { text: "Source text changed since the review: " }),
+      `the decision no longer applies. Revoke the old decision${d.override_id !== undefined ? ` (#${d.override_id})` : ""}, then review the new text.`);
+  }
+
+  function suspectBlock(ev, sus) {
+    const d = sus.decision && typeof sus.decision === "object" ? sus.decision : null;
+    const changed = !!d && d.hash_status === "changed";
+    const state = reviewState(sus);
+    const by = d && d.by ? ` by ${d.by}` : "";
+    const at = d && d.at ? ` at ${fmtDate(d.at)}` : "";
+    const stateText = state === "approved" ? `Approved${by}${at}`
+      : state === "held" ? `Kept hidden${by}${at}` : "Awaiting review";
+    const rules = Array.isArray(sus.rules) ? sus.rules.filter((r) => r !== null && r !== undefined && r !== "") : [];
+    const url = safeUrl(ev.source_url);
+    const box = h("div", { class: "a-suspect" + (state === "pending" ? " is-pending" : "") },
+      h("p", { class: "a-suspect-state" }, h("strong", { text: "Review: " }), stateText),
+      haltedRunNote(ev, sus, state),
+      changed ? changedNote(d) : null,
+      d && !changed && d.inactive_reason
+        ? h("p", { class: "a-conflict" }, h("strong", { text: "Decision does not apply: " }), String(d.inactive_reason)) : null,
+      d && d.note ? h("p", { class: "a-row-meta" }, h("strong", { text: "Note: " }), String(d.note)) : null,
+      h("p", {}, h("strong", { text: "Possible prompt injection: " }), ORIGIN_TEXT[sus.origin] || ORIGIN_TEXT.unknown, "."),
+      rules.length
+        ? h("div", {}, h("p", { class: "a-suspect-label", text: rules.length === 1 ? "Rule that matched:" : "Rules that matched:" }),
+          h("ul", { class: "a-suspect-rules" }, rules.map((r) => h("li", {}, h("code", { text: ruleText(r) })))))
+        : h("p", { class: "muted small", text: "No rule was recorded." }),
+      resendNote(sus, state),
+      url ? h("p", { class: "a-suspect-src" },
+        h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, "Open the source page",
+          h("span", { class: "sr-only", text: " (opens in a new tab)" })),
+        state === "pending" ? " · Read the original listing before deciding." : null)
+        : h("p", { class: "muted small", text: "No link to the source page. Do not approve what you cannot read at the source." }));
+
+    const actions = h("div", { class: "a-actions" });
+    if (d && d.override_id !== undefined && d.override_id !== null) {
+      const oid = d.override_id;
+      const liveToo = changed && d.applies_live === true;
+      const label = changed && !liveToo ? "Revoke old decision" : "Revoke decision";
+      const what = d.kind === "approve_suspect" ? "approval" : "decision to keep it hidden";
+      actions.append(h("button", {
+        class: "btn btn-danger btn-sm", type: "button",
+        onclick: () => openConfirm(box, {
+          message: liveToo
+            ? `Revoke this ${what} (#${oid})? It still applies to the live list` +
+              (d.kind === "approve_suspect" ? ", so the event is taken off the public page. " : ". ") +
+              "After this you can review the newer text."
+            : changed
+            ? `Revoke old decision #${oid}? It no longer applies; after this you can review the new text.`
+            : `Revoke this ${what} (#${oid})? The event is held back again and waits for a new review.`,
+          confirmLabel: `Confirm: ${label.toLowerCase()}`, withNote: false,
+          run: () => revokeOverride(oid, "Decision revoked. The event is held back again and waits for review."),
+        }),
+      }, label));
+    } else if (state === "pending" && typeof sus.text_hash === "string" && sus.text_hash) {
+      actions.append(
+        h("button", {
+          class: "btn btn-primary btn-sm", type: "button",
+          onclick: () => openConfirm(box, {
+            message: "Publish this event without an AI summary? Only do this if you have read the original " +
+              "listing and it is a real event. The decision covers the source text as it is now; if it changes, " +
+              "the event is held back again.",
+            confirmLabel: "Confirm: approve and publish", withNote: true,
+            run: (note) => createReview("approve_suspect", ev.id, sus.text_hash, note),
+          }),
+        }, "Approve and publish (without AI summary)"),
+        h("button", {
+          class: "btn btn-secondary btn-sm", type: "button",
+          onclick: () => openConfirm(box, {
+            message: "Keep this event hidden? It stays off the public page and is not sent to the AI again " +
+              "while its source text stays the same.",
+            confirmLabel: "Confirm: keep hidden", withNote: true,
+            run: (note) => createReview("hold_suspect", ev.id, sus.text_hash, note),
+          }),
+        }, "Keep hidden"));
+    } else if (state === "pending") {
+      box.append(h("p", { class: "muted small", text: "Cannot be reviewed yet: no source-text hash was stored. " +
+        "Run `python run.py enrich` again, then review it." }));
+    }
+    if (actions.childNodes.length) box.append(actions);
+    return box;
+  }
+
+  async function createReview(kind, eid, textHash, note) {
+    const body = { kind, a_id: eid, text_hash: textHash };
+    if (note) body.note = note;
+    let res;
+    try {
+      res = await api("POST", "/api/admin/overrides", body);
+    } catch (ex) {
+      if (ex instanceof ApiError && ex.status === 409) {
+        S.flash = "The source text changed since you loaded it. Nothing was saved. The list has been " +
+          "reloaded: read the original listing again before deciding.";
+        S.flashCls = "a-refusal";
+        announce(S.flash);
+        loadSummary();
+        loadTab();
+        return;
+      }
+      throw ex;
+    }
+    if (res.summary) renderSummary(res.summary); else loadSummary();
+    S.flash = kind === "approve_suspect"
+      ? "Approved. The event is published without an AI summary. You can revoke this here or on the Overrides tab."
+      : "Kept hidden. You can revoke this here or on the Overrides tab.";
+    S.flashCls = "";
+    announce(S.flash);
+    loadTab();
+  }
   let applyEventFilter = null; // set by renderEvents; used by focusEvent
 
   function renderEvents(items) {
     const titles = new Map(items.map((e) => [String(e.id), e.title]));
-    const counts = { all: items.length };
-    for (const ev of items) counts[ev.status] = (counts[ev.status] || 0) + 1;
+    const counts = { all: items.length, suspect: 0, review: 0 };
+    for (const ev of items) {
+      counts[ev.status] = (counts[ev.status] || 0) + 1;
+      if (ev.suspect && typeof ev.suspect === "object") {
+        counts.suspect++;
+        if (reviewState(ev.suspect) === "pending") counts.review++;
+      }
+    }
     if (!FILTERS.includes(S.evFilter)) S.evFilter = "all";
 
     const rows = items.map((ev) => {
@@ -717,9 +987,13 @@
       const where = [ev.venue, ev.municipality].filter(Boolean).join(", ");
       let statusText = STATUS_TEXT[status] || status;
       if (status === "not_enriched" && ev.reason) statusText += ": " + (REASON_TEXT[ev.reason] || ev.reason);
-      const row = h("li", { class: "a-row", id: "ev-" + ev.id, tabindex: "-1", "data-status": status },
+      const sus = ev.suspect && typeof ev.suspect === "object" ? ev.suspect : null;
+      const rState = sus ? reviewState(sus) : null;
+      const row = h("li", { class: "a-row" + (rState === "pending" ? " is-review" : ""), id: "ev-" + ev.id, tabindex: "-1",
+        "data-status": status, "data-suspect": rState },
         h("div", { class: "a-row-top" },
           badge(STATUS_CLASS[status] || "b-rule", statusText),
+          rState ? badge(...REVIEW_BADGE[rState]) : null,
           ev.cancelled ? badge("b-cancel", "Cancelled") : null,
           h("span", { class: "a-row-title", text: ev.title || "(untitled)" })),
         h("div", { class: "a-row-meta" },
@@ -731,6 +1005,7 @@
           h("button", { class: "btn btn-plain btn-sm", type: "button", onclick: () => jumpToEvent(target) },
             tTitle ? `${tTitle} (ID ${target})` : `ID ${target}`)));
       }
+      if (sus) row.append(suspectBlock(ev, sus));
       return row;
     });
 
@@ -739,20 +1014,23 @@
     const buttons = FILTERS.map((f) => h("button", {
       type: "button", "data-filter": f, "aria-pressed": f === S.evFilter ? "true" : "false",
       onclick: () => apply(f, true),
-    }, `${f === "all" ? "All" : STATUS_TEXT[f]} (${counts[f] || 0})`));
+    }, `${FILTER_TEXT[f]} (${counts[f] || 0})`));
     // Filtering only toggles `hidden` on rows that already exist: no re-render.
     function apply(f, user) {
       S.evFilter = f;
       let n = 0;
       for (const r of rows) {
-        const on = f === "all" || r.dataset.status === f;
+        const on = f === "all" || (f === "suspect" ? !!r.dataset.suspect
+          : f === "review" ? r.dataset.suspect === "pending" : r.dataset.status === f);
         r.hidden = !on;
         if (on) n++;
       }
       for (const b of buttons) b.setAttribute("aria-pressed", b.dataset.filter === f ? "true" : "false");
       shown.textContent = f === "all" ? `${items.length} event${items.length === 1 ? "" : "s"}`
         : `Showing ${n} of ${items.length} events`;
-      empty.textContent = `No events with status “${STATUS_TEXT[f] || f}” in this list.`;
+      empty.textContent = f === "review" ? "No events need review in this list."
+        : f === "suspect" ? "No suspected prompt injections in this list."
+        : `No events with status “${STATUS_TEXT[f] || f}” in this list.`;
       empty.hidden = n > 0;
       if (user) announce(shown.textContent);
     }
@@ -796,28 +1074,41 @@
       h("div", { class: "muted", text: `${fmtDate(ev.start)} · ${ev.source_id || "–"} · ID ${ev.id}` }));
   }
 
-  const KIND_TEXT = { split: "split (not duplicates)", merge: "merge", prefer: "prefer (keep A over B)" };
+  const KIND_TEXT = { split: "split (not duplicates)", merge: "merge", prefer: "prefer (keep A over B)",
+    approve_suspect: "Approved suspect", hold_suspect: "Kept suspect hidden" };
 
   function renderOverrides(items) {
     return h("ul", { class: "a-list", role: "list" }, items.map((ov) => {
+      const isReview = REVIEW_KINDS.has(ov.kind);
+      const kindName = KIND_TEXT[ov.kind] || String(ov.kind);
       const row = h("li", { class: "a-row" + (ov.stale ? " is-stale" : "") + (ov.conflict ? " is-conflict" : "") + (ov.inactive_reason ? " is-inactive" : "") },
         h("div", { class: "a-row-top" },
-          badge("b-override", KIND_TEXT[ov.kind] || String(ov.kind)),
+          badge("b-override", kindName),
           ov.active ? badge("b-active", "active") : badge("b-revoked", "revoked"),
           ov.stale ? badge("b-stale", "Stale — event no longer in the latest data") : null,
           ov.conflict ? badge("b-conflict", "Conflict") : null,
           ov.inactive_reason ? badge("b-inactive", "Inactive — " + String(ov.inactive_reason)) : null,
           h("span", { class: "a-row-meta", text: `#${ov.id} · created ${fmtDate(ov.created_at)}` +
+            (ov.created_by ? ` by ${ov.created_by}` : "") +
             (ov.revoked_at ? ` · revoked ${fmtDate(ov.revoked_at)}` : "") })),
         ov.conflict ? h("p", { class: "a-conflict" }, h("strong", { text: "Could not be applied in the latest run: " }), String(ov.conflict)) : null,
-        h("div", { class: "a-ov-pair" }, miniEvent(ov.a, "A"), miniEvent(ov.b, "B")),
+        isReview
+          ? h("div", { class: "a-ov-pair" }, miniEvent(ov.a, "Event"),
+            ov.text_hash ? h("div", { class: "a-mini muted small" }, "Reviewed source text: ",
+              h("code", { text: String(ov.text_hash).slice(0, 12) + (String(ov.text_hash).length > 12 ? "…" : "") }),
+              ov.active && ov.inactive_reason ? "" : ov.active ? " (current)" : "") : null)
+          : h("div", { class: "a-ov-pair" }, miniEvent(ov.a, "A"), miniEvent(ov.b, "B")),
         ov.note ? h("p", { class: "a-row-meta" }, h("strong", { text: "Note: " }), String(ov.note)) : null);
       if (ov.active) {
         row.append(h("div", { class: "a-actions" }, h("button", {
           class: "btn btn-danger btn-sm", type: "button",
           onclick: () => openConfirm(row, {
-            message: `Revoke ${ov.kind} #${ov.id}?`, confirmLabel: `Confirm: revoke #${ov.id}`, withNote: false,
-            run: () => revokeOverride(ov.id),
+            message: isReview
+              ? `Revoke “${kindName}” #${ov.id}? The event is held back again and waits for a new review.`
+              : `Revoke ${kindName} #${ov.id}?`,
+            confirmLabel: `Confirm: revoke #${ov.id}`, withNote: false,
+            run: () => revokeOverride(ov.id, isReview
+              ? "Decision revoked. The event is held back again and waits for review." : undefined),
           }),
         }, "Revoke")));
       }

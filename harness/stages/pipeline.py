@@ -11,12 +11,23 @@ audit() lists any input that is neither published, nor dropped via a chain of
 merged decisions ending at a published event, nor recorded as not enriched.
 record() raises LostEventsError (and the caller's transaction rolls back) if
 that list is not empty.
+
+Human review of suspected prompt injections (approvals()): an input held as
+not_enriched_suspect whose stored source-text hash equals the text_hash of
+an active approve_suspect override takes part in dedupe/match like an
+enriched event, published without AI summaries (approved_copy). That is the
+third path through the audit: not enriched, but published (or merged) by a
+person's decision; runs.meta["approved"] lists those ids and audit() holds
+them to the same rule as enriched inputs. A changed text, or an event no
+longer held as suspect, makes the approval inactive (review_status).
 """
+from dataclasses import asdict
 from datetime import datetime
 
 from harness import db
 from harness.stages.dedupe import dedupe
 from harness.stages.match import match
+from harness.stages.overrides import REVIEW_KINDS
 
 TICKETMASTER, KULTURRADAR = "ticketmaster", "kulturradar"
 FEEDS = ("main", TICKETMASTER, KULTURRADAR)
@@ -56,6 +67,13 @@ def store_enriched(conn, events: list[dict], meta: dict,
     return run_id
 
 
+def not_enriched_rows(not_enriched: list, suspect_info: dict) -> list[tuple[dict, str]]:
+    """(event dict, reason) for store_enriched from enrich()'s not_enriched
+    (Event, reason) list; a suspect's data gains "suspect" (suspect_info)."""
+    return [({**asdict(e), "suspect": suspect_info[i]} if i in suspect_info else asdict(e),
+             reason) for i, (e, reason) in enumerate(not_enriched)]
+
+
 def enriched_input(conn) -> tuple[dict, list[dict]]:
     """(latest enrich run that was not halted by the kill switch, its events
     [{id, feed, data}]). A halted run is never published (harness/safety.py)."""
@@ -64,6 +82,97 @@ def enriched_input(conn) -> tuple[dict, list[dict]]:
         raise NoInputError("No enriched events in the database: run "
                            "`python run.py enrich` (or `all --offline --mock`) first.")
     return src, db.run_events(conn, src["id"])
+
+
+def text_hash(data: dict | None) -> str | None:
+    """Hash of the source text the guard saw, stored with a suspect at enrich
+    time (data["suspect"]["text_hash"]); None for rows stored before that."""
+    return ((data or {}).get("suspect") or {}).get("text_hash")
+
+
+def review_status(row: dict | None, o: dict) -> str | None:
+    """None if the review decision o (approve_suspect / hold_suspect) applies
+    to this input row, else why it does not."""
+    if row is None:
+        return "event not in the latest run"
+    if row.get("enrichment") != db.SUSPECT:
+        return "event is no longer held as a suspected prompt injection"
+    h = text_hash(row.get("data"))
+    if not h or h != o.get("text_hash"):
+        return "source text changed since the review"
+    return None
+
+
+def review_decisions(overrides) -> dict:
+    """event id -> its newest review override among `overrides` (the admin
+    allows one active decision per event; the newest wins if there are more)."""
+    out = {}
+    for o in overrides or []:
+        if o["kind"] in REVIEW_KINDS:
+            out[o["a_id"]] = o
+    return out
+
+
+def approvals(inputs: list[dict], overrides) -> dict:
+    """event id -> the active approve_suspect override that publishes it: the
+    input is still held as suspect and its stored text hash is the one the
+    admin reviewed."""
+    rows = {r["id"]: r for r in inputs}
+    return {eid: o for eid, o in review_decisions(overrides).items()
+            if o["kind"] == "approve_suspect" and review_status(rows.get(eid), o) is None}
+
+
+def approved_copy(data: dict, o: dict) -> dict:
+    """The published form of an approved suspect: never sent to the model, so
+    no summaries; category "other"; "review" marks it (a public field)."""
+    return {**data, "category": "other", "summary_en": "", "summary_no": "",
+            "summary_de": "", "review": {"approved": True, "at": o["created_at"]}}
+
+
+def reviewed_texts(conn) -> dict:
+    """text_hash -> the stored suspect info, for every active review override:
+    run.py's enrich holds these texts without a model call."""
+    out = {}
+    for o in review_decisions(db.overrides(conn, active_only=True)).values():
+        if o.get("text_hash"):
+            out[o["text_hash"]] = (db.latest_event(conn, o["a_id"]) or {}).get("suspect") or {}
+    return out
+
+
+def known_texts(conn) -> tuple[dict, dict]:
+    """(text_hash -> stored suspect info, event id -> the same) for every text
+    and every event ever held as suspect (any enrich run, halted ones too):
+    run.py's enrich keeps these held without a model call until a person
+    decides on the current text."""
+    by_hash, by_id = {}, {}
+    for eid, data in db.suspect_data(conn):        # oldest first: the newest wins
+        info = data.get("suspect") or {}
+        by_id[eid] = info
+        if text_hash(data):
+            by_hash[text_hash(data)] = info
+    return by_hash, by_id
+
+
+def _unsummarised(e: dict) -> dict:
+    """An approved copy stays exactly without AI text, also when match kept it
+    and filled its empty fields from a merged enriched copy (match._fill)."""
+    if not (e.get("review") or {}).get("approved"):
+        return e
+    return {**e, "category": "other", "summary_en": "", "summary_no": "", "summary_de": ""}
+
+
+def _publishable(inputs: list[dict], approved: dict, feed: str) -> list[dict]:
+    """Rows of a feed that go into dedupe/match: enriched ones, and approved
+    suspects in their published form (the stored input stays unchanged)."""
+    out = []
+    for r in inputs:
+        if r["feed"] != feed:
+            continue
+        if r["id"] in approved:
+            out.append({**r, "data": approved_copy(r["data"], approved[r["id"]])})
+        elif db.is_enriched(r):
+            out.append(r)
+    return out
 
 
 def _dedupe_feed(rows: list[dict], overrides, decisions: list, rep: dict):
@@ -105,9 +214,11 @@ class Outcome:
     `published` is [(event_id, data)], `inputs` is [{id, feed, data}].
     """
 
-    def __init__(self, inputs: list[dict], decisions: list, published: list):
+    def __init__(self, inputs: list[dict], decisions: list, published: list,
+                 approved=()):
         self.data = {r["id"]: r["data"] for r in inputs}
-        self.unenriched = {r["id"] for r in inputs if not db.is_enriched(r)}
+        # Not enriched and not approved by an admin: not published, not judged.
+        self.unenriched = {r["id"] for r in inputs if not db.is_enriched(r)} - set(approved)
         self.published = {eid for eid, _ in published}
         self.into = {d[3]: d[2] for d in decisions if d[1] == "merged"}
         self.rep = {d[3]: d[2] for d in decisions
@@ -204,11 +315,12 @@ def compute_dedupe(conn, overrides=None) -> dict:
     src, inputs = enriched_input(conn)
     rows = [r for r in inputs if r["feed"] == "main"]
     decisions, rep = [], {}
-    kept, kept_ids, report = _dedupe_feed([r for r in rows if db.is_enriched(r)],
+    approved = approvals(rows, overrides)
+    kept, kept_ids, report = _dedupe_feed(_publishable(rows, approved, "main"),
                                           overrides, decisions, rep)
     return {"src": src, "inputs": rows, "decisions": decisions,
             "published": list(zip(kept_ids, kept)), "kept": kept, "report": report,
-            "overrides": list(overrides or [])}
+            "overrides": list(overrides or []), "approved": approved}
 
 
 def compute(conn, overrides=None, match_cfg: dict | None = None) -> dict:
@@ -218,8 +330,9 @@ def compute(conn, overrides=None, match_cfg: dict | None = None) -> dict:
     mcfg = match_cfg or {}
     src, inputs = enriched_input(conn)
     decisions, rep, events, ids, extra = [], {}, [], [], {}
-    for feed in FEEDS:   # only enriched events are deduped, matched and published
-        rows = [r for r in inputs if r["feed"] == feed and db.is_enriched(r)]
+    approved = approvals(inputs, overrides)
+    for feed in FEEDS:   # only enriched (or admin-approved) events are deduped, matched, published
+        rows = _publishable(inputs, approved, feed)
         kept, kept_ids, report = _dedupe_feed(rows, overrides, decisions, rep)
         events += kept
         ids += kept_ids
@@ -228,6 +341,7 @@ def compute(conn, overrides=None, match_cfg: dict | None = None) -> dict:
     trace = {}
     kept, report = match(events, mcfg.get("source_priority") or [],
                          mcfg.get("venue_aliases"), _translate(overrides, rep), ids, trace)
+    kept = [_unsummarised(e) for e in kept]
     for name, rep_ in extra.items():
         report[f"{name}_dedupe"] = {k: rep_[k] for k in ("input", "output", "removed")}
     for m in trace["merged"]:
@@ -243,11 +357,12 @@ def compute(conn, overrides=None, match_cfg: dict | None = None) -> dict:
     published = [(ids[k], e) for k, e in zip(trace["kept"], kept)]
     return {"src": src, "inputs": inputs, "decisions": decisions, "published": published,
             "kept": kept, "report": report, "extra": extra,
-            "overrides": list(overrides or [])}
+            "overrides": list(overrides or []), "approved": approved}
 
 
 def outcome(res: dict) -> Outcome:
-    return Outcome(res["inputs"], res["decisions"], res["published"])
+    return Outcome(res["inputs"], res["decisions"], res["published"],
+                   res.get("approved") or {})
 
 
 def record(conn, stage: str, res: dict) -> dict:
@@ -259,8 +374,13 @@ def record(conn, stage: str, res: dict) -> dict:
     Returns res plus run_id and conflicts."""
     conflicts = evaluate(outcome(res), res["overrides"], stage)
     meta = {"overrides": [{k: o.get(k) for k in ("id", "kind", "a_id", "b_id")}
+                          | ({"text_hash": o.get("text_hash")} if o["kind"] in REVIEW_KINDS
+                             else {})
                           for o in res["overrides"]],
-            "conflicts": conflicts}
+            "conflicts": conflicts,
+            # Suspects an admin approved: published like enriched inputs (audit()).
+            "approved": [{"id": eid, "override_id": o["id"]}
+                         for eid, o in (res.get("approved") or {}).items()]}
     inputs, published = res["inputs"], res["published"]
     run_id = db.start_run(conn, stage, res["src"]["id"], meta)
     db.add_events(conn, run_id, [{"id": r["id"], "feed": r["feed"], "data": r["data"],
@@ -311,11 +431,20 @@ def merged_into(conn, run_id: int) -> dict:
             if d["kind"] == "merged"}
 
 
+def approved_ids(run: dict | None) -> set:
+    """Ids of the suspects an admin approval published in this run (runs.meta)."""
+    return {a["id"] for a in ((run or {}).get("meta") or {}).get("approved") or []}
+
+
 def audit(conn, run_id: int) -> list[dict]:
     """Input events of the run that are not accounted for: every input must be
     published, dropped through a chain of 'merged' decisions that ends at a
-    published event, or recorded as not enriched (events.enrichment). Must be []."""
+    published event, or recorded as not enriched (events.enrichment). A
+    suspect an admin approved (runs.meta "approved") is held to the first two,
+    like an enriched input. Must be []."""
     published = {p["event_id"] for p in db.published(conn, run_id)}
     into = merged_into(conn, run_id)
+    approved = approved_ids(db.get_run(conn, run_id))
     return [e for e in db.run_events(conn, run_id)
-            if db.is_enriched(e) and final_id(e["id"], published, into) is None]
+            if (db.is_enriched(e) or e["id"] in approved)
+            and final_id(e["id"], published, into) is None]

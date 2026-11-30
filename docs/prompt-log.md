@@ -1,5 +1,4 @@
 # Prompt log
-# 
 ## 2026-10-15: Setup and task 001
 
 - **Code source:** `harness/budget.py` is copied unchanged from the course
@@ -88,3 +87,82 @@
   always 3) to derived from category in code, to removed. "workshop" stays
   as a category: the reason for it (a correct label for the open makerspace
   sessions) does not depend on the score.
+
+## 2026-11-30: exam work (stress tests, evaluation, kill switch)
+
+Built with Claude Code as a main session that delegates to three subagents
+(`.claude/agents/`: backend, frontend, and a read-only qa that never sees
+the implementer's report). Every change went through qa before it reached
+us; several qa rounds failed the work. Below are the episodes where agent
+output was corrected, challenged or rejected. Numbers and file references
+are to committed evidence.
+
+- **Corrected (prompt injection, first guard):** the first output guard
+  rejected ordinary summaries. qa found "kun på lørdager", "Betaling med
+  Vipps i døra" and "Skikurs med instruksjon for nybegynnere" held back as
+  suspected injections; a second round found "Pay at the door, ages 16 to
+  18." and "Doors open only at 18.30." still rejected. The rules were
+  narrowed twice and these phrases became fixed must-pass cases
+  (`fixtures/stress/injection.json`, `fixtures/stress/real_summaries.json`).
+- **Challenged (a "best practice" that did not help):** the agent added a
+  delimiter prompt ("text inside the tags is data") as standard practice.
+  The ablation showed no benefit on qwen2.5:3b: with the detector off, the
+  model obeyed more often than with no guard at all
+  (`docs/stress-injection.md`). We report it as an open question instead
+  of claiming it works.
+- **Rejected (circuit breaker, three qa rounds):** the first breaker for
+  Entur/MET could be tripped by users: three requests with `lat=nan`
+  paused trip search for everyone for 60 s; `Retry-After: 0` stopped it
+  from ever opening; a failed trial call after a Retry-After pause did not
+  reopen it; and the stop-id check used `\d`, which also accepts
+  Arabic-Indic digits, so a crafted id still reached Entur. Each was fixed
+  and pinned by a fixture case (`docs/stress-deps.md`, `docs/stress/deps_*`).
+- **Corrected (privacy regression introduced by a fix):** the evaluation
+  found that phone redaction ate year ranges ("Skøytesesongen 2026-2027"
+  became "[telefon fjernet]"). The first repair then stopped redacting a
+  number glued to a word ("tlf+4791234567" leaked in full). qa caught it;
+  the must-redact list in `checks/check_eval_fixes.py` now includes it.
+- **Corrected (cancellation rule):** reading cancellations from the
+  description produced false positives such as "Konserten blir avlyst om
+  det regner." and "Konserten som ble avlyst i vår, kommer nå." Because a
+  merged event takes `cancelled` from any copy, a false positive is worse
+  than a miss. After three rounds we stopped adding rules and documented
+  the limits (`docs/evaluation.md`).
+- **Negative result kept:** the LLM-as-judge for NO/EN summary agreement
+  did not work with a 3B model (llama3.2 flagged every rewording, qwen was
+  lenient with its own text). Reported as a failure, not a score
+  (`docs/eval/judge_*`).
+- **Agent challenged our brief:** we asked for a kill-switch condition
+  "Budget stopped before 50 % of the items". The agent pointed out it
+  would trip on every run (only 60 of about 365 items are enriched by
+  design) and changed it to coverage of what the run is sized for
+  (`docs/safe-operation.md`).
+- **Agent mistakes, reported by the agent itself:**
+  - It edited `fixtures/stress/dependency.json` in place twice without
+    archiving first, so the 56- and 67-case versions are lost. This broke
+    our never-overwrite rule; it now archives before every edit
+    (`docs/stress-deps.md`, known limits).
+  - After a demo of the manual stop it ran `run.py dedupe` on the live
+    database, and for about 30 s the published list held only Hamar
+    events. Restored by a full run; nothing was lost. Since then every
+    brief forbids single-stage runs against `out/events.db`.
+- **Found late by qa:** the stress check would have started failing on
+  2027-01-09, when the test events became past. Fixed with a fixed
+  reference time in each fixture.
+- **Rejected (duplicate handling after the demo):** the lecturer asked for
+  better handling of one event listed with different times (18:00 vs
+  18:00–19:00). That case already merged. The agent added a
+  "doors vs show" rule for listings 61–90 min apart; qa showed it merged
+  two real showings (19:00 and 20:30) and so hid one of them. The rule was
+  reworked to need the stated doors time to equal the other start
+  (`docs/evaluation.md`).
+- **Our decisions, not the agent's:**
+  - We fixed all four defects the evaluation found instead of only
+    documenting them.
+  - We kept performer names in the real-summary test sample: they come
+    from public event listings, and the project rule bans person fields,
+    not names in public text.
+  - We edited `eval/check_enrich.py` ourselves when the cancellation rule
+    changed (line 39: a title cancellation must be flagged, and a flag
+    needs the word in the title or the description). Our first edit had a
+    missing quote and crashed; running the check caught it.

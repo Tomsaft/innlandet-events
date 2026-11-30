@@ -39,7 +39,8 @@ DEFAULTS = {
     # --max-pages (a deliberately smaller probe is not a breakage).
     "min_source_ratio": 0.5,
     "min_source_baseline": 10,
-    # Share of the items the run reached (enriched + failed + suspect).
+    # Share of the items the run reached (enriched + failed + suspect, minus
+    # texts an admin already decided on: measure()).
     # Only judged from 10 reached items up (below that one item is > 10 %).
     "max_suspect_share": 0.10,
     "max_failed_share": 0.25,
@@ -143,14 +144,20 @@ def measure(items_per_source: dict, stats: dict, n_enriched: int, n_upcoming: in
             budget: dict, max_pages: dict | None = None) -> dict:
     """The measured values the conditions are judged on (stored every run).
     max_pages: source -> int or None (unknown); a source not in it: default."""
-    attempted = n_enriched + stats.get("failed", 0) + stats.get("suspect", 0)
+    # A text an admin already decided on (stats suspect_reviewed, held without
+    # a model call) is neither a new suspect nor a reached item: it is left out
+    # of both sides of the shares, so reviewed copies cannot dilute a new
+    # attack. A text held before but not yet decided (suspect_known) still counts.
+    reviewed = stats.get("suspect_reviewed", 0)
+    attempted = n_enriched + stats.get("failed", 0) + stats.get("suspect", 0) - reviewed
     planned = min(n_upcoming, (budget.get("limits") or {}).get("max_turns") or n_upcoming)
     return {
         "items_per_source": dict(items_per_source),
         "max_pages_per_source": {s: (max_pages or {}).get(s, DEFAULT_MAX_PAGES)
                                  for s in items_per_source},
         "attempted": attempted,
-        "suspect_share": round(stats.get("suspect", 0) / attempted, 3) if attempted else 0.0,
+        "suspect_share": round((stats.get("suspect", 0) - reviewed) / attempted, 3)
+                         if attempted else 0.0,
         "failed_share": round(stats.get("failed", 0) / attempted, 3) if attempted else 0.0,
         "budget_stop": budget.get("stop_reason"),
         "budget_coverage": round(n_enriched / planned, 3) if planned else 1.0,

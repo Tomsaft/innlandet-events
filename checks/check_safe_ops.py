@@ -263,7 +263,7 @@ with tempfile.TemporaryDirectory(prefix="safe_ops_") as tmp:
 
     # --- 1. conditions, through run.main(), scratch database -------------------
     writes = []
-    names = ("keep", "_write_json", "_snapshot", "make_client", "_kulturradar")
+    names = ("keep", "_write_json", "_snapshot", "make_client", "_kulturradar", "_held_texts")
     saved = {k: getattr(run, k) for k in names}
     saved_db = db.DB_PATH
     db.DB_PATH, safety.PROBE_META = tmp / "events.db", probe_meta
@@ -280,9 +280,13 @@ with tempfile.TemporaryDirectory(prefix="safe_ops_") as tmp:
         now = datetime.now(timezone.utc)
         return sum(ends_in_future(it, now) for it in items)
 
-    def enrich_with(client, kr_n=None, extra=(), config=cfg_path):
-        """`run.py enrich --mock` via run.main(); (exit code, output, newest enrich run)."""
+    def enrich_with(client, kr_n=None, extra=(), config=cfg_path, fresh=True):
+        """`run.py enrich --mock` via run.main(); (exit code, output, newest enrich run).
+        fresh: ignore texts earlier scenarios held as suspect. Such a text is held
+        again without a model call (docs/safe-operation.md, checks/check_suspect_review.py),
+        which would otherwise shift the scripted replies of a later scenario."""
         run.make_client = lambda provider, mock=False: client
+        run._held_texts = (lambda: ({}, {}, {})) if fresh else saved["_held_texts"]
         run._kulturradar = ((lambda a: Shrunk(saved["_kulturradar"](a), kr_n))
                             if kr_n else saved["_kulturradar"])
         writes.clear()
@@ -331,6 +335,14 @@ with tempfile.TemporaryDirectory(prefix="safe_ops_") as tmp:
         ]
         for condition, client, kr_n, want_streak, config, want_code in cases:
             code, log, newest = enrich_with(client, kr_n, config=config)
+            if condition == "suspect_share":     # run.py sees what was held (real lookup)
+                reviewed, known, known_ids = saved["_held_texts"]()
+                look = db.connect(readonly=True)
+                n_held = sum(1 for r in db.run_events(look, newest["id"])
+                             if r["enrichment"] == db.SUSPECT)
+                look.close()
+                assert not reviewed and len(known) == len(known_ids) == n_held > 0, \
+                    f"run._held_texts: {len(known)} known, {n_held} held"
             assert code == want_code, f"{condition}: exit {code}, expected {want_code}\n{log}"
             assert "HALTED (kill switch)" in log and condition in log, \
                 f"{condition}: unclear halt message:\n{log}"

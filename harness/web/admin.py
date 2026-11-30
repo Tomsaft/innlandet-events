@@ -11,6 +11,17 @@ uses the latest stored enriched input and makes no model call, so Budget does
 not apply. Before writing, the database is copied into archive/ (CLAUDE.md).
 Reads use a read-only connection (no DDL, no write lock). The password is
 never logged. Event descriptions are never returned.
+
+Human review of suspected prompt injections: POST /api/admin/overrides with
+kind approve_suspect (publish it, without AI summaries) or hold_suspect (a
+person confirms it stays hidden), a_id = the event id and text_hash = the
+hash the events list showed for it. The decision is bound to that source
+text: if a later probe changes it (or the detector's markers change), the
+decision stops applying, and the event stays hidden and held without a model
+call (it was held before, so its id stays held) and is pending again until a
+person decides on its current text. Revoke (DELETE) is soft, like the other
+kinds. Suspects of a halted newest enrich run are listed and reviewable too
+(suspect.halted_run_id): reviewing them is the way out of a suspect halt.
 """
 import hmac
 import secrets
@@ -23,7 +34,7 @@ from collections import deque
 from harness import db
 from harness.archive import run_stamp
 from harness.stages import pipeline
-from harness.stages.overrides import KINDS
+from harness.stages.overrides import KINDS, REVIEW_KINDS
 
 COOKIE = "admin_session"
 SESSION_SECONDS = 8 * 3600
@@ -165,8 +176,8 @@ class Admin:
             return self._route(method, parts, query, body, token)
         except AdminError as e:
             return e.status, {"error": e.message}, None
-        except pipeline.NoInputError as e:
-            return 409, {"error": str(e)}, None
+        except pipeline.NoInputError as e:     # 409 is kept for "the text changed"
+            return 503, {"error": str(e)}, None
         except pipeline.LostEventsError as e:
             return 500, {"error": f"audit failed, nothing was saved: {e}"}, None
         except Exception as e:
@@ -219,7 +230,17 @@ class Admin:
         counts = {"input": 0, "published": 0, "merged": 0, "near_miss": 0, "skipped": 0,
                   "overrides_active": len(active), "overrides_conflict": 0, "lost": 0,
                   "not_enriched": 0,
-                  "not_enriched_by_reason": {r: 0 for r in NOT_ENRICHED_REASONS}}
+                  "not_enriched_by_reason": {r: 0 for r in NOT_ENRICHED_REASONS},
+                  "suspect_review": {"pending": 0, "approved": 0, "held": 0},
+                  "suspect_in_halted_run": 0}
+        # Review state of every suspect a person can decide on, including the
+        # suspects of a halted newest enrich run (the way out of a suspect halt).
+        review = pipeline.review_decisions(active)
+        rows, halted = self._review_rows(conn)
+        for r in rows.values():
+            if r.get("enrichment") == db.SUSPECT:
+                counts["suspect_review"][self._review_state(r, review.get(r["id"]))] += 1
+        counts["suspect_in_halted_run"] = len(halted)
         if run is None:
             return {"run": None, "counts": counts, "halt": self._halt(conn)}
         conflicts = self._conflicts(run)
@@ -231,9 +252,10 @@ class Admin:
         counts["skipped"] = len({d["dropped_id"] for d in decs if d["kind"] == "skipped"})
         counts.update(input=run["input"] or 0, published=run["output"] or 0,
                       lost=len(pipeline.audit(conn, run["id"])))
+        approved = pipeline.approved_ids(run)
         for r in db.run_events(conn, run["id"]):
             reason = not_enriched_reason(r)
-            if reason:
+            if reason and r["id"] not in approved:    # approved suspects are published
                 counts["not_enriched"] += 1
                 by = counts["not_enriched_by_reason"]
                 by[reason] = by.get(reason, 0) + 1
@@ -363,32 +385,102 @@ class Admin:
         finally:
             conn.close()
 
+    @staticmethod
+    def _review_state(row: dict, o: dict | None) -> str:
+        """'approved' / 'held' if the event's active review decision applies to
+        its current source text, else 'pending' (no decision, or the text changed)."""
+        if o is None or pipeline.review_status(row, o) is not None:
+            return "pending"
+        return "approved" if o["kind"] == "approve_suspect" else "held"
+
+    def _review_rows(self, conn) -> tuple[dict, dict]:
+        """(id -> the row a reviewer decides on, id -> halted run id): the rows
+        of the latest good enrich run, and on top every suspect of the newest
+        enrich run if the kill switch halted it. Its text is the newest one
+        (what the next run sees), and a run halted by suspects must be
+        resolvable by reviewing them (docs/safe-operation.md)."""
+        rows, halted = self._current_rows(conn), {}
+        newest = (db.enrich_runs(conn, 1) or [None])[0]
+        if db.is_halted(newest):
+            for r in db.run_events(conn, newest["id"]):
+                if r.get("enrichment") == db.SUSPECT:
+                    rows[r["id"]], halted[r["id"]] = r, newest["id"]
+        return rows, halted
+
+    def _suspect_item(self, row: dict, o: dict | None, halted_run_id: int | None = None,
+                      live_row: dict | None = None) -> dict:
+        """What the reviewer needs for a suspect row (never the description):
+        origin 'input' (detector on the source text) / 'output' (guard on the
+        model reply) / 'unknown' (stored before this was recorded), the
+        markers or guard rules, the text hash to send back with a decision,
+        the review state with the active decision, if any, and
+        halted_run_id: the halted enrich run this row comes from (null: the
+        live input). decision.applies_live: the decision applies to the LIVE
+        input's text (live_row; default: this row), e.g. an approval that still
+        publishes the live text while a newer text from a halted run is pending."""
+        info = row["data"].get("suspect") or {}
+        decision = None
+        if o is not None:
+            why = pipeline.review_status(row, o)
+            live = row if halted_run_id is None else live_row
+            decision = {"override_id": o["id"], "kind": o["kind"], "at": o["created_at"],
+                        "by": o.get("created_by") or "", "note": o["note"] or "",
+                        "hash_status": "changed" if why == "source text changed since the review"
+                        else "current", "inactive_reason": why,
+                        "applies_live": pipeline.review_status(live, o) is None}
+        return {"origin": info.get("origin") or "unknown", "rules": list(info.get("rules") or []),
+                "text_hash": info.get("text_hash"), "not_resent": bool(info.get("not_resent")),
+                "state": self._review_state(row, o), "decision": decision,
+                "halted_run_id": halted_run_id}
+
     def events(self, query: dict) -> dict:
+        """The latest published run's inputs. The suspects of a halted newest
+        enrich run are reviewable too: an event in both is shown with the halted
+        run's (newer) row, its fields and its suspect block, so the reviewer
+        sees exactly the text a decision binds to (status / merged_into still
+        say what is published live); one only there is added with status
+        not_enriched. suspect.halted_run_id marks both."""
         q = (query.get("q") or "").strip().casefold()
         conn = self._read()
         try:
             run = db.latest_published_run(conn)
-            if run is None:
-                return {"items": []}
-            published = {p["event_id"] for p in db.published(conn, run["id"])}
-            into = pipeline.merged_into(conn, run["id"])
-            skipped = {d["dropped_id"] for d in db.decisions(conn, run["id"])
-                       if d["kind"] == "skipped"}
-            items = []
-            for row in db.run_events(conn, run["id"]):
-                eid, e = row["id"], row["data"]
-                if q and not _matches(q, e):
+            review = pipeline.review_decisions(db.overrides(conn, active_only=True))
+            rows, halted = self._review_rows(conn)
+            items, seen = [], set()
+            if run is not None:
+                published = {p["event_id"] for p in db.published(conn, run["id"])}
+                into = pipeline.merged_into(conn, run["id"])
+                skipped = {d["dropped_id"] for d in db.decisions(conn, run["id"])
+                           if d["kind"] == "skipped"}
+                approved = pipeline.approved_ids(run)
+                for row in db.run_events(conn, run["id"]):
+                    eid = row["id"]
+                    seen.add(eid)
+                    # A suspect of the halted newest run: the reviewer sees (and
+                    # searches) exactly the text the decision would bind to.
+                    srow = rows[eid] if eid in halted else row
+                    e = srow["data"]
+                    if q and not _matches(q, e):
+                        continue
+                    reason, target = not_enriched_reason(row), None
+                    if reason and eid not in approved:
+                        status = "not_enriched"          # stored, not published (no summaries)
+                    elif eid in published:
+                        status = "skipped" if eid in skipped else "published"
+                    else:
+                        target = pipeline.final_id(eid, published, into)
+                        status = "merged" if target else "lost"   # "lost" cannot pass the audit
+                    suspect = (self._suspect_item(srow, review.get(eid), halted.get(eid), row)
+                               if srow.get("enrichment") == db.SUSPECT else None)
+                    items.append({**public_event(eid, e), "status": status,
+                                  "merged_into": target, "reason": reason, "suspect": suspect})
+            for eid, hid in halted.items():          # held only in the halted run
+                row = rows[eid]
+                if eid in seen or (q and not _matches(q, row["data"])):
                     continue
-                reason, target = not_enriched_reason(row), None
-                if reason:
-                    status = "not_enriched"          # stored, not published (no summaries)
-                elif eid in published:
-                    status = "skipped" if eid in skipped else "published"
-                else:
-                    target = pipeline.final_id(eid, published, into)
-                    status = "merged" if target else "lost"   # "lost" cannot pass the audit
-                items.append({**public_event(eid, e), "status": status, "merged_into": target,
-                              "reason": reason})
+                items.append({**public_event(eid, row["data"]), "status": "not_enriched",
+                              "merged_into": None, "reason": "suspect",
+                              "suspect": self._suspect_item(row, review.get(eid), hid)})
             return {"items": items}
         finally:
             conn.close()
@@ -398,36 +490,56 @@ class Admin:
         src = db.latest_enrich_run(conn)
         return {} if src is None else {r["id"]: r["data"] for r in db.run_events(conn, src["id"])}
 
-    def _current_unenriched(self, conn) -> set:
-        """Ids of the latest enrich run that the LLM did not enrich."""
+    def _current_rows(self, conn) -> dict:
+        """id -> events row of the latest enrich run (data and enrichment)."""
         src = db.latest_enrich_run(conn)
-        return set() if src is None else {r["id"] for r in db.run_events(conn, src["id"])
-                                          if not db.is_enriched(r)}
+        return {} if src is None else {r["id"]: r for r in db.run_events(conn, src["id"])}
+
+    def _current_unenriched(self, conn, rows: dict | None = None) -> set:
+        """Ids of the latest enrich run that are not published as input: not
+        enriched by the LLM and not approved by an admin (approve_suspect)."""
+        rows = self._current_rows(conn) if rows is None else rows
+        approved = pipeline.approvals(list(rows.values()), db.overrides(conn, active_only=True))
+        return {i for i, r in rows.items() if not db.is_enriched(r)} - set(approved)
 
     @staticmethod
     def _override_item(o: dict, current: dict, conflicts: dict,
-                       unenriched: set | None = None) -> dict:
+                       unenriched: set | None = None, rows: dict | None = None) -> dict:
         """a / b are null when the id is not in the latest enriched input
         (the event changed its link or start, or is gone); stale says so.
         conflict: why the latest run could not honour it (active ones only).
         inactive_reason: set when an active override is not applied at all
-        because one of its events was not enriched in the latest run."""
+        because one of its events was not enriched in the latest run, or (a
+        review decision, approve_suspect / hold_suspect) because the event's
+        source text changed or it is no longer held as suspect. A review
+        decision is on one event: b is null, text_hash is the reviewed text."""
         a, b = current.get(o["a_id"]), current.get(o["b_id"])
-        idle = bool(o["active"]) and bool({o["a_id"], o["b_id"]} & (unenriched or set()))
-        return {"id": o["id"], "kind": o["kind"], "a": public_event(o["a_id"], a),
+        item = {"id": o["id"], "kind": o["kind"], "a": public_event(o["a_id"], a),
                 "b": public_event(o["b_id"], b), "note": o["note"] or "",
                 "created_at": o["created_at"], "active": bool(o["active"]),
                 "revoked_at": o["revoked_at"], "stale": a is None or b is None,
                 "conflict": conflicts.get(o["id"]) if o["active"] else None,
-                "inactive_reason": "event not enriched in the latest run" if idle else None}
+                "inactive_reason": None, "text_hash": o.get("text_hash"),
+                "created_by": o.get("created_by") or ""}
+        if o["kind"] in REVIEW_KINDS:
+            row = (rows or {}).get(o["a_id"])            # a halted run's suspect too
+            a = row["data"] if row else a
+            item.update(a=public_event(o["a_id"], a), b=None, stale=a is None, conflict=None)
+            if o["active"]:
+                item["inactive_reason"] = pipeline.review_status((rows or {}).get(o["a_id"]), o)
+        elif o["active"] and {o["a_id"], o["b_id"]} & (unenriched or set()):
+            item["inactive_reason"] = "event not enriched in the latest run"
+        return item
 
     def overrides(self, query=None) -> dict:
         conn = self._read()
         try:
-            current = self._current_input(conn)
+            rows = self._current_rows(conn)
+            current = {i: r["data"] for i, r in rows.items()}
             conflicts = self._conflicts(db.latest_published_run(conn))
-            unenriched = self._current_unenriched(conn)
-            return {"items": [self._override_item(o, current, conflicts, unenriched)
+            unenriched = self._current_unenriched(conn, rows)
+            review_rows, _ = self._review_rows(conn)
+            return {"items": [self._override_item(o, current, conflicts, unenriched, review_rows)
                               for o in reversed(db.overrides(conn))]}   # newest first
         finally:
             conn.close()
@@ -498,8 +610,11 @@ class Admin:
     def create_override(self, body: dict) -> dict:
         kind, a_id, b_id = body.get("kind"), body.get("a_id"), body.get("b_id")
         note = body.get("note") or ""
+        if kind in REVIEW_KINDS:
+            return self._create_review(kind, a_id, body.get("text_hash"), note)
         if kind not in KINDS:
-            raise AdminError(400, "kind must be split, merge or prefer")
+            raise AdminError(400, "kind must be split, merge, prefer, approve_suspect "
+                                  "or hold_suspect")
         if not isinstance(a_id, str) or not isinstance(b_id, str) or not a_id or not b_id:
             raise AdminError(400, "a_id and b_id are required")
         if a_id == b_id:
@@ -507,9 +622,9 @@ class Admin:
         if not isinstance(note, str) or len(note) > MAX_NOTE:
             raise AdminError(400, f"note must be text of at most {MAX_NOTE} characters")
         with self._write:
+            self._snapshot("admin_override")       # before connecting (and any migration)
             conn = self._conn()
             try:
-                self._snapshot("admin_override")
                 # Checks, insert and re-run in one write transaction: any refusal
                 # rolls everything back (the override is never saved).
                 with db.write_transaction(conn):
@@ -521,14 +636,13 @@ class Admin:
                     unknown = [x for x in (a_id, b_id) if x not in current]
                     if unknown:
                         raise AdminError(400, "unknown event id: " + ", ".join(unknown))
-                    src = db.latest_enrich_run(conn)
-                    if any(not db.is_enriched(r) for r in db.run_events(conn, src["id"])
-                           if r["id"] in (a_id, b_id)):
+                    # An approved suspect is published, so it can be corrected too.
+                    if {a_id, b_id} & self._current_unenriched(conn):
                         raise AdminError(400, "not enriched events are not published; "
                                               "nothing to correct")
                     active = db.overrides(conn, active_only=True)
                     for o in active:
-                        if {o["a_id"], o["b_id"]} == {a_id, b_id}:
+                        if o["kind"] in KINDS and {o["a_id"], o["b_id"]} == {a_id, b_id}:
                             raise AdminError(400, f"this pair already has active override "
                                                   f"#{o['id']} ({o['kind']}); revoke it first")
                     before = pipeline.outcome(self._compute(conn, active))
@@ -561,21 +675,114 @@ class Admin:
             finally:
                 conn.close()
 
+    def _create_review(self, kind: str, eid, text_hash, note) -> dict:
+        """approve_suspect / hold_suspect on one suspect event, bound to the
+        source text the reviewer saw (text_hash from the events list). Same
+        rules as the pair kinds: snapshot first, checks + insert + re-run in
+        one write transaction (a refusal saves nothing), logged.
+
+        The event may be a suspect of a halted newest enrich run (the way out of
+        a suspect halt): the decision is bound to that run's text, and takes
+        effect when the next enrich run sees the same text. It is only checked
+        against the live result when it applies to the live input already, and
+        without any good enrich run nothing is re-run (there is nothing live)."""
+        if not isinstance(eid, str) or not eid:
+            raise AdminError(400, "a_id (the event id) is required")
+        if not isinstance(text_hash, str) or not text_hash:
+            raise AdminError(400, "text_hash is required: send the text_hash the events list "
+                                  "showed for this event (the text you reviewed)")
+        if not isinstance(note, str) or len(note) > MAX_NOTE:
+            raise AdminError(400, f"note must be text of at most {MAX_NOTE} characters")
+        with self._write:
+            self._snapshot("admin_override")       # before connecting (and any migration)
+            conn = self._conn()
+            try:
+                with db.write_transaction(conn):
+                    rows, halted = self._review_rows(conn)
+                    if not rows:
+                        raise pipeline.NoInputError(
+                            "No enriched events in the database: run "
+                            "`python run.py enrich` (or `all --offline --mock`) first.")
+                    row = rows.get(eid)
+                    if row is None:
+                        raise AdminError(400, f"unknown event id: {eid}")
+                    if row.get("enrichment") != db.SUSPECT:
+                        raise AdminError(400, "this event is not held as a suspected prompt "
+                                              "injection; nothing to review")
+                    current_hash = pipeline.text_hash(row["data"])
+                    if not current_hash:
+                        raise AdminError(400, "this event was held before source-text hashes "
+                                              "were stored; run `python run.py enrich` again, "
+                                              "then review it")
+                    if text_hash != current_hash:
+                        raise AdminError(409, "the source text changed since you loaded it; "
+                                              "reload the list and review it again")
+                    active = db.overrides(conn, active_only=True)
+                    o = pipeline.review_decisions(active).get(eid)
+                    if o is not None:
+                        raise AdminError(400, f"this event already has active decision "
+                                              f"#{o['id']} ({o['kind']}); revoke it first")
+                    live = db.latest_enrich_run(conn) is not None
+                    live_row = self._current_rows(conn).get(eid) if live else None
+                    applies_now = pipeline.review_status(
+                        live_row, {"text_hash": current_hash}) is None
+                    if live:
+                        before = pipeline.outcome(self._compute(conn, active))
+                        before_conf = {c["id"] for c in pipeline.evaluate(before, active)}
+                    oid = db.add_override(conn, kind, eid, eid, note, text_hash=current_hash,
+                                          created_by=self.username)
+                    if live:
+                        new_active = db.overrides(conn, active_only=True)
+                        res = self._compute(conn, new_active)
+                        after = pipeline.outcome(res)
+                        new = self._new_conflicts(before_conf, after, new_active)
+                        if new:
+                            x = db.get_override(conn, new[0]["id"])
+                            raise AdminError(400, f"this would break "
+                                                  f"{pipeline.describe(x, after)} "
+                                                  f"({new[0]['reason']}): revoke it first")
+                        if kind == "approve_suspect" and applies_now and after.final(eid) is None:
+                            raise AdminError(400, "this approval would not take effect (the "
+                                                  "event would not be published)")
+                        if kind == "hold_suspect" and applies_now and after.final(eid) is not None:
+                            raise AdminError(500, "a held event would be published; nothing saved")
+                        pipeline.record(conn, "rebuild", res)
+                    db.log(conn, "override_create", {"id": oid, "kind": kind, "a_id": eid,
+                                                     "text_hash": current_hash, "note": note,
+                                                     "halted_run_id": halted.get(eid)})
+                    run = db.latest_published_run(conn)
+                    item = self._override_item(db.get_override(conn, oid),
+                                               {i: r["data"] for i, r in rows.items()},
+                                               self._conflicts(run), rows=rows)
+                    summary = self._summary(conn)
+                return {"override": item, "summary": self._with_dependencies(summary)}
+            finally:
+                conn.close()
+
     def revoke_override(self, raw_id: str) -> dict:
         try:
             oid = int(raw_id)
         except ValueError:
             raise AdminError(404, "unknown override") from None
         with self._write:
+            look = self._read()
+            try:
+                if db.get_override(look, oid) is None:
+                    raise AdminError(404, "unknown override")
+            finally:
+                look.close()
+            self._snapshot("admin_revoke")         # before connecting (and any migration)
             conn = self._conn()
             try:
-                if db.get_override(conn, oid) is None:
-                    raise AdminError(404, "unknown override")
-                self._snapshot("admin_revoke")
                 with db.write_transaction(conn):
                     o = db.get_override(conn, oid)
                     if not o["active"]:
                         raise AdminError(400, "override is already revoked")
+                    if db.latest_enrich_run(conn) is None:   # only halted runs: nothing live
+                        db.revoke_override(conn, oid)
+                        db.log(conn, "override_revoke", {"id": oid, "kind": o["kind"]})
+                        summary = self._summary(conn)
+                        return {"ok": True, "summary": self._with_dependencies(summary)}
                     active = db.overrides(conn, active_only=True)
                     before_conf = {c["id"] for c in pipeline.evaluate(
                         pipeline.outcome(self._compute(conn, active)), active)}

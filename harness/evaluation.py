@@ -16,11 +16,16 @@ then compared with its labels:
 
   mechanical (FAIL = exit 1): outcome (published / merged / rejected_past /
     held_suspect / hidden_unparsable_start), cancelled, venue, municipality,
-    language, title (where labelled), PII redaction, schema/format (ISO dates
+    language, title and time (start/end compared as instants, where labelled:
+    always the PUBLISHED event's, also for a merged copy, i.e. what the
+    group's surviving event shows),
+    PII redaction, schema/format (ISO dates
     with offset, URLs valid and traceable to the case, also_listed_at,
     summaries present, within the hard word limit, no URL, no invented year),
     and per group / pair: the expected merges happen (with the expected kept
-    copy) and the must-not-merge pairs stay apart (pair precision and recall).
+    copy, and the match entries flag exactly the group's expected
+    `time_conflict` fields, default none) and the must-not-merge pairs stay
+    apart (pair precision and recall).
   model-judged: category. Reported as accuracy; with a real model the run
     fails only if the mean accuracy is below the fixture's threshold. The mock
     always answers "concert", so its category number is not a measurement.
@@ -60,8 +65,8 @@ SOURCE_ORDER = ["hamar_kommune", "ticketmaster", "kulturradar"]   # run.py's enr
 SUMMARIES = ("summary_en", "summary_no", "summary_de")
 ISOLATE_BUDGET = {"max_turns": 2, "max_tokens": 4000, "max_seconds": 120}
 OUTCOMES = ("published", "merged", "rejected_past", "held_suspect", "hidden_unparsable_start")
-MECHANICAL = ("outcome", "cancelled", "venue", "municipality", "language", "title", "pii",
-              "schema")
+MECHANICAL = ("outcome", "cancelled", "venue", "municipality", "language", "title", "time",
+              "pii", "schema")
 
 # Independent copies on purpose (as in eval/): the checker must not import what it checks.
 CATEGORIES = {"concert", "theatre", "talk", "exhibition", "sports", "kids", "senior", "course",
@@ -147,6 +152,8 @@ def observe(doc: dict, res: dict, now) -> tuple[dict, dict]:
     case_of_id = {by_url[c["item"]["url"]]["id"]: c["id"] for c in doc["cases"]
                   if c["item"]["url"] in by_url}
     rule_of = {d[3]: (d[0], d[4]) for d in res["decisions"] if d[1] == "merged"}
+    conflict_of = {d[3]: sorted((d[5] or {}).get("time_conflict") or {})
+                   for d in res["decisions"] if d[1] == "merged"}
     obs, final = {}, {}
     for c in doc["cases"]:
         if c.get("isolate"):
@@ -171,7 +178,9 @@ def observe(doc: dict, res: dict, now) -> tuple[dict, dict]:
         else:
             stage, rule = rule_of.get(row["id"], (None, None))
             obs[c["id"]] = {"outcome": "merged", "event": row["data"], "own": row["data"],
-                            "merged_into": case_of_id.get(f, f), "stage": stage, "rule": rule}
+                            "merged_into": case_of_id.get(f, f), "stage": stage, "rule": rule,
+                            "time_conflict": conflict_of.get(row["id"], []),
+                            "published_event": pub.get(f)}
     return obs, final
 
 
@@ -204,6 +213,14 @@ def check_case(case: dict, ob: dict, urls: set, doc: dict) -> dict:
         if "title" in exp:
             checks["title"] = (e.get("title") == exp["title"],
                                f"expected {exp['title']!r}, got {e.get('title')!r}")
+        if "start" in exp or "end" in exp:
+            # what the public list shows: the surviving event, also for a merged copy
+            if "published_event" not in ob:
+                checks["time"] = _time_check(exp, e)
+            elif ob["published_event"] is None:  # merged into nothing published: FAIL
+                checks["time"] = (False, "the surviving event is not in the published list")
+            else:
+                checks["time"] = _time_check(exp, ob["published_event"])
         pii = []
         for k in ("title", "venue", "description", *SUMMARIES):
             v = e.get(k) or ""
@@ -222,6 +239,20 @@ def check_case(case: dict, ob: dict, urls: set, doc: dict) -> dict:
         if ok and gap:
             out[k]["note"] = "listed as a known gap but passes: the gap may be fixed"
     return out
+
+
+def _instant(v):
+    try:
+        return datetime.fromisoformat(v) if v else None
+    except (TypeError, ValueError):
+        return v                                    # unparsable: compared as given
+
+
+def _time_check(exp: dict, e: dict) -> tuple[bool, str]:
+    """start and end as instants (an offset or 'Z' spelling does not matter)."""
+    bad = [f"{k} expected {exp[k]!r}, got {e.get(k)!r}" for k in ("start", "end")
+           if k in exp and _instant(e.get(k)) != _instant(exp[k])]
+    return not bad, "; ".join(bad) or f"{e.get('start')} -> {e.get('end')}"
 
 
 def _schema(case, ob, e, urls, doc) -> tuple[bool, str]:
@@ -293,10 +324,15 @@ def check_groups(doc: dict, obs: dict, final: dict, id_of: dict) -> dict:
         stages = {"dedupe" if (obs[m].get("stage") or "").startswith("dedupe") else
                   obs[m].get("stage") for m in merged}
         stage_ok = together and stages == {g["stage"]}
+        # The match entries' time_conflict fields, against the label (default none).
+        conflict = sorted({f for m in merged for f in obs[m].get("time_conflict") or []})
+        conflict_ok = conflict == sorted(g.get("time_conflict") or [])
+        ok = together and kept_ok and stage_ok and conflict_ok
         groups.append({"id": g["id"], "members": g["members"], "expected_stage": g["stage"],
                        "together": together, "kept_ok": kept_ok, "stage_ok": stage_ok,
-                       "rules": rules,
-                       "status": "PASS" if together and kept_ok and stage_ok else "FAIL"})
+                       "rules": rules, "time_conflict": conflict,
+                       "expected_time_conflict": sorted(g.get("time_conflict") or []),
+                       "conflict_ok": conflict_ok, "status": "PASS" if ok else "FAIL"})
     apart = []
     for a in doc["apart"]:
         x, y = a["pair"]
@@ -324,7 +360,10 @@ def evaluate(cfg: dict, mock: bool, doc: dict | None = None, now=None) -> dict:
     now = now or datetime.fromisoformat(doc["now"])
     llm = cfg["llm"]
     client = Recorder(make_client(llm["provider"], mock=mock))
-    budget = Budget(**cfg["budget"])
+    # The labelled set has its own Budget (config eval_budget), so the set can
+    # grow past the 60 turns of a normal enrich run; any key not given there
+    # comes from `budget`.
+    budget = Budget(**{**cfg["budget"], **(cfg.get("eval_budget") or {})})
     main = [c for c in doc["cases"] if not c.get("isolate")]
     res, stats = _stages([prepared(c) for c in main], client, llm, budget, now,
                          cfg.get("match") or {})
@@ -475,7 +514,10 @@ def _lines(rep: dict, n: int, of: int) -> list[str]:
     for g in dm["groups"]:
         lines.append(f"{g['status']:<9} {g['id']:<20} together={g['together']} "
                      f"kept_ok={g['kept_ok']} stage_ok={g['stage_ok']} expected={g['expected_stage']} "
-                     f"rules={g['rules']}")
+                     f"rules={g['rules']}"
+                     + (f" time_conflict={g['time_conflict']} "
+                        f"expected={g['expected_time_conflict']}"
+                        if g["time_conflict"] or g["expected_time_conflict"] else ""))
     lines.append("pairs (must stay apart):")
     for a in dm["apart"]:
         lines.append(f"{a['status']:<9} {' + '.join(a['pair'])}  ({a['reason']})")

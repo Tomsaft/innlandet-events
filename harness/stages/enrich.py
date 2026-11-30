@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import sys
@@ -6,6 +7,7 @@ from datetime import datetime, timezone
 
 import requests
 
+from harness.db import event_id
 from harness.models import CATEGORIES, Event, RawItem
 from harness.places import resolve as resolve_municipality
 from harness.stages.match import to_aware
@@ -192,6 +194,25 @@ INJECTION_MARKERS = [(name, re.compile(rx, re.I | re.M)) for name, rx in [
 ]]
 
 
+# Every RawItem field except fetched_at: all that is stored or published
+# comes from these (municipality and cancelled are derived from them).
+REVIEW_FIELDS = ("source_id", "url", "title", "start", "end", "venue", "address",
+                 "description", "schedule", "language", "municipality", "original_url")
+
+
+def review_hash(item: RawItem, rules: list[str] | None = None) -> str:
+    """sha256 (hex) of the RAW source fields (REVIEW_FIELDS, exactly as stored
+    and published: no NFKC, no zero-width or tag stripping, the full
+    description) plus the detector's markers (`rules`, default: run it now).
+    An admin decision on a suspect (approve_suspect / hold_suspect) is bound to
+    it: any change in what we got from the source, or a new marker (e.g. after
+    a detector update), makes the decision inactive (harness.stages.pipeline)."""
+    raw = {k: getattr(item, k) for k in REVIEW_FIELDS}
+    raw["detector_rules"] = sorted(detect_injection(item) if rules is None else rules)
+    return hashlib.sha256(json.dumps(raw, ensure_ascii=False, sort_keys=True)
+                          .encode("utf-8")).hexdigest()
+
+
 def detect_injection(item: RawItem) -> list[str]:
     """Injection markers found in what the model would see, as
     'marker in field'. Text past DESC_CHARS is never sent, so not checked."""
@@ -214,7 +235,12 @@ def build_messages(item: RawItem, guard: bool = True) -> list[dict]:
 
 class SuspectReply(ValueError):
     """A reply that looks steered by the source text: enrich() holds the item
-    as suspect at once, without a retry."""
+    as suspect at once, without a retry. `rule`: the guard rule that fired,
+    without any text from the reply (stored for the admin reviewer)."""
+
+    def __init__(self, message: str, rule: str | None = None):
+        super().__init__(message)
+        self.rule = rule or message
 
 
 REPLY_KEYS = {"category", "summary_en", "summary_no", "summary_de"}
@@ -274,7 +300,7 @@ def parse_reply(text: str, guard: bool = True) -> dict:
     if guard:
         extra = sorted(set(d) - REPLY_KEYS)
         if extra:
-            raise SuspectReply(f"extra keys {extra}")
+            raise SuspectReply(f"extra keys {extra}", rule=f"extra keys in reply ({len(extra)})")
         for k in ("summary_en", "summary_no", "summary_de"):
             for name, rx in SUSPECT_OUTPUT:
                 if rx.search(d[k]):
@@ -329,7 +355,9 @@ def _event(item: RawItem, reply: dict | None = None) -> Event:
 
 def enrich(items, client, model, temperature, budget, limit=None, now=None,
            not_enriched: list | None = None, guard: bool = True,
-           suspect_why: dict | None = None, detect: bool = True):
+           suspect_why: dict | None = None, detect: bool = True,
+           suspect_info: dict | None = None, reviewed: dict | None = None,
+           known: dict | None = None, known_ids: dict | None = None):
     """`limit` caps the enriched events PER source_id, so one source cannot use
     it all. When the Budget stops, the upcoming items that were not reached
     are counted per source_id in stats["not_enriched_budget"].
@@ -353,6 +381,27 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None,
     source text. `suspect_why`, if given,
     receives source_url -> why. guard=False is the unguarded baseline;
     detect=False keeps layers (a) and (c) but skips the detector (ablation).
+
+    Human review (guard on): `suspect_info`, if given, receives, for every
+    suspect, index in `not_enriched` -> {"origin": "input" | "output",
+    "rules": [marker or guard rule], "text_hash": review_hash(item)} (no reply
+    text), which run.py stores in the event data as "suspect".
+
+    `known`: text_hash -> that stored dict, for every text ever held as
+    suspect; `known_ids`: event id -> the same, for every event ever held as
+    suspect (whatever its text); `reviewed`: text_hash -> the same, for texts
+    an admin has an active approve_suspect / hold_suspect decision on. An item
+    whose text or event is in one of them is never sent to the model again,
+    whatever its origin: it stays held as suspect without a call until a
+    person decides on its CURRENT text (so a lucky clean reply cannot publish
+    it with no human decision; a one-character edit, or a detector update that
+    drops a marker, cannot undo a hold; an approved one is published without
+    summaries), marked "not_resent". Counted in stats["suspect_known"] (no
+    decision on this text: still counts in the kill switch's suspect_share)
+    or stats["suspect_reviewed"] (decided: not a new suspect, left out of
+    suspect_share); each key only when > 0. The same check runs for items
+    over `limit` or after a Budget stop, so a held text stays "suspect" there
+    too (no model call is needed to hold it).
     """
     now = now or datetime.now(timezone.utc)
     events, stats = [], {"past": 0, "failed": 0, "not_enriched_budget": {}}
@@ -360,10 +409,51 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None,
     limited = False
     rest = not_enriched if not_enriched is not None else []
 
+    def held(item):
+        """(why, info, text_hash): why is set when the guard holds the item
+        without a model call: detector markers, or this text (same hash) or
+        this event (same id, any text) held as suspect before. Counts
+        suspect_known / suspect_reviewed for a held-before item."""
+        if not guard:
+            return None, None, None
+        hits = detect_injection(item) if detect else []
+        text_hash = review_hash(item, hits)
+        decided = text_hash in (reviewed or {})
+        prior = ((reviewed or {}).get(text_hash) if decided else
+                 (known or {}).get(text_hash)
+                 or (known_ids or {}).get(event_id({"source_url": item.url, "start": item.start})))
+        why, info = None, None
+        if hits:
+            why, info = "input: " + "; ".join(hits), {"origin": "input", "rules": hits}
+        elif prior is not None:
+            why = ("reviewed: an admin decision covers this text; not sent to the model again"
+                   if decided else "held before as suspect (this text or this event); not "
+                   "sent to the model again until a person decides on its current text")
+            info = {"origin": prior.get("origin") or "unknown",
+                    "rules": list(prior.get("rules") or [])}
+        if prior is not None:
+            info["not_resent"] = True
+            key = "suspect_reviewed" if decided else "suspect_known"
+            stats[key] = stats.get(key, 0) + 1
+        return why, info, text_hash
+
+    def hold(item, why, info, text_hash):
+        print(f"warn: held back {item.url.rsplit('/', 1)[1]} as suspect ({why})")
+        stats["suspect"] = stats.get("suspect", 0) + 1
+        if suspect_info is not None:
+            suspect_info[len(rest)] = {**info, "text_hash": text_hash}
+        rest.append((_event(item), "suspect"))
+        if suspect_why is not None:
+            suspect_why[item.url] = why
+
     def count_rest(items_left):
         left = stats["not_enriched_budget"]
         for it in items_left:
             if not is_past(it, now):
+                why, info, h = held(it)        # held, not "budget", if the guard holds it
+                if why:
+                    hold(it, why, info, h)
+                    continue
                 left[it.source_id] = left.get(it.source_id, 0) + 1
                 rest.append((_event(it), "budget"))
 
@@ -371,7 +461,11 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None,
         if limit is not None and per_source.get(item.source_id, 0) >= limit:
             limited = True
             if not is_past(item, now):
-                rest.append((_event(item), "limit"))
+                why, info, h = held(item)      # held, not "limit", if the guard holds it
+                if why:
+                    hold(item, why, info, h)
+                else:
+                    rest.append((_event(item), "limit"))
             continue
         if is_past(item, now):
             stats["past"] += 1
@@ -380,10 +474,8 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None,
         if _parse(item.start) is None:
             print(f"warn: unparsable start {item.start!r} for {name}; kept (not past)",
                   file=sys.stderr)
-        reply, suspect = None, None
-        hits = detect_injection(item) if guard and detect else []
-        if hits:
-            suspect = "input: " + "; ".join(hits)
+        reply = None
+        suspect, info, text_hash = held(item)
         for attempt in range(0 if suspect else 2):    # one retry
             if budget.exhausted():
                 break
@@ -399,15 +491,12 @@ def enrich(items, client, model, temperature, budget, limit=None, now=None,
                 break
             except SuspectReply as e:                 # steered: held, no retry
                 suspect = f"output: {e}"
+                info = {"origin": "output", "rules": [e.rule]}
                 break
             except ValueError as e:
                 print(f"warn: attempt {attempt + 1} failed for {name}: {e}")
         if suspect:
-            print(f"warn: held back {name} as suspect ({suspect})")
-            stats["suspect"] = stats.get("suspect", 0) + 1
-            rest.append((_event(item), "suspect"))
-            if suspect_why is not None:
-                suspect_why[item.url] = suspect
+            hold(item, suspect, info, text_hash)
             if budget.stop_reason in ("max_turns", "max_tokens", "max_seconds"):
                 count_rest(items[idx + 1:])
                 break

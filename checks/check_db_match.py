@@ -70,7 +70,10 @@ assert input_data == enriched_data, "run input data differs from its enrich run"
 assert status == src_status, "run input enrichment status differs from its enrich run"
 # Three-way accounting: every input is published, merged into a published event,
 # or recorded as not enriched (stored, never deduped, matched or published).
-unenriched = {i for i, st in status.items() if st != "enriched"}
+# A suspect an admin approved (runs.meta "approved") counts as published path:
+# it is checked against the overrides table below.
+approved = {a["id"] for a in meta.get("approved") or []}
+unenriched = {i for i, st in status.items() if st != "enriched"} - approved
 assert all(st in ("enriched", "not_enriched_budget", "not_enriched_failed",
                   "not_enriched_limit", "not_enriched_suspect") for st in status.values()), "unknown enrichment status"
 published = {r["event_id"]: json.loads(r["data"]) for r in con.execute(
@@ -108,6 +111,24 @@ for o in overrides:                     # meta copies must match the table
     assert t and (t["kind"], t["a_id"], t["b_id"]) == (o["kind"], o["a_id"], o["b_id"]), \
         f"run meta override #{o['id']} differs from the overrides table"
 merge_ids = {o["id"] for o in overrides if o["kind"] == "merge"}
+
+# Admin approvals of suspects: exactly the applied approve_suspect overrides
+# whose event is still held as suspect with the reviewed text (same hash).
+def text_hash(eid):
+    return ((input_data.get(eid) or {}).get("suspect") or {}).get("text_hash")
+
+
+want = {o["a_id"] for o in overrides if o["kind"] == "approve_suspect"
+        and status.get(o["a_id"]) == "not_enriched_suspect"
+        and text_hash(o["a_id"]) and text_hash(o["a_id"]) == by_id[o["id"]].get("text_hash")}
+assert approved == want, f"approved suspects {sorted(approved)} != valid approvals {sorted(want)}"
+for a in meta.get("approved") or []:
+    o = by_id.get(a["override_id"])
+    assert o and o["kind"] == "approve_suspect" and o["a_id"] == a["id"], \
+        f"approved {a['id']}: override #{a['override_id']} is not its approve_suspect"
+for o in overrides:
+    if o["kind"] in ("approve_suspect", "hold_suspect"):
+        assert o["a_id"] == o["b_id"], f"review override #{o['id']} names two events"
 
 # Decisions: known rules, ids from the input, details that fit the rule.
 MATCH_RULES = {"url_identity", "base", "same_source_exact", "cross_source", "admin_merge"}
@@ -203,6 +224,15 @@ for d in merged:
     assert finals[o["a_id"]] == finals[d["kept_id"]] and \
         finals[o["b_id"]] == finals[d["dropped_id"]], \
         f"decision {d['id']}: admin_merge does not belong to override #{o['id']}'s pair"
+# An approved suspect is never summarised: published without the model's text.
+for eid, e in published.items():
+    if eid in approved:
+        assert (e.get("review") or {}).get("approved") is True and e.get("category") == "other", \
+            f"approved suspect {eid} published without its review mark"
+        assert not any(e.get(k) for k in ("summary_en", "summary_no", "summary_de")), \
+            f"approved suspect {eid} published with an AI summary (filled from a merged copy?)"
+    else:
+        assert "review" not in e, f"published {eid} has a review mark but was not approved"
 assert len(published) + len(into) + len(unenriched) == len(inputs), \
     f"published {len(published)} + merged {len(into)} + not enriched {len(unenriched)} " \
     f"!= input {len(inputs)}"

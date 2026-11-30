@@ -8,7 +8,8 @@ at "Kulturhuset" in another. This stage catches those.
 Pure code, no LLM: no model call, so Budget does not apply. Stdlib only.
 
 Two events are the same when they are on the same Oslo calendar day and one
-of four rules fires (checked in this order; the report names the one):
+of four rules fires (checked in this order; the report names the one),
+or the doors_vs_show fallback pass pairs them:
 
   url_identity  A normalised link of one (source_url or original_url) equals
                 a normalised link of the other, and the starts are at most
@@ -42,6 +43,12 @@ of four rules fires (checked in this order; the report names the one):
         at most MAX_MINUTES apart ("Teater Innlandet scene" vs "Hamar
         Kulturhus" for the same show at the same time). A missing venue
         together with an unknown time never passes.
+  doors_vs_show  NOT in compare(): a fallback pass in match() after the
+                clustering, between events still alone that match no other
+                event of the day, and only for a pair that is each other's
+                only candidate (doors_match): one source lists the doors
+                time, the other the show, at most DOORS_MAX_MINUTES apart,
+                and a doors time stated in a text equals the earlier start.
 
 Venue rule: one side missing; or folded venues similar (ratio >= VENUE_RATIO)
 or one contains the other as whole words; or the same after venue keys
@@ -51,7 +58,12 @@ punctuation stripped); or (base rule only) same municipality and title ratio
 
 The kept copy is the one from the higher-priority source (list passed in,
 else input order). Empty fields of the kept copy are filled from the dropped
-one; nothing it already has is overwritten. Every output event gets
+one; nothing it already has is overwritten. Start and end are decided
+together (_resolve_time): the most specific consistent information wins (a
+timed start over a date-only one, the show time over the doors time, a
+known end over none, a span never shrinks), otherwise the kept copy's, and
+where known values disagree the merge entry gets `time_conflict`
+{"start"/"end": [published, other]}. Every output event gets
 `also_listed_at`: all source URLs of its cluster, its own first. The report
 lists every merge with the rule that fired, and `near_misses`: pairs from
 different sources on the same day that were kept apart although a title score
@@ -78,9 +90,57 @@ CROSS_CONTAIN = 0.5
 CROSS_JACCARD = 0.45
 SIGNIFICANT_MIN_LEN = 4
 NEAR_MISS_MARGIN = 0.15
+# doors_vs_show (fallback pass): a listing at the doors time and one at the show time.
+DOORS_MAX_MINUTES = 90
+DOORS_TOLERANCE = 5            # minutes between the stated doors time and the other start
+# A doors phrase and the time stated right after it (casefolded text). Only
+# with a time: "Dørene åpner 18.30", "dørene åpner kl. 18:30", "Døråpning:
+# 18.30", "doors open 6.30 pm", "Doors: 18:30", "Einlass 18:30". ("innslipp"
+# is not a doors word: "Ingen innslipp etter at forestillingen har startet".)
+_TIME = (r"(?P<kl>kl\.?\s*)?(?P<h>\d{1,2})(?:[.:](?P<m>\d{2}))?"
+         r"(?:\s*(?P<ap>a\.?m\.?|p\.?m\.?)(?!\w))?")
+# A Norwegian date right after the phrase is skipped, not read as a time:
+# "Dørene åpner 19.12. kl 18.00" is 18:00 ("dd.mm." with its dot, or a
+# "dd.mm" / "dd/mm" followed by "kl"). Without "kl" or a dot, "19.12" is 19:12.
+# Only a real day and month (1-31, 1-12): "Dørene åpner 18.30. 19.30: konsertstart"
+# is doors 18:30 (30 is no month), not a skipped date before 19:30.
+_DAY, _MONTH = r"(?:0?[1-9]|[12]\d|3[01])", r"(?:0?[1-9]|1[0-2])"
+_DATE_SKIP = (r"(?:" + _DAY + r"\." + _MONTH + r"\.(?:\d{2,4})?\s*"
+              r"|" + _DAY + r"[./]" + _MONTH + r"\s*(?=kl\b))?")
+_DOORS_RE = re.compile(
+    r"(?:\bd[øo]r(?:ene|a|er)?\s+[åa]pne[rs]?|\bd[øo]r[åa]pning|\bdoors?(?:\s+opens?)?"
+    r"|\beinlass)\b\s*[:\-–]?\s*(?:fra\s+|from\s+|at\s+|ab\s+|um\s+)?" + _DATE_SKIP
+    + _TIME)
+_CLOCK_RE = re.compile(r"(?<![\d.:])(?:kl\.?\s*)?(\d{1,2})[.:](\d{2})(?![\d.:]\d)")
 
-# Filled into the kept copy only when it has no value of its own.
-MERGE_FIELDS = ["end", "venue", "summary_en", "summary_no", "summary_de", "municipality",
+
+def _minute_of(m: re.Match) -> int | None:
+    """Minutes after midnight of a _TIME match, or None (an hour alone only
+    counts with 'kl' or am/pm)."""
+    h, mi, ap = int(m["h"]), int(m["m"] or 0), (m["ap"] or "").replace(".", "")
+    if not (m["m"] or m["kl"] or ap) or mi > 59:
+        return None
+    if ap:
+        if not 1 <= h <= 12:
+            return None
+        h = h % 12 + (12 if ap == "pm" else 0)
+    return h * 60 + mi if h <= 23 else None
+
+
+def doors_times(text: str | None) -> list[int]:
+    """Doors times stated in a text, as minutes after midnight."""
+    found = (_minute_of(m) for m in _DOORS_RE.finditer((text or "").casefold()))
+    return [t for t in found if t is not None]
+
+
+def clock_times(text: str | None) -> list[int]:
+    """Every hh.mm / hh:mm time in a text, as minutes after midnight."""
+    return [int(h) * 60 + int(m) for h, m in _CLOCK_RE.findall((text or "").casefold())
+            if int(h) <= 23 and int(m) <= 59]
+
+# Filled into the kept copy only when it has no value of its own. The end is
+# not here: it is decided with the start (_resolve_time).
+MERGE_FIELDS = ["venue", "summary_en", "summary_no", "summary_de", "municipality",
                 "original_url"]
 
 FILLER = ["velkommen til", "avlyst", "utsatt", "konsert", "cancelled"]
@@ -243,7 +303,7 @@ def _significant(tokens) -> list[str]:
 
 class _Info:
     __slots__ = ("e", "start", "day", "known", "title", "tokens", "venue", "vkey",
-                 "town", "source", "origin", "urls")
+                 "town", "source", "origin", "urls", "doors", "clock")
 
     def __init__(self, e: dict, aliases: dict[str, str] | None = None):
         self.e = e
@@ -259,6 +319,10 @@ class _Info:
         self.origin = self.source
         self.urls = {u for u in (norm_url(e.get("source_url")), norm_url(e.get("original_url")))
                      if u}
+        # Doors times stated in the listing's text ("Dørene åpner 17.30"), and
+        # every clock time in it (doors_match).
+        self.doors = doors_times(e.get("description"))
+        self.clock = clock_times(e.get("description"))
 
 
 def _time(a: _Info, b: _Info) -> tuple[float, str | None, bool]:
@@ -373,6 +437,52 @@ def compare(a: _Info, b: _Info, ambiguous: set | None = None) -> dict | None:
     return None
 
 
+def _clock(dt: datetime) -> int:
+    """Oslo wall time as minutes after midnight."""
+    w = oslo_local(dt)
+    return w.hour * 60 + w.minute
+
+
+def _near(times, minute: int) -> bool:
+    return any(abs(t - minute) <= DOORS_TOLERANCE for t in times)
+
+
+def doors_match(a: _Info, b: _Info) -> tuple[dict, _Info] | None:
+    """(result, show copy) if one of a, b lists the doors time of the other's
+    show, else None. Used only in match()'s fallback pass, on events nothing
+    else matched. All of: different sources, same day, both times known, at
+    most DOORS_MAX_MINUTES apart, the base title rule, a named venue on both
+    sides compatible without the same-town fallback, and a doors time STATED
+    in a text equal (± DOORS_TOLERANCE min) to the EARLIER copy's start:
+      - in the later (show) copy's text ("Dørene åpner 17.30" in the 19:00
+        listing, the other listing at 17:30), or
+      - in the earlier copy's own text, which then also names the later
+        copy's start ("Dørene åpner 17.30, konserten starter 19.00").
+    A doors phrase without a time, or with another time, never merges."""
+    if a.origin == b.origin or a.day != b.day or not (a.known and b.known):
+        return None
+    early, late = sorted((a, b), key=lambda x: x.start)
+    minutes = (late.start - early.start).total_seconds() / 60
+    if not 0 < minutes <= DOORS_MAX_MINUTES:
+        return None
+    t = _titles(a, b)
+    if not t["base"]:
+        return None
+    venue = venue_rule(a, b)
+    if not venue or venue == "venue_missing":
+        return None
+    e_min, l_min = _clock(early.start), _clock(late.start)
+    if _near(late.doors, e_min):
+        where = "show_copy_text"
+    elif _near(early.doors, e_min) and _near(early.clock, l_min):
+        where = "doors_copy_text"
+    else:
+        return None
+    return ({"rule": "doors_vs_show", "scores": _scores(minutes, t, a, b),
+             "rules": {"time": f"doors_time_stated_in_{where}", "title": t["base"],
+                       "venue": venue}}, late)
+
+
 def _near_miss(a: _Info, b: _Info, linked: bool) -> dict | None:
     """Why a same-day cross-source pair that was kept apart came close, or None."""
     minutes, base_time, cross_time = _time(a, b)
@@ -420,6 +530,98 @@ def _fill(kept: dict, other: dict):
             and other.get("municipality_rule") in KOMMUNE_RULES):
         kept["municipality"] = other["municipality"]
         kept["municipality_rule"] = other["municipality_rule"]
+
+
+def _end_of(m: _Info) -> datetime | None:
+    """The copy's end as an instant if it says something: parses, and after
+    the start (an end equal to the start, as some sources write when they
+    have none, is no end). A date-only copy's end (23:59:59 of a date) only
+    counts when it is on a later day than the start: a multi-day listing."""
+    try:
+        end = to_aware(datetime.fromisoformat(m.e["end"])) if m.e.get("end") else None
+    except (TypeError, ValueError):
+        return None
+    if end is None or end <= m.start:
+        return None
+    if not m.known and oslo_local(end).date() <= m.day:
+        return None
+    return end
+
+
+def _resolve_time(head: dict, head_info: _Info, others: list[_Info],
+                  show: _Info | None = None) -> dict:
+    """Start and end the merged event shows, when its copies disagree.
+
+    The most specific consistent information wins; on a real disagreement
+    the kept copy (most original source) wins, except that the doors time
+    never wins over the show time and an event's span never shrinks.
+    `others` is in priority order; `show` is the show copy of a doors_vs_show
+    merge (None otherwise).
+      start: the kept copy's, except (1) a doors_vs_show merge whose kept copy
+             is the doors listing: the show copy's start (and end), and (2) a
+             date-only kept copy: the first timed copy's start (and end).
+      end:   the copy that gave the start; if it has none, the first copy
+             (kept one first) whose end is after the published start (see
+             _end_of). Then never shrink: if any copy ends on a later day
+             than the published start (a multi-day listing) and later than
+             that end, its end (the latest one) is published. If no copy has
+             an end, the start copy's end stays as it is (None, or a
+             date-only 23:59:59 that the web reads as unknown).
+    Changes `head` in place. Returns {"time_from", "end_from"} (source URLs
+    of dropped copies or None) and "conflicts": {dropped source_url:
+    {"start"/"end": [published, other]}}, only where two copies with a known
+    value disagree. "other" is the dropped copy's value, or, on the entry of
+    the copy whose value replaced the kept copy's, the kept copy's own value.
+    A date-only start never conflicts: it is just less specific.
+    """
+    info, time_from = head_info, None
+    if show is not None and show is not head_info:
+        info = show                          # kept copy is the doors listing: the show's time
+    elif not head_info.known:
+        info = next((m for m in others if m.known), head_info)
+    if info is not head_info:
+        time_from = info.e["source_url"]
+        head["start"], head["end"] = info.e["start"], info.e.get("end")
+        head["time_known"] = True
+    start, end = info.start, _end_of(info)
+    end_src = info if end is not None else None
+    if end is None:              # the start's copy has no usable end: the first other one's
+        for m in ([head_info] if info is not head_info else []) + others:
+            cand = _end_of(m)
+            if m is not info and cand is not None and cand > start:
+                head["end"], end, end_src = m.e["end"], cand, m
+                break
+    if end is None and head.get("end"):     # an end before the published start: no end
+        try:
+            if to_aware(datetime.fromisoformat(head["end"])) < start:
+                head["end"] = None
+        except (TypeError, ValueError):
+            pass                             # unparsable: left as the source gave it
+    first_day = oslo_local(start).date()
+    multi = [(x, m) for m in [head_info] + others
+             if (x := _end_of(m)) is not None and oslo_local(x).date() > first_day]
+    if multi:                                # never shrink a multi-day span
+        x, m = max(multi, key=lambda xm: xm[0])
+        if end is None or x > end:
+            head["end"], end, end_src = m.e["end"], x, m
+    own_end = _end_of(head_info)
+    conflicts = {}
+    for m in others:
+        c = {}
+        if m.known and info.known and m.start != start:
+            c["start"] = [head["start"], m.e["start"]]
+        elif m is info and head_info.known and head_info.start != start:
+            c["start"] = [head["start"], head_info.e["start"]]
+        m_end = _end_of(m)
+        if end is not None and m_end is not None and m_end != end:
+            c["end"] = [head["end"], m.e["end"]]
+        elif m is end_src and own_end is not None and own_end != end:
+            c["end"] = [head["end"], head_info.e["end"]]
+        if c:
+            conflicts[m.e["source_url"]] = c
+    end_from = (end_src.e["source_url"] if end_src is not None
+                and end_src is not head_info and end_src is not info else None)
+    return {"time_from": time_from, "end_from": end_from, "conflicts": conflicts}
 
 
 def _try_info(e: dict, aliases) -> _Info | None:
@@ -522,6 +724,35 @@ def match(events: list[dict], priority: list[str] | None = None,
         if rank(i, e) < c["rank"]:  # more original source: becomes the head
             c["head"], c["rank"] = info, rank(i, e)
 
+    # Fallback pass, doors_vs_show: only events still alone in their cluster
+    # that match NO other event of the day by the rules above, and only a pair
+    # that is each other's one and only doors candidate. So it can never take
+    # a copy that has a base / cross_source / ... match, and the input order
+    # does not matter.
+    gone: set[int] = set()                   # clusters folded into another one here
+    for day, day_clusters in by_day.items():
+        alone = [c for c in day_clusters if len(c["members"]) == 1]
+        alone = [c for c in alone if not any(
+            m is not c["head"] and compare(c["head"], m, ambiguous)
+            for d in day_clusters for _, m in d["members"])]
+        cand = {id(c): [(d, r) for d in alone if d is not c
+                        and not ov.apart([c["members"][0][0]], [d["members"][0][0]])
+                        and (r := doors_match(c["head"], d["head"])) is not None]
+                for c in alone}
+        for c in alone:
+            if len(cand[id(c)]) != 1 or id(c) in gone:
+                continue
+            d, (res, show) = cand[id(c)][0]
+            if len(cand[id(d)]) != 1 or id(d) in gone or c["rank"] > d["rank"]:
+                continue                     # ambiguous; or handled from d's side
+            (j, dinfo), ci = d["members"][0], cluster_of[id(c["head"])]
+            c["members"].append((j, dinfo))
+            c["links"].append((dinfo.e, c["head"].e, res))
+            c["show"] = show
+            cluster_of[id(dinfo)], cluster_at[j] = ci, ci
+            gone.add(id(d))
+        by_day[day] = [c for c in day_clusters if id(c) not in gone]
+
     # Admin merges: join b's cluster into a's. Clusters stay in place; the
     # absorbed one is marked in `into` and its events listed in extra[root].
     into: dict[int, int] = {}
@@ -555,8 +786,8 @@ def match(events: list[dict], priority: list[str] | None = None,
 
     kept, merged, kept_idx, traced = [], [], [], []
     for ci, c in enumerate(clusters):        # clusters are in first-seen order
-        if ci in into:
-            continue                         # merged into another cluster by an admin
+        if ci in into or id(c) in gone:
+            continue                         # merged into another cluster (admin, doors pass)
         if c["head"] is None:                # unparsable start: passed through
             kept.append({**c["e"], "also_listed_at": [c["e"].get("source_url")]})
             kept_idx.append(c["i"])
@@ -578,14 +809,9 @@ def match(events: list[dict], priority: list[str] | None = None,
             _fill(head, m.e)
         for j in absorbed:
             _fill(head, events[j])
-        # Kept copy is date-only but another copy has the time: take it.
-        time_from = None
-        if not head_info.known:
-            timed = next((m for _, m in others if m.known), None)
-            if timed is not None:
-                head["start"], head["end"] = timed.e["start"], timed.e.get("end")
-                head["time_known"] = True
-                time_from = timed.e["source_url"]
+        # The start and end the event shows when copies disagree (_resolve_time).
+        when = _resolve_time(head, head_info, [m for _, m in others], c.get("show"))
+        time_from = when["time_from"]
         copies = [keeper] + [m.e for _, m in others] + [events[j] for j in absorbed]
         conflict = len({bool(x.get("cancelled")) for x in copies}) > 1
         if conflict:  # never hide a cancellation from users
@@ -617,6 +843,11 @@ def match(events: list[dict], priority: list[str] | None = None,
                 entry["cancelled_conflict"] = True
             if time_from is not None and time_from == de.get("source_url"):
                 entry["time_taken_from_dropped"] = True
+            if when["end_from"] is not None and when["end_from"] == de.get("source_url"):
+                entry["end_taken_from_dropped"] = True
+            if de.get("source_url") in when["conflicts"]:
+                # Admin can see it: published value first, then this copy's.
+                entry["time_conflict"] = when["conflicts"][de["source_url"]]
             merged.append(entry)
             traced.append({"kept": index_of[id(head_info)], "dropped": i, "entry": entry})
 
@@ -657,7 +888,8 @@ def match(events: list[dict], priority: list[str] | None = None,
                              "cross_max_minutes": CROSS_MAX_MINUTES,
                              "cross_containment": CROSS_CONTAIN,
                              "cross_jaccard": CROSS_JACCARD,
-                             "near_miss_margin": NEAR_MISS_MARGIN},
+                             "near_miss_margin": NEAR_MISS_MARGIN,
+                             "doors_max_minutes": DOORS_MAX_MINUTES},
               "priority": list(priority or []), "venue_aliases": aliases,
               "merged_by_rule": by_rule, "skipped": skipped, "merged": merged,
               "near_misses": near}

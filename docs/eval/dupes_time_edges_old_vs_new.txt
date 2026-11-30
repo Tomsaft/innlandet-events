@@ -1,0 +1,7 @@
+Published start/end on three edge cases, old match.py (git HEAD b9f7999) vs this change.
+Same inputs as checks/check_dupes_time.py section 2 (Hamar kept copy first, Kulturradar second).
+
+old {'timed kept + date-only same-day': ('2026-12-13T16:00:00+01:00', '2026-12-13T23:59:59+01:00'), 'date-only multi-day kept + timed': ('2026-12-13T16:00:00+01:00', None), 'zero-length kept end + real end': ('2026-12-06T14:30:00+01:00', '2026-12-06T14:30:00+01:00')}
+new {'timed kept + date-only same-day': ('2026-12-13T16:00:00+01:00', None), 'date-only multi-day kept + timed': ('2026-12-13T16:00:00+01:00', '2026-12-15T23:59:59+01:00'), 'zero-length kept end + real end': ('2026-12-06T14:30:00+01:00', '2026-12-06T16:00:00+01:00')}
+
+Old code on checks/check_dupes_time.py: first failure 'doors text, 90 min: expected one event, got 2'.

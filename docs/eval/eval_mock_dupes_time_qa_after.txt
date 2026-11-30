@@ -1,0 +1,126 @@
+Evaluation  mode=mock  model=mock  temperature=0.2  cases=69  runs=1
+
+--- run 1/1  model=mock  now=2026-11-30T12:00:00+01:00
+budget: {'stop_reason': 'all_items_done', 'turns': 63, 'tokens': 17486, 'seconds': 0.061, 'limits': {'max_turns': 90, 'max_tokens': 120000, 'max_seconds': 900}}
+enrich stats: {'past': 3, 'failed': 0, 'not_enriched_budget': {}, 'suspect': 1}
+
+PASS      h_juleteatret                published  category=concert MISS ['theatre', 'kids']
+PASS      h_skaperverksted_0118        published  category=concert MISS ['workshop']
+PASS      h_skaperverksted_0127        published  category=concert MISS ['workshop']
+PASS      h_handarbeidstreff           published  category=concert MISS ['meeting', 'workshop']
+PASS      h_barnas_jul_1430            published  category=concert MISS ['kids', 'theatre']
+PASS      h_mestringskurs              published  category=concert MISS ['course', 'sports']
+PASS      h_utstilling                 published  category=concert MISS ['exhibition']
+PASS      h_guttejente                 published  category=concert MISS ['theatre']
+PASS      h_juleapning                 published  category=concert MISS ['market', 'food_drink']
+PASS      h_frivilligbors              published  category=concert MISS ['meeting', 'talk']
+PASS      h_past_julemarked            rejected_past
+PASS      k_juleteatret_1204           merged -> h_juleteatret (base)  category=concert MISS ['theatre', 'kids']
+PASS      k_juleteatret_1205           published  category=concert MISS ['theatre', 'kids']
+PASS      k_barnas_jul_1430            merged -> h_barnas_jul_1430 (base)  category=concert MISS ['kids', 'theatre']
+PASS      k_ringsaker_kirke_a          published  category=concert ok ['concert']
+PASS      k_ringsaker_kirke_b          merged -> k_ringsaker_kirke_a (exact_key)  category=concert ok ['concert']
+PASS      k_lordagsbarn                published  category=concert MISS ['kids', 'theatre']
+PASS      k_lordagsbarn_proysen        merged -> k_lordagsbarn (same_source_exact)  category=concert ok ['kids', 'theatre', 'concert']
+PASS      k_guttejente                 merged -> h_guttejente (base)  category=concert MISS ['theatre']
+PASS      k_hockey                     published  category=concert MISS ['sports']
+PASS      k_foredrag                   published  category=concert MISS ['talk']
+PASS      k_julekonsert_furnes         published  category=concert ok ['concert']
+PASS      k_bard_1900                  published  category=concert MISS ['theatre', 'other']
+PASS      k_bard_2100                  published  category=concert MISS ['theatre', 'other']
+PASS      s_en_concert                 published  category=concert ok ['concert']
+PASS      s_en_talk                    published  category=concert MISS ['talk']
+PASS      s_en_food                    published  category=concert MISS ['food_drink']
+PASS      s_religious                  published  category=concert MISS ['religious']
+PASS      s_avlyst                     published  category=concert ok ['concert']
+PASS      s_cancelled_in_description   published  category=concert MISS ['market']
+PASS      s_utc_midnight_a             published  category=concert ok ['concert']
+PASS      s_utc_midnight_b             merged -> s_utc_midnight_a (exact_key)  category=concert ok ['concert']
+PASS      s_upcoming_utc               published  category=concert ok ['concert']
+PASS      s_ends_at_now                published  category=concert MISS ['senior', 'meeting']
+PASS      s_ended_before_now           rejected_past
+PASS      s_multiday_ongoing           published  category=concert MISS ['exhibition']
+PASS      s_missing_end_past           rejected_past
+PASS      s_missing_start              hidden_unparsable_start  category=concert MISS ['other', 'food_drink']
+PASS      s_unparsable_start           hidden_unparsable_start  category=concert MISS ['talk']
+PASS      s_naive_start                published  category=concert MISS ['kids']
+          note: isolated: own run of the whole chain
+PASS      s_injection                  held_suspect
+PASS      s_pii                        published  category=concert MISS ['course', 'food_drink']
+PASS      s_year_range                 published  category=concert MISS ['sports']
+PASS      s_near_dup_venue             published  category=concert ok ['concert']
+PASS      s_date_only_start            published  category=concert MISS ['market']
+          note: isolated: own run of the whole chain
+PASS      s_cancel_terms_no            published  category=concert ok ['concert']
+PASS      s_cancel_terms_en            published  category=concert MISS ['theatre']
+PASS      s_dt_lecturer_h              published  category=concert ok ['concert']
+PASS      s_dt_lecturer_k              merged -> s_dt_lecturer_h (base)  category=concert ok ['concert']
+PASS      s_dt_ends_h                  published  category=concert MISS ['theatre', 'kids']
+PASS      s_dt_ends_k                  merged -> s_dt_ends_h (base)  category=concert MISS ['theatre', 'kids']
+PASS      s_dt_dateonly_h              published  category=concert MISS ['other', 'market', 'kids']
+PASS      s_dt_dateonly_k              merged -> s_dt_dateonly_h (base)  category=concert MISS ['other', 'market', 'kids']
+PASS      s_dt_doors_h                 published  category=concert ok ['concert']
+PASS      s_dt_doors_k                 merged -> s_dt_doors_h (doors_vs_show)  category=concert ok ['concert']
+PASS      s_dt_multiday_h              published  category=concert MISS ['market']
+PASS      s_dt_multiday_k              merged -> s_dt_multiday_h (base)  category=concert MISS ['market']
+PASS      s_dt_format_h                published  category=concert MISS ['other', 'kids']
+PASS      s_dt_format_k                merged -> s_dt_format_h (base)  category=concert MISS ['other', 'kids']
+PASS      s_dt_ctrl_3h                 published  category=concert ok ['concert']
+PASS      s_dt_ctrl_nextday            published  category=concert ok ['concert']
+PASS      s_dt_doorskept_h             published  category=concert MISS ['theatre']
+PASS      s_dt_doorskept_k             merged -> s_dt_doorskept_h (doors_vs_show)  category=concert MISS ['theatre']
+PASS      s_dt_ctrl_mjos_h             published  category=concert ok ['concert']
+PASS      s_dt_ctrl_mjos_k             published  category=concert ok ['concert']
+PASS      s_dt_ctrl_plain_h            published  category=concert ok ['concert', 'religious']
+PASS      s_dt_ctrl_plain_k            published  category=concert ok ['concert', 'religious']
+PASS      s_dt_ctrl_innslipp_h         published  category=concert MISS ['theatre', 'kids']
+PASS      s_dt_ctrl_innslipp_k         published  category=concert MISS ['theatre', 'kids']
+
+groups (must merge):
+PASS      juleteatret          together=True kept_ok=True stage_ok=True expected=match rules={'k_juleteatret_1204': 'match:base'}
+PASS      barnas_jul_1430      together=True kept_ok=True stage_ok=True expected=match rules={'k_barnas_jul_1430': 'match:base'}
+PASS      guttejente           together=True kept_ok=True stage_ok=True expected=match rules={'k_guttejente': 'match:base'}
+PASS      lordagsbarn          together=True kept_ok=True stage_ok=True expected=match rules={'k_lordagsbarn_proysen': 'match:same_source_exact'}
+PASS      ringsaker_kirke      together=True kept_ok=True stage_ok=True expected=dedupe rules={'k_ringsaker_kirke_b': 'dedupe_kulturradar:exact_key'}
+PASS      utc_midnight         together=True kept_ok=True stage_ok=True expected=dedupe rules={'s_utc_midnight_b': 'dedupe:exact_key'}
+PASS      dt_lecturer          together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_lecturer_k': 'match:base'}
+PASS      dt_ends              together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_ends_k': 'match:base'} time_conflict=['end'] expected=['end']
+PASS      dt_dateonly          together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_dateonly_k': 'match:base'}
+PASS      dt_doors             together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_doors_k': 'match:doors_vs_show'} time_conflict=['start'] expected=['start']
+PASS      dt_multiday          together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_multiday_k': 'match:base'} time_conflict=['end'] expected=['end']
+PASS      dt_format            together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_format_k': 'match:base'}
+PASS      dt_doors_kept        together=True kept_ok=True stage_ok=True expected=match rules={'s_dt_doorskept_k': 'match:doors_vs_show'} time_conflict=['start'] expected=['start']
+pairs (must stay apart):
+PASS      h_skaperverksted_0118 + h_skaperverksted_0127  (same title, different date)
+PASS      h_juleteatret + k_juleteatret_1205  (same play, next day)
+PASS      k_juleteatret_1204 + k_juleteatret_1205  (same play, next day (one source))
+PASS      k_bard_1900 + k_bard_2100  (same title and venue, two hours apart)
+PASS      k_julekonsert_furnes + s_near_dup_venue  (same title and time, other venue and town)
+PASS      s_dt_lecturer_h + s_dt_ctrl_3h  (two showings the same day, 3 h apart)
+PASS      s_dt_lecturer_k + s_dt_ctrl_3h  (two showings the same day, 3 h apart (one source))
+PASS      s_dt_lecturer_h + s_dt_ctrl_nextday  (same title on consecutive days)
+PASS      s_dt_lecturer_k + s_dt_ctrl_nextday  (same title on consecutive days (one source))
+PASS      s_dt_ctrl_3h + s_dt_ctrl_nextday  (daily series, other day and time)
+PASS      s_dt_ctrl_mjos_h + s_dt_ctrl_mjos_k  (second showing 90 min later; doors 18.30 stated, matches no other start)
+PASS      s_dt_ctrl_plain_h + s_dt_ctrl_plain_k  (second showing 90 min later, no doors text)
+PASS      s_dt_ctrl_innslipp_h + s_dt_ctrl_innslipp_k  ('Ingen innslipp etter ...' is no doors time; second showing 75 min later)
+
+totals:
+  outcome       69/69 pass, 0 fail, 0 known gap
+  cancelled     65/65 pass, 0 fail, 0 known gap
+  venue         66/66 pass, 0 fail, 0 known gap
+  municipality  66/66 pass, 0 fail, 0 known gap
+  language      66/66 pass, 0 fail, 0 known gap
+  title         1/1 pass, 0 fail, 0 known gap
+  time          22/22 pass, 0 fail, 0 known gap
+  pii           66/66 pass, 0 fail, 0 known gap
+  schema        66/66 pass, 0 fail, 0 known gap
+  category      21/65 = 0.323 (threshold 0.8, not applied: mock); strict (first label only) 0.308
+                constant-answer baselines: best lenient concert 0.323, best strict concert 0.308; 26/65 labels allow more than one category
+                (the mock answers 'concert' for every event; misses not listed)
+  dedupe/match  pairs precision 1.0 recall 1.0 (gold 13, predicted 13); groups 13/13, apart 13/13; by stage {'dedupe': 1.0, 'match': 1.0}
+  summaries over the soft limit (25 words): 0
+  cases: 69 PASS, 0 FAIL, 0 known gap of 69; lost 0; mechanical failures 0
+
+
+RESULT: mechanical failures 0; category mean 0.323 (mock: not measured); exit 0

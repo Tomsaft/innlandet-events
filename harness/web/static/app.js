@@ -217,6 +217,17 @@ function summaryOf(e) {
   const no = realText(e.summary_no);
   return no ? { text: no, nb: true } : null;
 }
+// A person checked this listing and published it without AI texts (review.approved):
+// there is deliberately no summary, so say so neutrally and point to the original.
+const reviewedNoSummary = (e) => !!(e && e.review && e.review.approved === true) && !summaryOf(e);
+function noSummaryNote(e) {
+  const link = safeUrl(e.source_url)
+    ? h("a", { href: e.source_url, target: "_blank", rel: "noopener" }, t("see_listing"),
+      h("span", { class: "sr-only" }, ` (${t("new_tab")})`))
+    : null;
+  return h("p", { class: "note no-summary" }, icon("info", "icon icon-s"),
+    h("span", {}, link ? [t("no_summary_short"), " ", link, "."] : t("no_summary_short")));
+}
 function placeOf(e) {
   const v = (e.venue || "").trim(), m = (e.municipality || "").trim();
   if (!v) return m;
@@ -625,6 +636,7 @@ function renderTicket(r) {
         h("div", { class: "answer" },
           kindBadge(e),
           sum ? h("p", { lang: sum.nb && S.lang !== "no" ? "nb" : null }, sum.text, sum.nb ? [" ", inNb()] : null)
+            : reviewedNoSummary(e) ? noSummaryNote(e)
             : h("p", {}, nb(e.title), " ", inNb()))),
       qa("clock", t("q_when"), "q-when",
         h("div", { class: "answer" },
@@ -657,7 +669,7 @@ function renderTicket(r) {
   renderTrip(e, tripBox);
   S.say = () => {
     const parts = [NB(e.title), e.cancelled ? t("cancelled_long") : "",
-      `${t("q_what")} ${kindOf(e).label}.`, sum?.nb ? NB(sum.text) : sum ? sum.text : NB(e.title),
+      `${t("q_what")} ${kindOf(e).label}.`, sum?.nb ? NB(sum.text) : sum ? sum.text : reviewedNoSummary(e) ? t("no_summary") : NB(e.title),
       `${t("q_when")} ${cap(longDay(e.start))}, ${timeText(e)}.`,
       t("q_where"), NB(`${placeOf(e)}.`),
       `${t("q_weather")} ${S.weather.sentence || $("#wx-box")?.innerText || ""}`,
@@ -1416,9 +1428,11 @@ function downloadIcs(e) {
     lines.push(`DTSTART;VALUE=DATE:${d0.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${(d1 > d0 ? d1 : addDays(d0, 1)).replace(/-/g, "")}`);
   }
   const sum = summaryOf(e);
+  const desc = [sum?.text || (reviewedNoSummary(e) ? t("no_summary_short") : ""),
+    safeUrl(e.source_url) ? e.source_url : ""].filter(Boolean).join("\n\n");
   lines.push(`SUMMARY:${icsEscape((e.cancelled ? `[${t("cancelled")}] ` : "") + e.title)}`,
     `LOCATION:${icsEscape(placeOf(e))}`, safeUrl(e.source_url) ? `URL:${e.source_url.replace(/[\r\n]/g, "")}` : null,
-    `DESCRIPTION:${icsEscape([sum?.text, safeUrl(e.source_url) ? e.source_url : ""].filter(Boolean).join("\n\n"))}`,
+    desc ? `DESCRIPTION:${icsEscape(desc)}` : null,
     e.cancelled ? "STATUS:CANCELLED" : null,
     "END:VEVENT", "END:VCALENDAR");
   const blob = new Blob([lines.filter(Boolean).map(icsFold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });

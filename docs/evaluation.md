@@ -30,6 +30,8 @@ python run.py eval --judge             # LLM-as-judge (llama3.2:3b) on run 1 of 
 python run.py eval --judge --judge-model qwen2.5:3b   # the same judged by the model that wrote them
 python checks/check_eval.py            # offline regression check (also run by `run.py all`)
 python checks/check_eval_fixes.py      # pins the four repairs (also run by `run.py all`)
+python checks/check_dupes_time.py      # duplicates with differing times (also run by `run.py all`)
+python -m harness.dupes_time --label X # real-fixture scan of time-variant duplicates -> docs/eval/
 python -m harness.eval_revert          # mock eval with each repair reverted in-process (before/after)
 python run.py all --offline --mock     # whole pipeline + all checks
 ```
@@ -40,7 +42,10 @@ python run.py all --offline --mock     # whole pipeline + all checks
 only, a mean category accuracy below the threshold). The final result files are copied to
 `docs/eval/`.
 
-## Test set (`fixtures/eval/cases.json`, 47 cases in v2; 44 in v1)
+## Test set (`fixtures/eval/cases.json`, 69 cases in v3, 47 in v2; 44 in v1)
+
+v3 adds 22 synthetic time-variant cases (`s_dt_*`), seven groups and eight apart pairs: see
+"Demo feedback: duplicates with differing times" below. The rest of this section describes v2.
 
 24 real items copied verbatim (same `url`) from `fixtures/hamar_kommune.json` (11) and
 `fixtures/kulturradar.json` (13), plus 23 synthetic items (`https://synthetic.invalid/eval/<id>`;
@@ -544,6 +549,117 @@ the English one says. Options:
 a larger or Norwegian-trained judge model, or a human check of `summary_no` (which the admin
 page could support).
 
+## Demo feedback: duplicates with differing times
+
+**The point.** After the demo the lecturer asked for "a better system for handling duplicates":
+the same event listed by two sources with different time information (one says 18:00, the other
+18:00-19:00) must not show up twice. The opposite error matters as much: a false merge hides a
+real event, which is worse than a duplicate.
+
+**Baseline on real data** (`python -m harness.dupes_time --label baseline`, the real
+dedupe + match + audit on both committed fixtures in an in-memory database, fixed placeholder
+summaries instead of a model; `docs/eval/dupes_time_baseline.txt` / `.json`). Of 366 upcoming
+items, 7 Hamar/Kulturradar pairs are plausibly the same event (title rule or a shared significant
+title token, at most one day apart). The only time variant the real data contains is **start
+only vs start+end** (Hamar always gives an end, Kulturradar never does): 3 same-day pairs, all 3
+merged by `base` and published with the Hamar end (Juleteatret 18:00-20:00, Barnas jul 14:30,
+Guttejente 19:00-20:15). The other 4 are different showings (other day, or the 12:00 vs 14:30
+Barnas jul show, the one near miss, 150 min apart) and correctly stayed apart. Date-only,
+different ends, doors vs show, multi-day and other-offset pairs do not occur in the fixtures,
+so they are synthetic cases.
+
+**Synthetic cases** (`fixtures/eval/cases.json` v3, 69 cases; earlier versions in archive/:
+v2 `2026-11-30_220115_dupes_time_cases`, the first v3 `2026-11-30_221723_dupes_time_qa_cases`).
+Seven must-merge groups `dt_*` (Hamar copy kept). Each case has a `time` label, the start/end
+the PUBLISHED event shows (for a merged copy too), and each group the expected `time_conflict`
+fields:
+
+| group | Hamar copy | Kulturradar copy | published | time_conflict |
+|---|---|---|---|---|
+| `dt_lecturer` (the lecturer's example) | 18:00 | 18:00-19:00 | 18:00-19:00 | none |
+| `dt_ends` | 17:00-18:00 | 17:00-18:30 | 17:00-18:00 | end |
+| `dt_dateonly` | 13 Dec, date only | 16:00 | 16:00 | none |
+| `dt_doors` | 19:00-21:30 | 17:30, "Dørene åpner 17.30, konserten starter 19.00." | 19:00-21:30 | start |
+| `dt_doors_kept` | 18:00, "Dørene åpner 18.00, showet starter 19.30." | 19:30-21:00 | 19:30-21:00 | start |
+| `dt_multiday` | 11 Dec 10-16 | 11-13 Dec | 11 Dec 10:00 - 13 Dec 16:00 | end |
+| `dt_format` | 19:00+01:00 | 18:00Z | 19:00+01:00 | none |
+
+Eight must-not-merge pairs: the lecturer's concert again 3 h later the same day and on the next
+day (5 pairs); a second showing 90 min later with doors text whose time matches no other start
+(`s_dt_ctrl_mjos_*`: 19:00 "Dørene åpner 18.30." + 20:30); a second showing 90 min later
+without doors text (`s_dt_ctrl_plain_*`); and "Ingen innslipp etter at forestillingen har
+startet." on two showings 75 min apart (`s_dt_ctrl_innslipp_*`). The daily series is also
+covered by the real pair `h_juleteatret` / `k_juleteatret_1205` (next day's show).
+
+**Before** (HEAD `b9f7999`, the code before this work, on the v3 set: the current
+`harness/evaluation.py` with HEAD's `match.py` loaded in-process;
+`docs/eval/eval_mock_dupes_time_qa_before_head.txt`): 64/69 cases PASS, `time` 18/22; pairs
+precision 1.0, recall 0.846 (11 of 13 gold pairs), groups 9/13, apart 13/13, mechanical failures
+9. Neither doors group merged (cross-source allows 60 min); `dt_ends`, `dt_multiday` and the
+doors groups recorded no conflict; `dt_multiday` published the one-day end, so days 12-13 of the
+fair were not listed. The lecturer's example itself already merged and showed 18:00-19:00. (The
+first run on the 61-case set, before the QA review, is
+`docs/eval/eval_mock_dupes_time_before.txt`: recall 0.917, groups 9/12, 4 failures.) Three more
+published-time defects outside the eval were found by `checks/check_dupes_time.py`
+(`docs/eval/dupes_time_edges_old_vs_new.txt`): a timed copy merged with a date-only one got the
+date-only copy's 23:59:59 as its end; a date-only kept copy lost its own multi-day end when it
+took a timed start; and an end equal to the start (Hamar's Barnas jul writes 14:30-14:30)
+blocked a real end from the other copy.
+
+**QA found: the first doors rule hid real showings.** The first fix
+(`docs/eval/eval_mock_dupes_time_after.txt`, 61 cases, all PASS) merged two listings 61-90 min
+apart when either text merely contained a doors word. The independent QA review showed that it
+merged real second showings: Hamar "Juleshow med Mjøsgutta" 19:00 ("Dørene åpner 18.30.") plus
+Kulturradar's 20:30 show became one event at 19:00, so the 20:30 show disappeared. It also fired
+the wrong way round, read "Ingen innslipp etter ..." as a doors phrase, and, because a copy
+joins the first cluster it matches, paired copies across their exact twins for some input
+orders. Our own controls had not caught it: each control sat next to a group whose complete
+linkage already kept it apart, and none had doors text. QA also found that a date-only 13-15 Dec
+copy merged with a timed 13 Dec copy was published for the 13th only, and that the `time` label
+of a merged copy compared the copy's own input, which cannot fail (it was input-only before; it
+now compares the published event).
+
+**Fix** (`harness/stages/match.py`, README "Match stage"):
+1. `doors_vs_show` is a **fallback pass** after normal clustering, only between events that
+   are still alone in their cluster and match no other event of the day by any rule, and only
+   for a pair that is each other's one and only candidate. Conditions: different sources, both
+   times known, at most 90 min apart, the strict (`base`) title rule, a named compatible venue
+   (no same-town fallback), and a **stated doors time** equal (±5 min) to the EARLIER copy's
+   start: in the later (show) copy's text, or in the earlier copy's own text if that also names
+   the later copy's start. The time is parsed after the phrase (`Dørene åpner 18.30`, `dørene
+   åpner kl. 18:30`, `Døråpning: 18.30`, `doors open 6.30 pm`, `Doors: 18:30`, `Einlass 18:30`);
+   no time, no merge. `innslipp` is no longer a doors word.
+2. The published start/end (`_resolve_time`). Policy:
+   - start: the kept copy's (most original source, `source_priority`), except that the doors
+     time never wins over the show time (a kept doors listing publishes the show copy's start
+     and end), and a date-only start gives way to the first timed copy's;
+   - end: the start copy's; if it has none, the first copy (kept one first) whose end is after
+     the start. A same-day date-only 23:59:59 and an end equal to the start are no end, and an
+     end before the published start is dropped;
+   - a span never shrinks: if any copy ends on a later day than the start (multi-day), the
+     latest such end is published;
+   - on a real disagreement between known values the merge entry gets `time_conflict:
+     {"start"/"end": [published, other]}` (other = the dropped copy's value, or the kept
+     copy's own value on the entry of the copy that replaced it), like `cancelled_conflict`. It
+     is in `out/match.json` and in the decision `details` of `/api/admin/decisions`. A date-only
+     start never conflicts.
+
+**After** (`docs/eval/eval_mock_dupes_time_qa_after.txt`): 69/69 PASS, `time` 22/22, pairs
+precision 1.0, recall 1.0 (13/13), groups 13/13 (both doors groups by `doors_vs_show`; all four
+`time_conflict` labels met), apart 13/13, mechanical failures 0. Real data: unchanged
+(`docs/eval/dupes_time_after_qa.txt` and `.json` are byte-identical to the baseline).
+
+**Regression.** `checks/check_dupes_time.py` (in `run.py all`) pins 46 cases on pure `match()`
+calls: the doors-time parser (12 texts, including "Ingen innslipp etter ...", "Dørene åpner en
+time før", an hour without "kl"); `doors_vs_show` with the time in the show copy's text
+(Norwegian, English pm, German, ±5 min) or in the doors copy's text naming the show; apart for a
+doors copy stating only its own time, no time, a non-matching time, "innslipp", QA's Mjøsgutta
+pair both ways, a plain 90-min second showing, 91 min, one source, a missing or other venue, a
+looser title, another day; QA's two input orders (19+19 and 20:30+20:30 by `base`); a copy with
+a `base` match never taken; a kept doors listing publishing the show time; the published-time
+rules including both never-shrink cases; the 3 h and next-day controls. `checks/check_eval.py`
+keeps precision and recall 1.0 on all 69 cases.
+
 ## Known limits
 
 - One labeller, and the labels are drafts until the user's review (`docs/eval-labels.md`).
@@ -576,3 +692,25 @@ page could support).
 - The redaction step is applied by the runner, as the sources do; the HTML/JSON parsing of the
   sources is not part of this harness (the probe checks cover it).
 - Three runs at temperature 0.2 show low variance on this set; that is a sample, not a bound.
+- (v3) `run.py eval` has its own Budget (`eval_budget` in `config/pipeline.yaml`, 90 turns);
+  the mock run on 69 cases uses 63 turns, more than the 60 of a normal enrich run. The seven
+  time-variant groups are synthetic (the real fixtures only have start-only vs start+end).
+- (v3, QA round 2) `doors_vs_show` can still hide a real showing when a doors time happens to
+  equal another showing's start: Hamar lists only the 19:30 show ("Dørene åpner 18.00."),
+  Kulturradar lists only an 18:00 show of the same title at a compatible venue ("Hamar
+  kulturhus" vs "Hamar kulturhus Storsalen"); the two merge into one event at 19:30 and the
+  18:00 show is not listed. It needs each source to list only one of the two showings, at
+  times exactly one doors gap apart (±5 min), with no other copy of either; none of the 7
+  candidate pairs in the real fixtures is like that (`docs/eval/dupes_time_baseline.txt`), so
+  we judge it unlikely, not impossible. The admin sees it as a `doors_vs_show` merge with
+  `time_conflict.start` and can split it.
+- Missed doors merges (the safe direction): a doors listing whose texts state no doors time, or
+  which another rule already matched, stays a separate event (a possible duplicate); a
+  doors/show pair across midnight is not merged (match only compares one Oslo day); "klokken
+  18.30" and an hour without "kl" or am/pm ("Dørene åpner 18") are not read as times. am/pm
+  forms ("doors open 6.30 pm", "6pm") are parsed. A "dd.mm." date after the phrase is
+  skipped ("Dørene åpner 19.12. kl 18.00" is 18:00); "Dørene åpner 19.12" without "kl" or a
+  dot still reads as 19:12.
+- Existing behaviour, not new: `cross_source` merges any pair from different sources with the
+  base (or cross) title rule and a compatible venue whose starts are at most 60 min apart, doors
+  text or not, so two real showings 60 min apart, each listed by only one source, can merge.

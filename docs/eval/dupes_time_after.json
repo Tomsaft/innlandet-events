@@ -1,0 +1,263 @@
+{
+  "about": "Measure: same event, two sources, different time information (demo feedback).",
+  "fixtures": [
+    "fixtures/hamar_kommune.json",
+    "fixtures/kulturradar.json"
+  ],
+  "now": "2026-11-30T12:00:00+01:00",
+  "inputs": 366,
+  "published": 361,
+  "merged_by_rule": {
+    "base": 3,
+    "same_source_exact": 1
+  },
+  "near_misses": [
+    {
+      "a": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1",
+      "b": "https://kulturradar.no/event/barnas-jul-med-forestilling-kl-12-00-2026-12-06-cmu6nlkz6000hjp1rkjuzzyx6",
+      "a_title": "Barnas jul - med forestilling kl1430",
+      "b_title": "Barnas jul - med forestilling kl.12.00",
+      "a_venue": "Prøysenhuset",
+      "b_venue": "Prøysenhuset",
+      "reason": "time",
+      "scores": {
+        "minutes_apart": 150.0,
+        "title_jaccard": 0.5,
+        "title_ratio": 0.914,
+        "title_containment": 0.75,
+        "title_cross_jaccard": 0.429,
+        "venue_ratio": 1.0
+      }
+    }
+  ],
+  "candidate_pairs": [
+    {
+      "hamar": {
+        "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+        "start": "2026-12-04T18:00:00+01:00",
+        "end": "2026-12-04T20:00:00+01:00",
+        "venue": "Teatersalen",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/juleteatret-2026-en-julefortelling-av-charles-dickens"
+      },
+      "kulturradar": {
+        "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+        "start": "2026-12-04T18:00:00+01:00",
+        "end": null,
+        "venue": "Hamar Teater",
+        "source_url": "https://kulturradar.no/event/juleteatret-2026-en-julefortelling-av-charles-dickens-2026-12-04-cmtbmman30049qx0kdoixx88m"
+      },
+      "title_rule": "jaccard",
+      "shared_significant": [
+        "charles",
+        "dickens",
+        "julefortelling",
+        "juleteatret"
+      ],
+      "variant": [
+        "start_only_vs_start_end"
+      ],
+      "merged": true,
+      "rule": "base",
+      "time_conflict": null,
+      "near_miss": null,
+      "published": {
+        "start": "2026-12-04T18:00:00+01:00",
+        "end": "2026-12-04T20:00:00+01:00",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/juleteatret-2026-en-julefortelling-av-charles-dickens"
+      }
+    },
+    {
+      "hamar": {
+        "title": "Barnas jul - med forestilling kl1430",
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": "2026-12-06T14:30:00+01:00",
+        "venue": "Prøysenhuset",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1"
+      },
+      "kulturradar": {
+        "title": "Barnas jul - med forestilling kl.14.30",
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": null,
+        "venue": "Prøysenhuset",
+        "source_url": "https://kulturradar.no/event/barnas-jul-med-forestilling-kl-14-30-2026-12-06-cmu6nllsa000kjp1r8iqxmc3a"
+      },
+      "title_rule": "ratio",
+      "shared_significant": [],
+      "variant": [
+        "start_only_vs_start_end"
+      ],
+      "merged": true,
+      "rule": "base",
+      "time_conflict": null,
+      "near_miss": null,
+      "published": {
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": "2026-12-06T14:30:00+01:00",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1"
+      }
+    },
+    {
+      "hamar": {
+        "title": "Guttejente",
+        "start": "2027-04-15T19:00:00+02:00",
+        "end": "2027-04-15T20:15:00+02:00",
+        "venue": "Hamar kulturhus Teater Innlandet scene",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/guttejente"
+      },
+      "kulturradar": {
+        "title": "Guttejente",
+        "start": "2027-04-15T19:00:00+02:00",
+        "end": null,
+        "venue": "Hamar Kulturhus",
+        "source_url": "https://kulturradar.no/event/guttejente-2027-04-14-cmv9gprsk0008jpsmnegx2p7x"
+      },
+      "title_rule": "jaccard",
+      "shared_significant": [
+        "guttejente"
+      ],
+      "variant": [
+        "start_only_vs_start_end"
+      ],
+      "merged": true,
+      "rule": "base",
+      "time_conflict": null,
+      "near_miss": null,
+      "published": {
+        "start": "2027-04-15T19:00:00+02:00",
+        "end": "2027-04-15T20:15:00+02:00",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/guttejente"
+      }
+    },
+    {
+      "hamar": {
+        "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+        "start": "2026-12-04T18:00:00+01:00",
+        "end": "2026-12-04T20:00:00+01:00",
+        "venue": "Teatersalen",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/juleteatret-2026-en-julefortelling-av-charles-dickens"
+      },
+      "kulturradar": {
+        "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+        "start": "2026-12-05T17:00:00+01:00",
+        "end": null,
+        "venue": "Hamar Teater",
+        "source_url": "https://kulturradar.no/event/juleteatret-2026-en-julefortelling-av-charles-dickens-2026-12-05-cmtbmmb8d004bqx0ku398pn37"
+      },
+      "title_rule": "jaccard",
+      "shared_significant": [
+        "charles",
+        "dickens",
+        "julefortelling",
+        "juleteatret"
+      ],
+      "variant": [
+        "different_day",
+        "start_only_vs_start_end"
+      ],
+      "merged": false,
+      "rule": null,
+      "time_conflict": null,
+      "near_miss": null,
+      "published": null
+    },
+    {
+      "hamar": {
+        "title": "Barnas jul - med forestilling kl1430",
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": "2026-12-06T14:30:00+01:00",
+        "venue": "Prøysenhuset",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1"
+      },
+      "kulturradar": {
+        "title": "Barnas jul - med forestilling kl.12.00",
+        "start": "2026-12-05T12:00:00+01:00",
+        "end": null,
+        "venue": "Prøysenhuset",
+        "source_url": "https://kulturradar.no/event/barnas-jul-med-forestilling-kl-12-00-2026-12-05-cmu6nlijr0008jp1r8n9bomy7"
+      },
+      "title_rule": "ratio",
+      "shared_significant": [],
+      "variant": [
+        "different_day",
+        "start_only_vs_start_end"
+      ],
+      "merged": false,
+      "rule": null,
+      "time_conflict": null,
+      "near_miss": null,
+      "published": null
+    },
+    {
+      "hamar": {
+        "title": "Barnas jul - med forestilling kl1430",
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": "2026-12-06T14:30:00+01:00",
+        "venue": "Prøysenhuset",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1"
+      },
+      "kulturradar": {
+        "title": "Barnas jul - med forestilling kl.14.30",
+        "start": "2026-12-05T14:30:00+01:00",
+        "end": null,
+        "venue": "Prøysenhuset",
+        "source_url": "https://kulturradar.no/event/barnas-jul-med-forestilling-kl-14-30-2026-12-05-cmu6nljd0000bjp1rwjeppxd6"
+      },
+      "title_rule": "ratio",
+      "shared_significant": [],
+      "variant": [
+        "different_day",
+        "start_only_vs_start_end"
+      ],
+      "merged": false,
+      "rule": null,
+      "time_conflict": null,
+      "near_miss": null,
+      "published": null
+    },
+    {
+      "hamar": {
+        "title": "Barnas jul - med forestilling kl1430",
+        "start": "2026-12-06T14:30:00+01:00",
+        "end": "2026-12-06T14:30:00+01:00",
+        "venue": "Prøysenhuset",
+        "source_url": "https://www.hamar.kommune.no/kulturkalender/barnas-jul-med-forestilling-kl1430-1"
+      },
+      "kulturradar": {
+        "title": "Barnas jul - med forestilling kl.12.00",
+        "start": "2026-12-06T12:00:00+01:00",
+        "end": null,
+        "venue": "Prøysenhuset",
+        "source_url": "https://kulturradar.no/event/barnas-jul-med-forestilling-kl-12-00-2026-12-06-cmu6nlkz6000hjp1rkjuzzyx6"
+      },
+      "title_rule": "ratio",
+      "shared_significant": [],
+      "variant": [
+        "start_150_min_apart",
+        "start_only_vs_start_end"
+      ],
+      "merged": false,
+      "rule": null,
+      "time_conflict": null,
+      "near_miss": "time",
+      "published": null
+    }
+  ],
+  "summary": {
+    "candidate_pairs": 7,
+    "merged": 3,
+    "by_variant": {
+      "different_day": {
+        "pairs": 3,
+        "merged": 0
+      },
+      "start_150_min_apart": {
+        "pairs": 1,
+        "merged": 0
+      },
+      "start_only_vs_start_end": {
+        "pairs": 7,
+        "merged": 3
+      }
+    }
+  }
+}

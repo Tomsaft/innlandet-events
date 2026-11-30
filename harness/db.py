@@ -28,7 +28,10 @@ Schema (see SCHEMA below):
              dropped_id, rule ('exact_key', 'admin_merge', match rules) and
              details JSON.
   published  the final list of a run (event_id = input id of the kept copy).
-  overrides  admin corrections: split / merge / prefer, soft-revoked.
+  overrides  admin corrections, soft-revoked: split / merge / prefer on a
+             pair, and approve_suspect / hold_suspect on one event (a_id =
+             b_id) with text_hash = the reviewed source text (human review of
+             a suspected prompt injection). created_by = admin user name.
   admin_log  login/logout/override actions (never a password).
 """
 import hashlib
@@ -38,7 +41,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from harness.archive import ARCHIVE_DIR
+from harness.archive import ARCHIVE_DIR, run_stamp
 
 DB_PATH = Path("out/events.db")      # tests may pass another path to connect()
 
@@ -95,7 +98,9 @@ SCHEMA = [
         note TEXT,
         created_at VARCHAR(40) NOT NULL,
         active INTEGER NOT NULL,
-        revoked_at VARCHAR(40))""",
+        revoked_at VARCHAR(40),
+        text_hash VARCHAR(64),
+        created_by VARCHAR(64))""",
     """CREATE TABLE IF NOT EXISTS admin_log (
         id INTEGER PRIMARY KEY,
         at VARCHAR(40) NOT NULL,
@@ -108,10 +113,14 @@ SCHEMA = [
 
 # (table, column, type) added to existing databases by connect(); portable
 # ALTER TABLE ... ADD COLUMN, so old databases keep working.
-MIGRATIONS = [("events", "enrichment", "VARCHAR(32)")]
+MIGRATIONS = [("events", "enrichment", "VARCHAR(32)"),
+              ("overrides", "text_hash", "VARCHAR(64)"),
+              ("overrides", "created_by", "VARCHAR(64)")]
 ENRICHED = "enriched"
 # Prompt injection suspected: never public, whatever show_unenriched says
-# (its title or venue can be the attack text). The admin page still lists it.
+# (its title or venue can be the attack text). The admin page lists it; only
+# an admin approve_suspect decision on the same source text publishes it
+# (without AI summaries, see harness.stages.pipeline.approvals).
 SUSPECT = "not_enriched_suspect"
 
 
@@ -178,6 +187,11 @@ def connect(path=None, readonly: bool = False) -> sqlite3.Connection:
             raise NoData(str(path))
         return conn
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and _schema_pending(path):
+        # A schema change (new table or column) is a write: the old file is
+        # copied into archive/ first, before any DDL (CLAUDE.md), whoever
+        # connects first (a stage, the admin login, a check).
+        snapshot(run_stamp("migrate_db"), path)
     conn = sqlite3.connect(path, timeout=5)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL")
@@ -196,6 +210,25 @@ def connect(path=None, readonly: bool = False) -> sqlite3.Connection:
                     if "duplicate column name" not in str(e):
                         raise
     return conn
+
+
+TABLES = ("runs", "events", "decisions", "published", "overrides", "admin_log")
+
+
+def _schema_pending(path: Path) -> bool:
+    """An existing database (with a runs table) that connect() would change:
+    a table or a MIGRATIONS column is missing. Read-only look, no DDL."""
+    conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=5)
+    try:
+        have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "runs" not in have:
+            return False                 # empty or foreign file: nothing to keep
+        if set(TABLES) - have:
+            return True
+        return any(column not in {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+                   for table, column, _ in MIGRATIONS)
+    finally:
+        conn.close()
 
 
 @contextmanager
@@ -335,6 +368,15 @@ def run_events(conn, run_id: int) -> list[dict]:
     return [{**dict(r), "data": _loads(r["data"])} for r in rows]
 
 
+def suspect_data(conn) -> list[tuple[str, dict]]:
+    """(event id, data) of every row an enrich run (halted or not) held as
+    suspect, oldest first."""
+    rows = conn.execute("SELECT e.id, e.data FROM events e JOIN runs r ON r.id = e.run_id "
+                        "WHERE r.stage = 'enrich' AND e.enrichment = ? "
+                        "ORDER BY e.run_id, e.position", (SUSPECT,)).fetchall()
+    return [(r["id"], _loads(r["data"])) for r in rows]
+
+
 def latest_event(conn, eid: str) -> dict | None:
     """Newest stored copy of an event (any run), or None."""
     row = conn.execute("SELECT data FROM events WHERE id = ? ORDER BY run_id DESC LIMIT 1",
@@ -382,9 +424,11 @@ def get_override(conn, oid: int) -> dict | None:
     return None if row is None else dict(row)
 
 
-def add_override(conn, kind: str, a_id: str, b_id: str, note: str = "") -> int:
-    cur = conn.execute("INSERT INTO overrides (kind, a_id, b_id, note, created_at, active) "
-                       "VALUES (?, ?, ?, ?, ?, 1)", (kind, a_id, b_id, note, now()))
+def add_override(conn, kind: str, a_id: str, b_id: str, note: str = "",
+                 text_hash: str | None = None, created_by: str | None = None) -> int:
+    cur = conn.execute("INSERT INTO overrides (kind, a_id, b_id, note, created_at, active, "
+                       "text_hash, created_by) VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
+                       (kind, a_id, b_id, note, now(), text_hash, created_by))
     return cur.lastrowid
 
 

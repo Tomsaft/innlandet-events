@@ -6,6 +6,13 @@ budget:
   max_turns: 60
   max_tokens: 80000
   max_seconds: 900
+# Budget of one `run.py eval` run on the labelled set (harness/evaluation.py;
+# keys not given come from `budget`). The v3 set needs ~63 model turns, more
+# than the 60 above; real qwen2.5:3b takes ~4 s and ~605 tokens per turn, so
+# 90 turns fit in ~360 s and ~55k tokens.
+eval_budget:
+  max_turns: 90
+  max_tokens: 120000
 # Kill switch (harness/safety.py, docs/safe-operation.md). Judged by
 # `run.py enrich` before anything is published; a tripped condition stores the
 # run's inputs but keeps the last good published set live (exit code 4).

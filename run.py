@@ -152,10 +152,15 @@ def cmd_enrich(args):
     # Upcoming items that were not enriched (budget stop, failed, --limit, or
     # held back as suspected prompt injection) are
     # stored too, marked not enriched; they are not exported or published.
-    not_enriched = []
+    # Suspects: what the guard found ("suspect" in the event data, for the admin
+    # reviewer). A text held before (same hash), decided on or not, is never
+    # sent to the model again (harness/stages/enrich.py, docs/safe-operation.md).
+    not_enriched, suspect_info = [], {}
+    reviewed, known, known_ids = _held_texts()
     enriched, stats = enrich(items + tm_items + kr_items, client, llm["model"],
                              llm["temperature"], budget, limit=args.limit,
-                             not_enriched=not_enriched)
+                             not_enriched=not_enriched, suspect_info=suspect_info,
+                             reviewed=reviewed, known=known, known_ids=known_ids)
     others = {TicketmasterSource.id, KulturradarSource.id}
     events = [e for e in enriched if e.source_id not in others]
     tm_events = [e for e in enriched if e.source_id == TicketmasterSource.id]
@@ -202,7 +207,7 @@ def cmd_enrich(args):
                                accept=_accepted_drops(args))
             run_id = pipeline.store_enriched(
                 conn, [asdict(e) for e in events + tm_events + kr_events], run_meta,
-                [(asdict(e), reason) for e, reason in not_enriched])
+                pipeline.not_enriched_rows(not_enriched, suspect_info))
     except BaseException:
         # gate() wrote the stop file before the commit; the run was rolled back.
         if halt and halt.get("abandoned"):
@@ -239,10 +244,30 @@ def cmd_enrich(args):
     if stats["not_enriched_budget"]:
         print(f"not enriched (budget stop), per source: {stats['not_enriched_budget']}")
     if stats.get("suspect"):
-        print(f"held back as suspected prompt injection: {stats['suspect']} (stored, not published)")
+        print(f"held back as suspected prompt injection: {stats['suspect']} (stored, not published "
+              "unless an admin approves it on /admin)")
+    if stats.get("suspect_reviewed") or stats.get("suspect_known"):
+        print(f"  of which held before (not sent to the model again): "
+              f"{stats.get('suspect_reviewed', 0)} with an admin decision, "
+              f"{stats.get('suspect_known', 0)} awaiting review")
     print(f"ticketmaster: {len(tm_events)} events from {len(tm_items)} items")
     print(f"kulturradar: {len(kr_events)} events from {len(kr_items)} items")
     print(f"municipality: {dict(sorted(rules.items()))} (rule per item, harness/places.py)")
+
+
+def _held_texts() -> tuple[dict, dict, dict]:
+    """(reviewed, known, known_ids): text_hash -> stored suspect info for texts
+    with an active admin approve_suspect / hold_suspect decision, the same for
+    every text ever held as suspect, and event id -> the same for every event
+    ever held. Read-only; ({}, {}, {}) without a database."""
+    try:
+        conn = db.connect(readonly=True)
+    except db.NoData:
+        return {}, {}, {}
+    try:
+        return (pipeline.reviewed_texts(conn), *pipeline.known_texts(conn))
+    finally:
+        conn.close()
 
 
 def _accepted_drops(args) -> dict:
@@ -270,7 +295,8 @@ def _snapshot(stage: str):
 
 # Internal event fields kept in the database but not in the out/*.json exports,
 # so the exports keep their shape (eval/ reads them).
-INTERNAL_FIELDS = ("municipality_rule",)
+# "suspect" (the guard's findings) is on an admin-approved suspect only.
+INTERNAL_FIELDS = ("municipality_rule", "suspect")
 
 
 def _write_json(path: Path, data):
@@ -395,12 +421,16 @@ DB_CHECKS = ["checks/check_db_enrich.py", "checks/check_db_dedupe.py",
              "checks/check_db_match.py",
              # offline prompt-injection regression (scripted mock, writes nothing)
              "checks/check_stress_injection.py",
+             # human review of suspects: approve/hold/revoke, text binding (temp databases)
+             "checks/check_suspect_review.py",
              # offline dependency-failure regression (fake Entur/MET, writes nothing)
              "checks/check_stress_deps.py",
              # offline evaluation-harness regression (labelled set, mock, writes nothing)
              "checks/check_eval.py",
              # the four defects the evaluation found, pinned (dates, PII, kommune, cancelled)
              "checks/check_eval_fixes.py",
+             # duplicates with differing times (demo feedback; pure match(), writes nothing)
+             "checks/check_dupes_time.py",
              # kill switch + secrets hygiene (temp database, writes only to a temp dir)
              "checks/check_safe_ops.py"]
 

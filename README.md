@@ -44,7 +44,7 @@ Titles and venues are compared after casefolding, æ/ø/å → ae/o/a, accent
 and punctuation stripping, and (titles only) dropping years (19xx/20xx) and
 filler words (`avlyst`, `utsatt`, `konsert`, `velkommen til`, `cancelled`).
 Two events are only ever merged when they are on the same Oslo calendar
-day. Then one of four rules must fire; `out/match.json` names it for every
+day. Then one of four rules (or the doors fallback, rule 5) must fire; `out/match.json` names it for every
 merge (`rule`, plus the sub-rules and scores) and counts them in
 `merged_by_rule`:
 
@@ -82,6 +82,28 @@ merge (`rule`, plus the sub-rules and scores) and counts them in
      time never passes. Same municipality is enough only when the base
      title rule holds and both start at the same time (±30 min), e.g.
      "Teater Innlandet scene" vs "Hamar Kulturhus" for one premiere.
+5. **`doors_vs_show`** (a fallback pass after rules 1-4): one source lists
+   the doors time, the other the show. Only between events that are still
+   alone and match no other event of the day by rules 1-4, and only for a
+   pair that is each other's one and only candidate, so it never takes a
+   copy that has a real match and the input order does not matter. Both
+   from different sources, both times known, at most 90 min apart, the base
+   title rule, a named venue on both sides that is compatible without the
+   same-municipality fallback, and a doors time **stated** in a text equal
+   (±5 min) to the earlier copy's start: in the later (show) copy's text,
+   or in the earlier copy's own text if that also names the later start
+   ("Dørene åpner 17.30, konserten starter 19.00."). The time after the
+   phrase is parsed: `Dørene åpner 18.30`, `dørene åpner kl. 18:30`,
+   `Døråpning: 18.30`, `doors open 6.30 pm`, `Doors: 18:30`, `Einlass
+   18:30`. No stated time, or another time, never merges: a second showing
+   90 min later ("Dørene åpner 18.30." on the 19:00 show, another listing
+   at 20:30) stays its own event. ("Ingen innslipp etter ..." is no doors
+   time.) Known limit: a doors time that happens to equal another showing's
+   start still merges (Hamar lists only the 19:30 show, "Dørene åpner
+   18.00.", Kulturradar only an 18:00 show of the same title): unlikely,
+   since each source must list only one of the two showings, but the 18:00
+   show is then hidden; the admin can split it (docs/evaluation.md, Known
+   limits).
 
 **Venue compatible** means: one venue missing, or difflib ratio ≥ 0.8, or
 one contains the other as whole words, or they are the same after *venue
@@ -104,11 +126,29 @@ offset are read as Oslo time; unparsable starts pass through unmatched
 (`skipped` in the report).
 
 The kept copy comes from the most original source (`match.source_priority`
-in `config/pipeline.yaml`, else input order). Its empty fields (end, venue,
+in `config/pipeline.yaml`, else input order). Its empty fields (venue,
 summaries, municipality, original_url) are filled from the dropped copy; nothing it has is
-overwritten, except: a date-only kept copy takes start/end from a copy with
-a known time, and if the copies disagree on `cancelled` the event is marked
-cancelled (flagged `cancelled_conflict`). Every event gets `also_listed_at`: all source URLs of the
+overwritten, except: if the copies disagree on `cancelled` the event is
+marked cancelled (flagged `cancelled_conflict`).
+
+**Published start and end** when copies disagree: the most specific
+consistent information wins, and otherwise the kept copy's. Start: the kept
+copy's, except that a doors time never wins over the show time (a kept
+doors listing publishes the show copy's start and end) and a date-only
+start gives way to the first copy with a known time. End: the start copy's;
+if it has none, the first copy (kept one first) whose end is after the
+published start (an end before that start is dropped); an end equal to the
+start counts as none, and a date-only
+copy's 23:59:59 counts only when it is on a later day (a multi-day
+listing). A span never shrinks: if any copy ends on a later day than the
+start, the latest such end is published (a one-day and a three-day listing
+of a fair show all three days). Where two known values disagree (another
+start, e.g. doors vs show, or another end), the merge entry in
+`out/match.json` and in the admin decisions gets `time_conflict`, e.g.
+`{"start": ["2026-12-18T19:00:00+01:00", "2026-12-18T17:30:00+01:00"]}`
+(published value first, then the other: the dropped copy's, or the kept
+copy's own value on the entry of the copy that replaced it). `end_taken_from_dropped`
+/ `time_taken_from_dropped` mark where a value came from. Every event gets `also_listed_at`: all source URLs of the
 listing, its own first. `out/match.json` records each merge (kept, dropped,
 scores, fired rules) plus input/output/removed counts.
 
@@ -507,6 +547,20 @@ are kept in memory (8 h, cookie `admin_session`, HttpOnly, SameSite=Strict).
   when there is one). `eval/check_probe.py` still parses every start in
   the fixture, so a bad date there fails that check (by design: it checks
   the probed data).
+- **Suspected prompt injections (human review).** Events the guard holds as
+  `suspect` are stored but hidden until a person decides on `/admin`.
+  **Approve** publishes the event without AI summaries (category `other`,
+  marked `review.approved` in `/api/events`); it is then deduplicated and
+  matched like any other event. **Keep hidden** records that it stays
+  hidden. Each decision is bound to a hash of the raw source text: if a
+  later probe changes the text, the decision stops applying and the event is
+  hidden and awaiting review again. A text or event that was ever held is
+  never sent to the model again, even after an edit; until a person decides
+  on its current text it stays hidden and awaiting review. Suspects of a run the kill switch halted are listed
+  for review too, so reviewing them is the way out of such a halt. Decisions
+  are overrides like split/merge/prefer: the database is snapshotted first,
+  every change is logged, nothing is deleted, and revoke is soft. Details:
+  `docs/safe-operation.md`, "Review of suspects".
 - Logins, logouts and override changes are logged in the database (never
   the password). Login/logout log rows are append-only and not snapshotted
   (a copy per failed login would let anyone fill `archive/`); every

@@ -69,7 +69,9 @@ def load_events(show_unenriched: bool = False) -> list[dict]:
     the same run's input. The MCP server always uses the default (False).
     Suspected prompt injections (db.SUSPECT) are never added: their title or
     venue can be the attack text. App.event (weather/trips by id) reads this
-    list, so those paths never see them either.
+    list, so those paths never see them either. The one exception is a
+    suspect an admin approved after reviewing its source text: it is in the
+    published list itself (no summaries, "review" set; harness.stages.pipeline).
     """
     try:
         conn = db.connect(readonly=True)
@@ -111,6 +113,10 @@ def load_events(show_unenriched: bool = False) -> list[dict]:
             "source_url": e["source_url"],
             # Only source URLs (match stage), never names: safe to expose.
             "also_listed_at": e.get("also_listed_at") or [e["source_url"]],
+            # {"approved": true, "at": ...} for a suspected prompt injection an
+            # admin reviewed and published: no AI summaries (category "other").
+            # null for every other event. Never names the admin.
+            "review": e.get("review"),
         })
     return sorted(out, key=lambda e: e["start"])
 

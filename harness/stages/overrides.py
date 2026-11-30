@@ -6,10 +6,15 @@ An override row is {id, kind, a_id, b_id} (harness.db stores them):
           a is then also preferred over b as the kept copy.
   prefer  when a and b end up merged, a is the kept copy.
 Rows whose ids are not both in this stage's input are ignored here.
+
+approve_suspect / hold_suspect (REVIEW_KINDS) are a person's decision on one
+suspected prompt injection (a_id = b_id); harness.stages.pipeline applies
+them before dedupe, and this class ignores them (a == b).
 """
 from harness.db import assign_ids
 
 KINDS = ("split", "merge", "prefer")
+REVIEW_KINDS = ("approve_suspect", "hold_suspect")
 
 
 class Overrides:

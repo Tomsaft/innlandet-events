@@ -1,0 +1,35 @@
+Duplicates with differing times, real fixtures  now=2026-11-30T12:00:00+01:00
+inputs 366 upcoming, published 361, merged by rule {'base': 3, 'same_source_exact': 1}
+candidate Hamar/Kulturradar pairs: 7, merged 3
+by variant (pairs / merged):
+  different_day                3 / 0
+  start_150_min_apart          1 / 0
+  start_only_vs_start_end      7 / 3
+
+MERGED (base)  variant=start_only_vs_start_end  title_rule=jaccard
+   H 2026-12-04T18:00:00+01:00 -> 2026-12-04T20:00:00+01:00  'Juleteatret 2026: "En julefortelling" av Charles Dickens' @ 'Teatersalen'
+   K 2026-12-04T18:00:00+01:00 -> None  'Juleteatret 2026: "En julefortelling" av Charles Dickens' @ 'Hamar Teater'
+   published 2026-12-04T18:00:00+01:00 -> 2026-12-04T20:00:00+01:00
+MERGED (base)  variant=start_only_vs_start_end  title_rule=ratio
+   H 2026-12-06T14:30:00+01:00 -> 2026-12-06T14:30:00+01:00  'Barnas jul - med forestilling kl1430' @ 'Prøysenhuset'
+   K 2026-12-06T14:30:00+01:00 -> None  'Barnas jul - med forestilling kl.14.30' @ 'Prøysenhuset'
+   published 2026-12-06T14:30:00+01:00 -> 2026-12-06T14:30:00+01:00
+MERGED (base)  variant=start_only_vs_start_end  title_rule=jaccard
+   H 2027-04-15T19:00:00+02:00 -> 2027-04-15T20:15:00+02:00  'Guttejente' @ 'Hamar kulturhus Teater Innlandet scene'
+   K 2027-04-15T19:00:00+02:00 -> None  'Guttejente' @ 'Hamar Kulturhus'
+   published 2027-04-15T19:00:00+02:00 -> 2027-04-15T20:15:00+02:00
+apart  variant=different_day,start_only_vs_start_end  title_rule=jaccard
+   H 2026-12-04T18:00:00+01:00 -> 2026-12-04T20:00:00+01:00  'Juleteatret 2026: "En julefortelling" av Charles Dickens' @ 'Teatersalen'
+   K 2026-12-05T17:00:00+01:00 -> None  'Juleteatret 2026: "En julefortelling" av Charles Dickens' @ 'Hamar Teater'
+apart  variant=different_day,start_only_vs_start_end  title_rule=ratio
+   H 2026-12-06T14:30:00+01:00 -> 2026-12-06T14:30:00+01:00  'Barnas jul - med forestilling kl1430' @ 'Prøysenhuset'
+   K 2026-12-05T12:00:00+01:00 -> None  'Barnas jul - med forestilling kl.12.00' @ 'Prøysenhuset'
+apart  variant=different_day,start_only_vs_start_end  title_rule=ratio
+   H 2026-12-06T14:30:00+01:00 -> 2026-12-06T14:30:00+01:00  'Barnas jul - med forestilling kl1430' @ 'Prøysenhuset'
+   K 2026-12-05T14:30:00+01:00 -> None  'Barnas jul - med forestilling kl.14.30' @ 'Prøysenhuset'
+apart near_miss=time  variant=start_150_min_apart,start_only_vs_start_end  title_rule=ratio
+   H 2026-12-06T14:30:00+01:00 -> 2026-12-06T14:30:00+01:00  'Barnas jul - med forestilling kl1430' @ 'Prøysenhuset'
+   K 2026-12-06T12:00:00+01:00 -> None  'Barnas jul - med forestilling kl.12.00' @ 'Prøysenhuset'
+
+match near misses: 1
+  time                   'Barnas jul - med forestilling kl1430' / 'Barnas jul - med forestilling kl.12.00' minutes_apart=150.0

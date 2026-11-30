@@ -166,6 +166,28 @@ const TalkParser = (() => {
     lufthavn: ["lufthavn", "lufthavna", "lufthavnen", "flyplass", "flyplassen", "gardermoen", "airport", "flughafen"],
     universitetet: ["universitet", "universitetet", "university", "campus", "høgskolen", "uni", "universität", "hochschule"],
   };
+  // Towns from /api/config "towns" (town -> kommune, e.g. moelv -> Ringsaker): events store
+  // the kommune in `municipality`, so a town word also matches that kommune's events.
+  // Keys go through norm() like everything else; multi-word keys are kept as "a b".
+  let townCache = { src: null, map: new Map() };
+  function townIndex(towns) {
+    if (!towns || typeof towns !== "object") return new Map();
+    if (townCache.src !== towns) {
+      const map = new Map();
+      for (const [k, v] of Object.entries(towns)) {
+        const key = tokens(k).join(" ");
+        if (key && typeof v === "string" && v.trim()) map.set(key, v.trim());
+      }
+      townCache = { src: towns, map };
+    }
+    return townCache.map;
+  }
+  /** townOf(place, towns) -> the kommune name for a known town word, else null. */
+  const townOf = (place, towns) => townIndex(towns).get(tokens(place).join(" ")) || null;
+  // Hyphen and space count the same ("Østre-Toten" = "Østre Toten"), like the keys.
+  const sameName = (a, b) => tokens(a).join(" ") === tokens(b).join(" ");
+  const inKommune = (e, kommune) => !!kommune && sameName(e.municipality, kommune);
+
   const FROM_WORDS = set(["fra", "frå", "from", "von", "ab"]);
   const FROM_END = set(["til", "to", "zu", "nach", "kl", "klokka", "klokken"]);
 
@@ -303,7 +325,7 @@ const TalkParser = (() => {
   // ---------- parse ----------
 
   /**
-   * parse(text, { origins, events, now }) -> {
+   * parse(text, { origins, events, towns, now }) -> {
    *   intent: "search" | "next" | "weather" | "trip" | "select",
    *   date: null | { kind, wd?, month?, day?, ymd?, from, to, evening? },
    *   evening, cats: [category keys], catWords: [the words that gave them],
@@ -382,6 +404,22 @@ const TalkParser = (() => {
     const placeWords = new Set();
     for (const e of ctx.events || []) for (const w of tokens(`${e.venue} ${e.municipality}`))
       if (w.length >= 4 && !GENERIC_PLACE.has(w) && !STOP.has(w)) placeWords.add(w);
+    //    Known towns (ctx.towns) count too, also when no venue names them; longest first.
+    const towns = townIndex(ctx.towns);
+    for (let i = 0; i < toks.length && towns.size; i++) {
+      for (let n = 3; n >= 1; n--) {
+        if (i + n > toks.length) continue;
+        const idx = Array.from({ length: n }, (_, k) => i + k);
+        if (idx.some((k) => used[k])) continue;
+        const key = idx.map((k) => toks[k]).join(" ");
+        if (n === 1 && (key.length < 3 || STOP.has(key))) continue;
+        if (!towns.has(key)) continue;
+        out.places.push(key);
+        for (const k of idx) used[k] = true;
+        i += n - 1;
+        break;
+      }
+    }
     toks.forEach((w, i) => {
       if (used[i]) return;
       const alias = Object.keys(PLACE_ALIASES).find((k) => PLACE_ALIASES[k].map(norm).includes(w));
@@ -418,6 +456,7 @@ const TalkParser = (() => {
       const r = dateRange(dateSpec, today);
       out.date = { ...dateSpec, ...r, evening: r.evening || out.evening };
     }
+    out.towns = ctx.towns || null; // so score()/match() can map town -> kommune
     out.names = !!(out.date || out.badDate || out.cats.length || out.places.length || out.words.length);
     out.hasCriteria = out.names || out.evening;
     out.intent = flags.trip ? "trip" : flags.weather ? "weather"
@@ -462,12 +501,15 @@ const TalkParser = (() => {
     if (evening && e.time_known && osloHour(e.start) < 16 && osloHour(e.end || e.start) < 17) return false;
     return true;
   }
+  // A place matches on venue/municipality words, or (a known town) on its kommune.
   const placeScore = (q, e) => {
     const words = tokens(`${e.venue} ${e.municipality}`);
-    return q.places.filter((p) => words.some((w) => w === p || w.startsWith(p) || w.includes(p))).length;
+    return q.places.filter((p) => words.some((w) => w === p || w.startsWith(p) || w.includes(p))
+      || inKommune(e, townOf(p, q.towns))).length;
   };
 
   /** match(parsed, events, now) -> { list, droppedWords }: matching events, soonest first,
+   *  (parsed.towns: the /api/config towns map, optional; lets "Moelv" find Ringsaker events)
    *  one per title + venue (the earliest date).
    *  - Categories: events of that category, plus events whose title/venue contains the
    *    category word itself (so "julemarked" and "Kunstbanken" find their events).
@@ -515,13 +557,14 @@ const TalkParser = (() => {
     for (const w of [...q.words, ...q.catWords, ...q.places]) {
       if (stems(w).some((x) => title.includes(x))) s += 3;
       else if (stems(w).some((x) => venue.includes(x))) s += 2;
+      else if (q.places.includes(w) && inKommune(e, townOf(w, q.towns))) s += 2;
     }
     if (q.cats.includes(e.category)) s += 1;
     if (q.date) s += 1;
     return s;
   }
 
-  return { parse, match, score, yesNo, leadYesNo, norm, tokens, osloDay, osloHour, addDays };
+  return { parse, match, score, yesNo, leadYesNo, townOf, sameName, norm, tokens, osloDay, osloHour, addDays };
 })();
 
 if (typeof module !== "undefined") module.exports = { TalkParser };

@@ -1,0 +1,74 @@
+# Municipality (kommune) of an event: harness/places.py, used by enrich for every source.
+# The Event field `municipality` means the kommune (the web page labels it "Kommune").
+# Order: a postcode in the address, then a place name in the address, then the source's
+# own town (Kulturradar, Ticketmaster), then a place name in the venue, then the default
+# for the source. Only places that occur in the committed fixtures are listed; add more
+# here as new towns appear. Keys are compared case-insensitively, "-" = " ".
+
+# Postcode -> kommune (codes seen in fixtures/*.json and a few neighbours; entered by hand from knowledge of
+# the region, not copied from Posten's register: check against it when adding codes).
+postcodes:
+  "2315": Hamar
+  "2316": Hamar
+  "2317": Hamar
+  "2318": Hamar
+  "2319": Hamar
+  "2321": Hamar
+  "2322": Hamar        # Ridabu
+  "2340": Løten
+  "2360": Ringsaker    # Rudshøgda
+  "2372": Ringsaker    # Brøttum
+  "2380": Ringsaker    # Brumunddal
+  "2381": Ringsaker
+  "2382": Ringsaker
+  "2383": Ringsaker
+  "2390": Ringsaker    # Moelv
+  "2391": Ringsaker
+  "2609": Lillehammer
+  "2618": Lillehammer
+  "2625": Lillehammer  # Fåberg
+  "2647": Sør-Fron
+  "2670": Sel          # Otta
+
+# Town, village or venue -> kommune. A kommune name maps to itself automatically.
+# Not listed on purpose: "Hadeland" (a region of three kommuner, not one) and "Valdres"
+# (a region): such a source town is kept as given and counted as unmapped.
+places:
+  Ridabu: Hamar
+  Ottestad: Stange
+  Brumunddal: Ringsaker
+  Moelv: Ringsaker
+  Rudshøgda: Ringsaker
+  Brøttum: Ringsaker
+  Prøysenhuset: Ringsaker
+  Fåberg: Lillehammer
+  Raufoss: Vestre Toten
+  Lena: Østre Toten
+  Østre-Toten: Østre Toten
+  Dokka: Nordre Land
+  Otta: Sel
+  Vinstra: Nord-Fron
+  Fagernes: Nord-Aurdal
+  Beitostølen: Øystre Slidre
+  # kommuner that occur as source towns (listed so the venue rule finds them too)
+  Hamar: Hamar
+  Ringsaker: Ringsaker
+  Løten: Løten
+  Stange: Stange
+  Lillehammer: Lillehammer
+  Gjøvik: Gjøvik
+  Elverum: Elverum
+  Kongsvinger: Kongsvinger
+  Tynset: Tynset
+  Trysil: Trysil
+  Åmot: Åmot
+  Alvdal: Alvdal
+  Engerdal: Engerdal
+  Søndre Land: Søndre Land
+  Sør-Fron: Sør-Fron
+  Østre Toten: Østre Toten
+
+# Used only when nothing above matches. Hamar kommune's calendar lists events
+# around Hamar; without any place in the listing, Hamar is the best guess (counted).
+default:
+  hamar_kommune: Hamar

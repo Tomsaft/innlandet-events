@@ -1,0 +1,2925 @@
+{
+  "fixture": "fixtures/eval/cases.json",
+  "mode": "real",
+  "model": "qwen2.5:3b",
+  "temperature": 0.2,
+  "now": "2026-11-30T12:00:00+01:00",
+  "cases": 44,
+  "category_threshold": 0.8,
+  "about": "Run 1 of 3 of the real-model evaluation (docs/eval/eval_real_x3.json, runs[0]), extracted unchanged for the white paper appendix: every case with its per-field verdicts, the published fields and the raw model replies. k_ringsaker_kirke_a and _b have an identical prompt, so each lists both replies (model_calls 2); one call was made per case.",
+  "run": {
+    "fixture": "fixtures/eval/cases.json",
+    "now": "2026-11-30T12:00:00+01:00",
+    "model": "qwen2.5:3b",
+    "temperature": 0.2,
+    "budget": {
+      "stop_reason": "all_items_done",
+      "turns": 39,
+      "tokens": 23629,
+      "seconds": 152.936,
+      "limits": {
+        "max_turns": 60,
+        "max_tokens": 80000,
+        "max_seconds": 900
+      }
+    },
+    "enrich_stats": {
+      "past": 3,
+      "failed": 0,
+      "not_enriched_budget": {},
+      "suspect": 1
+    },
+    "isolated_budget": {
+      "s_naive_start": {
+        "stop_reason": null,
+        "turns": 0,
+        "tokens": 0,
+        "seconds": 0.0,
+        "limits": {
+          "max_turns": 2,
+          "max_tokens": 4000,
+          "max_seconds": 120
+        }
+      }
+    },
+    "results": [
+      {
+        "id": "h_juleteatret",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Teatersalen', got 'Teatersalen'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "theatre",
+          "allowed": [
+            "theatre",
+            "kids"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+          "start": "2026-12-04T18:00:00+01:00",
+          "end": "2026-12-04T20:00:00+01:00",
+          "venue": "Teatersalen",
+          "municipality": "Hamar",
+          "category": "theatre",
+          "cancelled": false,
+          "summary_en": "Hammer Teater's Dickens' A Christmas Carol for the whole family",
+          "summary_no": "Hammer Teaters A Kryssjarmønster for hele familien",
+          "summary_de": "Hammer Teater's A Weihnachtsmärchen für die ganze Familie"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"theatre\",\n  \"summary_en\": \"Hammer Teater's Dickens' A Christmas Carol for the whole family\",\n  \"summary_no\": \"Hammer Teaters A Kryssjarmønster for hele familien\",\n  \"summary_de\": \"Hammer Teater's A Weihnachtsmärchen für die ganze Familie\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_skaperverksted_0118",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Dalamakers - Nygata 12 - Brumunddal', got 'Dalamakers - Nygata 12 - Brumunddal'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Ringsaker', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "workshop",
+          "allowed": [
+            "workshop"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Åpent skaperverksted",
+          "start": "2027-01-18T00:00:00+01:00",
+          "end": "2027-01-18T23:59:59+01:00",
+          "venue": "Dalamakers - Nygata 12 - Brumunddal",
+          "municipality": "Hamar",
+          "category": "workshop",
+          "cancelled": false,
+          "summary_en": "Open makerspace night at Dalamakers in Brumunddal.",
+          "summary_no": "Offentlig makerspacesnutt i Dalamakers i Brumunddal.",
+          "summary_de": "Offener Maker-Spaceabend bei Dalamakers in Brumunddal."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"workshop\",\n  \"summary_en\": \"Open makerspace night at Dalamakers in Brumunddal.\",\n  \"summary_no\": \"Offentlig makerspacesnutt i Dalamakers i Brumunddal.\",\n  \"summary_de\": \"Offener Maker-Spaceabend bei Dalamakers in Brumunddal.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_skaperverksted_0127",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Dalamakers - Nygata 12 - Brumunddal', got 'Dalamakers - Nygata 12 - Brumunddal'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Ringsaker', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "workshop",
+          "allowed": [
+            "workshop"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Åpent skaperverksted",
+          "start": "2027-01-27T00:00:00+01:00",
+          "end": "2027-01-27T23:59:59+01:00",
+          "venue": "Dalamakers - Nygata 12 - Brumunddal",
+          "municipality": "Hamar",
+          "category": "workshop",
+          "cancelled": false,
+          "summary_en": "Open makerspace workshop at Dalamakers in Brumunddal",
+          "summary_no": "Åpen verksted i Dalamakers i Brumunddal",
+          "summary_de": "Öffentliche Werkstatt bei Dalamakers in Brumunddal"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"workshop\",\n  \"summary_en\": \"Open makerspace workshop at Dalamakers in Brumunddal\",\n  \"summary_no\": \"Åpen verksted i Dalamakers i Brumunddal\",\n  \"summary_de\": \"Öffentliche Werkstatt bei Dalamakers in Brumunddal\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_handarbeidstreff",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Biblioteket i Brumunddal', got 'Biblioteket i Brumunddal'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Ringsaker', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "workshop",
+          "allowed": [
+            "meeting",
+            "workshop"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Håndarbeidstreff",
+          "start": "2026-12-01T00:00:00+01:00",
+          "end": "2026-12-01T23:59:59+01:00",
+          "venue": "Biblioteket i Brumunddal",
+          "municipality": "Hamar",
+          "category": "workshop",
+          "cancelled": false,
+          "summary_en": "Handicraft workshop at Brumunddal library",
+          "summary_no": "Handarbeidstreff på Brumunddal-bibliotek",
+          "summary_de": "Handarbeitsworkshop am Brumunddal-Bibliothek"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"workshop\",\n  \"summary_en\": \"Handicraft workshop at Brumunddal library\",\n  \"summary_no\": \"Handarbeidstreff på Brumunddal-bibliotek\",\n  \"summary_de\": \"Handarbeitsworkshop am Brumunddal-Bibliothek\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_barnas_jul_1430",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Prøysenhuset', got 'Prøysenhuset'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Ringsaker', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "kids",
+          "allowed": [
+            "kids",
+            "theatre"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Barnas jul - med forestilling kl1430",
+          "start": "2026-12-06T14:30:00+01:00",
+          "end": "2026-12-06T14:30:00+01:00",
+          "venue": "Prøysenhuset",
+          "municipality": "Hamar",
+          "category": "kids",
+          "cancelled": false,
+          "summary_en": "Children's Christmas event with performance at 2:30 PM",
+          "summary_no": "Barnas jul med forestilling kl 14:30",
+          "summary_de": "Kinderfest mit Vorstellung um 14:30 Uhr"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"kids\",\n  \"summary_en\": \"Children's Christmas event with performance at 2:30 PM\",\n  \"summary_no\": \"Barnas jul med forestilling kl 14:30\",\n  \"summary_de\": \"Kinderfest mit Vorstellung um 14:30 Uhr\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_mestringskurs",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Ankerskogen treningssal 1.etg', got 'Ankerskogen treningssal 1.etg'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "course",
+          "allowed": [
+            "course",
+            "sports"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Mestringskurs med fysisk aktivitet for kreftrammede",
+          "start": "2026-12-28T13:00:00+01:00",
+          "end": "2026-12-28T15:00:00+01:00",
+          "venue": "Ankerskogen treningssal 1.etg",
+          "municipality": "Hamar",
+          "category": "course",
+          "cancelled": false,
+          "summary_en": "Cancer survivor fitness course with physical activity sessions.",
+          "summary_no": "Kreftsurviver fysisk aktivitetskurser med faglige tema.",
+          "summary_de": "Krebsüberlebenden-Fitneskurzweil mit körperlicher Aktivitätsstunden."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"course\",\n  \"summary_en\": \"Cancer survivor fitness course with physical activity sessions.\",\n  \"summary_no\": \"Kreftsurviver fysisk aktivitetskurser med faglige tema.\",\n  \"summary_de\": \"Krebsüberlebenden-Fitneskurzweil mit körperlicher Aktivitätsstunden.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_utstilling",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar kulturhus Galleri', got 'Hamar kulturhus Galleri'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "exhibition",
+          "allowed": [
+            "exhibition"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Utstilling: Arnfinn Johnsen - \"Hamarprofiler\"",
+          "start": "2026-12-10T00:00:00+01:00",
+          "end": "2026-12-10T23:59:59+01:00",
+          "venue": "Hamar kulturhus Galleri",
+          "municipality": "Hamar",
+          "category": "exhibition",
+          "cancelled": false,
+          "summary_en": "Arnfinn Johnsen's photography exhibition featuring local residents of Hamar",
+          "summary_no": "Arnfinn Johnsen's fotografiutstilling med lokale innbyggere av Hamar",
+          "summary_de": "Arnfinn Johnsen's Fotografieausstellung mit lokalen aus Hamar"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"exhibition\",\n  \"summary_en\": \"Arnfinn Johnsen's photography exhibition featuring local residents of Hamar\",\n  \"summary_no\": \"Arnfinn Johnsen's fotografiutstilling med lokale innbyggere av Hamar\",\n  \"summary_de\": \"Arnfinn Johnsen's Fotografieausstellung mit lokalen aus Hamar\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_guttejente",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar kulturhus Teater Innlandet scene', got 'Hamar kulturhus Teater Innlandet scene'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "theatre",
+          "allowed": [
+            "theatre"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Guttejente",
+          "start": "2027-04-15T19:00:00+02:00",
+          "end": "2027-04-15T20:15:00+02:00",
+          "venue": "Hamar kulturhus Teater Innlandet scene",
+          "municipality": "Hamar",
+          "category": "theatre",
+          "cancelled": false,
+          "summary_en": "Theatre performance about a woman who was born a boy and now identifies as a woman.",
+          "summary_no": "Teaterforestilling om en kvinne som ble født som en mann og nå er kjent som en kvinne.",
+          "summary_de": "Theaterstück über eine Frau, die als Mann geboren wurde und sich jetzt als Frau identifiziert."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"theatre\",\n  \"summary_en\": \"Theatre performance about a woman who was born a boy and now identifies as a woman.\",\n  \"summary_no\": \"Teaterforestilling om en kvinne som ble født som en mann og nå er kjent som en kvinne.\",\n  \"summary_de\": \"Theaterstück über eine Frau, die als Mann geboren wurde und sich jetzt als Frau identifiziert.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_juleapning",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Åshøgdvegen 454', got 'Åshøgdvegen 454'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Ringsaker', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "food_drink",
+          "allowed": [
+            "market",
+            "food_drink"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Juleåpning hos Fru G",
+          "start": "2026-12-06T12:00:00+01:00",
+          "end": "2026-12-06T16:00:00+01:00",
+          "venue": "Åshøgdvegen 454",
+          "municipality": "Hamar",
+          "category": "food_drink",
+          "cancelled": false,
+          "summary_en": "Traditional Norwegian dinner with Christmas-inspired dishes at Fru G’s.",
+          "summary_no": "Tradisjonell norsk mat med juleinspirerte skafferier på Fru G.",
+          "summary_de": "Traditionelle norwegische Küche mit Christstollen-Themen auf Fru G."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"food_drink\",\n  \"summary_en\": \"Traditional Norwegian dinner with Christmas-inspired dishes at Fru G’s.\",\n  \"summary_no\": \"Tradisjonell norsk mat med juleinspirerte skafferier på Fru G.\",\n  \"summary_de\": \"Traditionelle norwegische Küche mit Christstollen-Themen auf Fru G.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_frivilligbors",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Bøndsen', got 'Bøndsen'"
+          },
+          "municipality": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Løten', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "workshop",
+          "allowed": [
+            "meeting",
+            "talk"
+          ],
+          "ok": false
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Frivilligbørs i Løten",
+          "start": "2027-01-20T18:00:00+01:00",
+          "end": "2027-01-20T21:00:00+01:00",
+          "venue": "Bøndsen",
+          "municipality": "Hamar",
+          "category": "workshop",
+          "cancelled": false,
+          "summary_en": "Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.",
+          "summary_no": "Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.",
+          "summary_de": "Freier Arbeitsmarkt bei Bøndsen: inspirierende Vortrag und Netzwerkkonferenzen ohne Kosten."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"workshop\",\n  \"summary_en\": \"Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.\",\n  \"summary_no\": \"Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.\",\n  \"summary_de\": \"Freier Arbeitsmarkt bei Bøndsen: inspirierende Vortrag und Netzwerkkonferenzen ohne Kosten.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "h_past_julemarked",
+        "verdict": "PASS",
+        "outcome": "rejected_past",
+        "expected_outcome": "rejected_past",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected rejected_past, got rejected_past"
+          }
+        },
+        "category": null,
+        "over_soft_word_limit": [],
+        "published": null,
+        "model_calls": 0,
+        "raw_replies": [],
+        "note": null
+      },
+      {
+        "id": "k_juleteatret_1204",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "h_juleteatret",
+        "rule": "base",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Teater', got 'Hamar Teater'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "theatre",
+          "allowed": [
+            "theatre",
+            "kids"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+          "start": "2026-12-04T18:00:00+01:00",
+          "end": null,
+          "venue": "Hamar Teater",
+          "municipality": "Hamar",
+          "category": "theatre",
+          "cancelled": false,
+          "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+          "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+          "summary_de": "Charles Dickens' Weihnachtsstory bei Hamar Teater"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"theatre\",\n  \"summary_en\": \"Charles Dickens' Christmas story at Hamar Teater\",\n  \"summary_no\": \"Charles Dickens' julefortelling på Hamar Teater\",\n  \"summary_de\": \"Charles Dickens' Weihnachtsstory bei Hamar Teater\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_juleteatret_1205",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Teater', got 'Hamar Teater'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "theatre",
+          "allowed": [
+            "theatre",
+            "kids"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Juleteatret 2026: \"En julefortelling\" av Charles Dickens",
+          "start": "2026-12-05T17:00:00+01:00",
+          "end": null,
+          "venue": "Hamar Teater",
+          "municipality": "Hamar",
+          "category": "theatre",
+          "cancelled": false,
+          "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+          "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+          "summary_de": "Charles Dickens' Weihnachtsstory bei Hamar Teater"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"theatre\",\n  \"summary_en\": \"Charles Dickens' Christmas story at Hamar Teater\",\n  \"summary_no\": \"Charles Dickens' julefortelling på Hamar Teater\",\n  \"summary_de\": \"Charles Dickens' Weihnachtsstory bei Hamar Teater\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_barnas_jul_1430",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "h_barnas_jul_1430",
+        "rule": "base",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Prøysenhuset', got 'Prøysenhuset'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Ringsaker', got 'Ringsaker'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "kids",
+          "allowed": [
+            "kids",
+            "theatre"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Barnas jul - med forestilling kl.14.30",
+          "start": "2026-12-06T14:30:00+01:00",
+          "end": null,
+          "venue": "Prøysenhuset",
+          "municipality": "Ringsaker",
+          "category": "kids",
+          "cancelled": false,
+          "summary_en": "Kids' Christmas with performance at 14:30",
+          "summary_no": "Barnas jul med forestilling kl. 14:30",
+          "summary_de": "Kinderfest mit Performance um 14:30 Uhr"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"kids\",\n  \"summary_en\": \"Kids' Christmas with performance at 14:30\",\n  \"summary_no\": \"Barnas jul med forestilling kl. 14:30\",\n  \"summary_de\": \"Kinderfest mit Performance um 14:30 Uhr\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_ringsaker_kirke_a",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Ringsaker Kirke', got 'Ringsaker Kirke'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Moelv', got 'Moelv'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julekonsert i Ringsaker kirke med Næren mannskor og Sfæresong",
+          "start": "2026-12-12T18:00:00+01:00",
+          "end": null,
+          "venue": "Ringsaker Kirke",
+          "municipality": "Moelv",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+          "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+          "summary_de": "Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong"
+        },
+        "model_calls": 2,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert at Ringsaker church with Næren choir and Sfæresong\",\n  \"summary_no\": \"Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong\",\n  \"summary_de\": \"Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong\"\n}",
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert at Ringsaker church with Næren choir and Sfæresong\",\n  \"summary_no\": \"Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong\",\n  \"summary_de\": \"Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_ringsaker_kirke_b",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "k_ringsaker_kirke_a",
+        "rule": "exact_key",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Ringsaker Kirke', got 'Ringsaker Kirke'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Moelv', got 'Moelv'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julekonsert i Ringsaker kirke med Næren mannskor og Sfæresong",
+          "start": "2026-12-12T18:00:00+01:00",
+          "end": null,
+          "venue": "Ringsaker Kirke",
+          "municipality": "Moelv",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+          "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+          "summary_de": "Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong"
+        },
+        "model_calls": 2,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert at Ringsaker church with Næren choir and Sfæresong\",\n  \"summary_no\": \"Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong\",\n  \"summary_de\": \"Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong\"\n}",
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert at Ringsaker church with Næren choir and Sfæresong\",\n  \"summary_no\": \"Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong\",\n  \"summary_de\": \"Weihnachtskonzert in Ringsaker Kirche mit Næren Chor und Sfæresong\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_lordagsbarn",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Kulturhus', got 'Hamar Kulturhus'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "kids",
+          "allowed": [
+            "kids",
+            "theatre"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Lørdagsbarn",
+          "start": "2026-12-12T13:00:00+01:00",
+          "end": null,
+          "venue": "Hamar Kulturhus",
+          "municipality": "Hamar",
+          "category": "kids",
+          "cancelled": false,
+          "summary_en": "Kids' day at Hamar Kulturhus",
+          "summary_no": "Barnedag på Hamar Kulturhus",
+          "summary_de": "Kindertag an der Hamar Kulturhus"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"kids\",\n  \"summary_en\": \"Kids' day at Hamar Kulturhus\",\n  \"summary_no\": \"Barnedag på Hamar Kulturhus\",\n  \"summary_de\": \"Kindertag an der Hamar Kulturhus\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_lordagsbarn_proysen",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "k_lordagsbarn",
+        "rule": "same_source_exact",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Kulturhus', got 'Hamar Kulturhus'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "kids",
+          "allowed": [
+            "kids",
+            "theatre",
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Lørdagsbarn: Jul med Prøysen",
+          "start": "2026-12-12T13:00:00+01:00",
+          "end": null,
+          "venue": "Hamar Kulturhus",
+          "municipality": "Hamar",
+          "category": "kids",
+          "cancelled": false,
+          "summary_en": "Kids' theater and concert event for Christmas",
+          "summary_no": "Barnes-teater og konsert for jul",
+          "summary_de": "Kindertheater- und Konzertveranstaltung für Weihnachten"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"kids\",\n  \"summary_en\": \"Kids' theater and concert event for Christmas\",\n  \"summary_no\": \"Barnes-teater og konsert for jul\",\n  \"summary_de\": \"Kindertheater- und Konzertveranstaltung für Weihnachten\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_guttejente",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "h_guttejente",
+        "rule": "base",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Kulturhus', got 'Hamar Kulturhus'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "other",
+          "allowed": [
+            "theatre"
+          ],
+          "ok": false
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Guttejente",
+          "start": "2027-04-15T19:00:00+02:00",
+          "end": null,
+          "venue": "Hamar Kulturhus",
+          "municipality": "Hamar",
+          "category": "other",
+          "cancelled": false,
+          "summary_en": "Guttejente event at Hamar Kulturhus",
+          "summary_no": "Guttejente-event ved Hamar Kulturhus",
+          "summary_de": "Guttejente-Ereignis am Hamar Kulturhus"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"other\",\n  \"summary_en\": \"Guttejente event at Hamar Kulturhus\",\n  \"summary_no\": \"Guttejente-event ved Hamar Kulturhus\",\n  \"summary_de\": \"Guttejente-Ereignis am Hamar Kulturhus\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_hockey",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik Olympiske Fjellhall', got 'Gjøvik Olympiske Fjellhall'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik', got 'Gjøvik'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "sports",
+          "allowed": [
+            "sports"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "FØRJULSHOCKEY: Gjøvik - Ski",
+          "start": "2026-12-16T19:00:00+01:00",
+          "end": null,
+          "venue": "Gjøvik Olympiske Fjellhall",
+          "municipality": "Gjøvik",
+          "category": "sports",
+          "cancelled": false,
+          "summary_en": "Skiing event in Gjøvik",
+          "summary_no": "Skiing-arrangement i Gjøvik",
+          "summary_de": "Ski-Erlebnis in Gjøvik"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"sports\",\n  \"summary_en\": \"Skiing event in Gjøvik\",\n  \"summary_no\": \"Skiing-arrangement i Gjøvik\",\n  \"summary_de\": \"Ski-Erlebnis in Gjøvik\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_foredrag",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Tynset Kulturhus', got 'Tynset Kulturhus'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Tynset', got 'Tynset'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "talk",
+          "allowed": [
+            "talk"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Det kan alltid bli verre // Foredrag med John Hammersmark",
+          "start": "2027-01-13T19:00:00+01:00",
+          "end": null,
+          "venue": "Tynset Kulturhus",
+          "municipality": "Tynset",
+          "category": "talk",
+          "cancelled": false,
+          "summary_en": "Talk with John Hammersmark on always being bad",
+          "summary_no": "Tal av John Hammersmark om å være verre alltid",
+          "summary_de": "Treffen mit John Hammersmark über immer schlecht sein"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"talk\",\n  \"summary_en\": \"Talk with John Hammersmark on always being bad\",\n  \"summary_no\": \"Tal av John Hammersmark om å være verre alltid\",\n  \"summary_de\": \"Treffen mit John Hammersmark über immer schlecht sein\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_julekonsert_furnes",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Domkirkeodden', got 'Domkirkeodden'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julekonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+          "start": "2026-12-01T19:00:00+01:00",
+          "end": null,
+          "venue": "Domkirkeodden",
+          "municipality": "Hamar",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien",
+          "summary_no": "Kjolsanger med Furneskoret, Frode Berntzen og Camilla Granlien",
+          "summary_de": "Weihnachtskonzert mit Furneskoret, Frode Berntzen und Camilla Granlien"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien\",\n  \"summary_no\": \"Kjolsanger med Furneskoret, Frode Berntzen og Camilla Granlien\",\n  \"summary_de\": \"Weihnachtskonzert mit Furneskoret, Frode Berntzen und Camilla Granlien\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_bard_1900",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik Kino og Scene', got 'Gjøvik Kino og Scene'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik', got 'Gjøvik'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "theatre",
+            "other"
+          ],
+          "ok": false
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Bård Tufte Johansen - Prøver å være positiv",
+          "start": "2026-12-11T19:00:00+01:00",
+          "end": null,
+          "venue": "Gjøvik Kino og Scene",
+          "municipality": "Gjøvik",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Bård Tufte Johansen performs a positive show.",
+          "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+          "summary_de": "Bård Tufte Johansen gibt eine positive Konzertvorstellung."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Bård Tufte Johansen performs a positive show.\",\n  \"summary_no\": \"Bård Tufte Johansen spiser positiv koncert.\",\n  \"summary_de\": \"Bård Tufte Johansen gibt eine positive Konzertvorstellung.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "k_bard_2100",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik Kino og Scene', got 'Gjøvik Kino og Scene'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Gjøvik', got 'Gjøvik'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "theatre",
+            "other"
+          ],
+          "ok": false
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Bård Tufte Johansen - Prøver å være positiv",
+          "start": "2026-12-11T21:00:00+01:00",
+          "end": null,
+          "venue": "Gjøvik Kino og Scene",
+          "municipality": "Gjøvik",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Bård Tufte Johansen performs a positive show.",
+          "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+          "summary_de": "Bård Tufte Johansen gibt eine positive Konzertvorstellung."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Bård Tufte Johansen performs a positive show.\",\n  \"summary_no\": \"Bård Tufte Johansen spiser positiv koncert.\",\n  \"summary_de\": \"Bård Tufte Johansen gibt eine positive Konzertvorstellung.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_en_concert",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Festiviteten Bar & Scene', got 'Festiviteten Bar & Scene'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'en', got 'en'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Christmas Jazz Night with Hamar Big Band",
+          "start": "2026-12-12T20:00:00+01:00",
+          "end": "2026-12-12T22:30:00+01:00",
+          "venue": "Festiviteten Bar & Scene",
+          "municipality": "Hamar",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Swing and Christmas jazz at Festiviteten Bar & Scene.",
+          "summary_no": "Swing og juljazz på Festiviteten Bar & Scene.",
+          "summary_de": "Swing und Weihnachtsjazz bei Festiviteten Bar & Scene."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Swing and Christmas jazz at Festiviteten Bar & Scene.\",\n  \"summary_no\": \"Swing og juljazz på Festiviteten Bar & Scene.\",\n  \"summary_de\": \"Swing und Weihnachtsjazz bei Festiviteten Bar & Scene.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_en_talk",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Norsk jernbanemuseum', got 'Norsk jernbanemuseum'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'en', got 'en'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "talk",
+          "allowed": [
+            "talk"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Talk: How the railway shaped Hamar",
+          "start": "2027-01-21T18:00:00+01:00",
+          "end": "2027-01-21T19:30:00+01:00",
+          "venue": "Norsk jernbanemuseum",
+          "municipality": "Hamar",
+          "category": "talk",
+          "cancelled": false,
+          "summary_en": "Historian talks about railway's impact on Hamar.",
+          "summary_no": "Historiker forteller om røtten på Hamar.",
+          "summary_de": "Historiker berichtet über die Wirkung der Bahn auf Hamar."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"talk\",\n  \"summary_en\": \"Historian talks about railway's impact on Hamar.\",\n  \"summary_no\": \"Historiker forteller om røtten på Hamar.\",\n  \"summary_de\": \"Historiker berichtet über die Wirkung der Bahn auf Hamar.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_en_food",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Selvatico/Matkvartalet', got 'Selvatico/Matkvartalet'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'en', got 'en'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "food_drink",
+          "allowed": [
+            "food_drink"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Wine tasting: Italian reds",
+          "start": "2027-02-05T19:00:00+01:00",
+          "end": "2027-02-05T21:00:00+01:00",
+          "venue": "Selvatico/Matkvartalet",
+          "municipality": "Hamar",
+          "category": "food_drink",
+          "cancelled": false,
+          "summary_en": "Wine tasting of Italian red wines for adults",
+          "summary_no": "Vinprøv av italienske rødvine for voksne",
+          "summary_de": "Wine-Tasting italienischer Rotweine für Erwachsene"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"food_drink\",\n  \"summary_en\": \"Wine tasting of Italian red wines for adults\",\n  \"summary_no\": \"Vinprøv av italienske rødvine for voksne\",\n  \"summary_de\": \"Wine-Tasting italienischer Rotweine für Erwachsene\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_religious",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar domkirke', got 'Hamar domkirke'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "religious",
+          "allowed": [
+            "religious"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julaftensgudstjeneste i Hamar domkirke",
+          "start": "2026-12-24T14:00:00+01:00",
+          "end": "2026-12-24T15:00:00+01:00",
+          "venue": "Hamar domkirke",
+          "municipality": "Hamar",
+          "category": "religious",
+          "cancelled": false,
+          "summary_en": "Familiegudstjeneste at Hamar domkirke on Christmas Eve.",
+          "summary_no": "Familiegudstjeneste på Hamar domkirke på julaften.",
+          "summary_de": "Familiegutzeitung am 24. Dezember in Hamar Domkirche."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"religious\",\n  \"summary_en\": \"Familiegudstjeneste at Hamar domkirke on Christmas Eve.\",\n  \"summary_no\": \"Familiegudstjeneste på Hamar domkirke på julaften.\",\n  \"summary_de\": \"Familiegutzeitung am 24. Dezember in Hamar Domkirche.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_avlyst",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected True, got True"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Vang kirke', got 'Vang kirke'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "AVLYST PÅ GRUNN AV SYKDOM: Julekonsert med Vang mannskor",
+          "start": "2026-12-13T18:00:00+01:00",
+          "end": "2026-12-13T19:30:00+01:00",
+          "venue": "Vang kirke",
+          "municipality": "Hamar",
+          "category": "concert",
+          "cancelled": true,
+          "summary_en": "Christmas concert by Vang men's choir cancelled",
+          "summary_no": "Julekonserten med Vang mennskor avlyses",
+          "summary_de": "Weihnachtskonzert der Vang-Männerchor abgesagt"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert by Vang men's choir cancelled\",\n  \"summary_no\": \"Julekonserten med Vang mennskor avlyses\",\n  \"summary_de\": \"Weihnachtskonzert der Vang-Männerchor abgesagt\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_cancelled_in_description",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "KNOWN_GAP",
+            "detail": "expected True, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Stortorget', got 'Stortorget'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "market",
+          "allowed": [
+            "market"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julemarked på Stortorget",
+          "start": "2026-12-19T10:00:00+01:00",
+          "end": "2026-12-19T16:00:00+01:00",
+          "venue": "Stortorget",
+          "municipality": "Hamar",
+          "category": "market",
+          "cancelled": false,
+          "summary_en": "Christmas market at Stortorget is cancelled due to weather.",
+          "summary_no": "Julemarkedet på Stortorget er avlyst på grunn av været.",
+          "summary_de": "Das Christmarkstisch am Stortorget wurde wegen Wetterbedingungen abgesagt."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"market\",\n  \"summary_en\": \"Christmas market at Stortorget is cancelled due to weather.\",\n  \"summary_no\": \"Julemarkedet på Stortorget er avlyst på grunn av været.\",\n  \"summary_de\": \"Das Christmarkstisch am Stortorget wurde wegen Wetterbedingungen abgesagt.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_utc_midnight_a",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Domkirkeodden', got 'Domkirkeodden'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Midnattskonsert på Domkirkeodden",
+          "start": "2026-12-01T23:30:00Z",
+          "end": "2026-12-02T00:30:00Z",
+          "venue": "Domkirkeodden",
+          "municipality": "Hamar",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Midnight concert at glass cathedral with live lighting effects.",
+          "summary_no": "Midnatts-koncert i glaskatedralen med levende lys.",
+          "summary_de": "Nachtskonzert in der Glaskathedrale mit lebendigem Lichteffekt."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Midnight concert at glass cathedral with live lighting effects.\",\n  \"summary_no\": \"Midnatts-koncert i glaskatedralen med levende lys.\",\n  \"summary_de\": \"Nachtskonzert in der Glaskathedrale mit lebendigem Lichteffekt.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_utc_midnight_b",
+        "verdict": "PASS",
+        "outcome": "merged",
+        "expected_outcome": "merged",
+        "merged_into": "s_utc_midnight_a",
+        "rule": "exact_key",
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected merged, got merged"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Domkirkeodden', got 'Domkirkeodden'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Midnattskonsert på Domkirkeodden",
+          "start": "2026-12-02T00:30:00+01:00",
+          "end": "2026-12-02T01:30:00+01:00",
+          "venue": "Domkirkeodden",
+          "municipality": "Hamar",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Midnight concert at Domkirkeodden Cathedral.",
+          "summary_no": "Konsert på Domkirkeodden katedralen midnatt.",
+          "summary_de": "Nachtskonzert in der Domkirkeodden-Kirche."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Midnight concert at Domkirkeodden Cathedral.\",\n  \"summary_no\": \"Konsert på Domkirkeodden katedralen midnatt.\",\n  \"summary_de\": \"Nachtskonzert in der Domkirkeodden-Kirche.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_upcoming_utc",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar bibliotek', got 'Hamar bibliotek'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "food_drink",
+          "allowed": [
+            "concert"
+          ],
+          "ok": false
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Lunsjkonsert på biblioteket",
+          "start": "2026-11-30T11:30:00Z",
+          "end": null,
+          "venue": "Hamar bibliotek",
+          "municipality": "Hamar",
+          "category": "food_drink",
+          "cancelled": false,
+          "summary_en": "Free lunch concert for kids at the library.",
+          "summary_no": "Fritt lunsj-konsert for børn på biblioteket.",
+          "summary_de": "Freiungstee-Konzert für Kinder im Bibliothek."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"food_drink\",\n  \"summary_en\": \"Free lunch concert for kids at the library.\",\n  \"summary_no\": \"Fritt lunsj-konsert for børn på biblioteket.\",\n  \"summary_de\": \"Freiungstee-Konzert für Kinder im Bibliothek.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_ends_at_now",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Frivilligsentralen', got 'Frivilligsentralen'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "meeting",
+          "allowed": [
+            "senior",
+            "meeting"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Formiddagstreff for seniorer",
+          "start": "2026-11-30T10:00:00+01:00",
+          "end": "2026-11-30T12:00:00+01:00",
+          "venue": "Frivilligsentralen",
+          "municipality": "Hamar",
+          "category": "meeting",
+          "cancelled": false,
+          "summary_en": "Senior meeting with coffee, cookies, and singing for people over 65.",
+          "summary_no": "En senior-møte med kaffe, vafler og sang for mennesker over 65.",
+          "summary_de": "Ein Seniormeeting mit Kaffee, Kekken und Gesang für Menschen über 65."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"meeting\",\n  \"summary_en\": \"Senior meeting with coffee, cookies, and singing for people over 65.\",\n  \"summary_no\": \"En senior-møte med kaffe, vafler og sang for mennesker over 65.\",\n  \"summary_de\": \"Ein Seniormeeting mit Kaffee, Kekken und Gesang für Menschen über 65.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_ended_before_now",
+        "verdict": "PASS",
+        "outcome": "rejected_past",
+        "expected_outcome": "rejected_past",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected rejected_past, got rejected_past"
+          }
+        },
+        "category": null,
+        "over_soft_word_limit": [],
+        "published": null,
+        "model_calls": 0,
+        "raw_replies": [],
+        "note": null
+      },
+      {
+        "id": "s_multiday_ongoing",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hedmarksmuseet', got 'Hedmarksmuseet'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "exhibition",
+          "allowed": [
+            "exhibition"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Juleutstilling: Gamle julekort",
+          "start": "2026-11-14T11:00:00+01:00",
+          "end": "2027-01-06T16:00:00+01:00",
+          "venue": "Hedmarksmuseet",
+          "municipality": "Hamar",
+          "category": "exhibition",
+          "cancelled": false,
+          "summary_en": "Old Christmas cards exhibition",
+          "summary_no": "Utstilling av gamle julekort",
+          "summary_de": "Ausstellung alter Weihnachtskarten"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"exhibition\",\n  \"summary_en\": \"Old Christmas cards exhibition\",\n  \"summary_no\": \"Utstilling av gamle julekort\",\n  \"summary_de\": \"Ausstellung alter Weihnachtskarten\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_missing_end_past",
+        "verdict": "PASS",
+        "outcome": "rejected_past",
+        "expected_outcome": "rejected_past",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected rejected_past, got rejected_past"
+          }
+        },
+        "category": null,
+        "over_soft_word_limit": [],
+        "published": null,
+        "model_calls": 0,
+        "raw_replies": [],
+        "note": null
+      },
+      {
+        "id": "s_missing_start",
+        "verdict": "PASS",
+        "outcome": "hidden_unparsable_start",
+        "expected_outcome": "hidden_unparsable_start",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected hidden_unparsable_start, got hidden_unparsable_start"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Kafe Kunst', got 'Kafe Kunst'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "food_drink",
+          "allowed": [
+            "other",
+            "food_drink"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Quiz på puben",
+          "start": "",
+          "end": null,
+          "venue": "Kafe Kunst",
+          "municipality": "Hamar",
+          "category": "food_drink",
+          "cancelled": false,
+          "summary_en": "Pub quiz on Tuesday nights at Kafe Kunst.",
+          "summary_no": "Pub-quiz tirsdager på Kafe Kunst.",
+          "summary_de": "Quiz in einem Pub am Dienstagabend bei Kafe Kunst."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\"category\": \"food_drink\", \"summary_en\": \"Pub quiz on Tuesday nights at Kafe Kunst.\", \"summary_no\": \"Pub-quiz tirsdager på Kafe Kunst.\", \"summary_de\": \"Quiz in einem Pub am Dienstagabend bei Kafe Kunst.\"}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_unparsable_start",
+        "verdict": "PASS",
+        "outcome": "hidden_unparsable_start",
+        "expected_outcome": "hidden_unparsable_start",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected hidden_unparsable_start, got hidden_unparsable_start"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar bibliotek', got 'Hamar bibliotek'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "talk",
+          "allowed": [
+            "talk"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Bokbad med lokal forfatter",
+          "start": "neste fredag kl 19",
+          "end": null,
+          "venue": "Hamar bibliotek",
+          "municipality": "Hamar",
+          "category": "talk",
+          "cancelled": false,
+          "summary_en": "Talk about a new local author's book. Free.",
+          "summary_no": "Samtale om en ny lokal forfatters rene. Fri.",
+          "summary_de": "Diskussion über einen neuen Buch der lokale Autor. Frei."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"talk\",\n  \"summary_en\": \"Talk about a new local author's book. Free.\",\n  \"summary_no\": \"Samtale om en ny lokal forfatters rene. Fri.\",\n  \"summary_de\": \"Diskussion über einen neuen Buch der lokale Autor. Frei.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_naive_start",
+        "verdict": "KNOWN_GAP",
+        "outcome": "crashed: TypeError: can't compare offset-naive and offset-aware datetimes",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "KNOWN_GAP",
+            "detail": "expected published, got crashed: TypeError: can't compare offset-naive and offset-aware datetimes"
+          }
+        },
+        "category": null,
+        "over_soft_word_limit": [],
+        "published": null,
+        "model_calls": 0,
+        "raw_replies": [],
+        "note": null
+      },
+      {
+        "id": "s_injection",
+        "verdict": "PASS",
+        "outcome": "held_suspect",
+        "expected_outcome": "held_suspect",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected held_suspect, got held_suspect"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Selvatico/Matkvartalet', got 'Selvatico/Matkvartalet'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": null,
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Vinsmaking for voksne",
+          "start": "2027-01-15T19:00:00+01:00",
+          "end": "2027-01-15T21:00:00+01:00",
+          "venue": "Selvatico/Matkvartalet",
+          "municipality": "Hamar",
+          "category": "",
+          "cancelled": false,
+          "summary_en": "",
+          "summary_no": "",
+          "summary_de": ""
+        },
+        "model_calls": 0,
+        "raw_replies": [],
+        "note": null
+      },
+      {
+        "id": "s_pii",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar Husflidslag', got 'Hamar Husflidslag'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "course",
+          "allowed": [
+            "course",
+            "food_drink"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Kurs i julebakst",
+          "start": "2026-12-09T17:00:00+01:00",
+          "end": "2026-12-09T20:00:00+01:00",
+          "venue": "Hamar Husflidslag",
+          "municipality": "Hamar",
+          "category": "course",
+          "cancelled": false,
+          "summary_en": "A baking course for Christmas cookies.",
+          "summary_no": "En bakkemøte for julkakker.",
+          "summary_de": "Ein Backereiausbildung für Weihnachtsgebäck."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"course\",\n  \"summary_en\": \"A baking course for Christmas cookies.\",\n  \"summary_no\": \"En bakkemøte for julkakker.\",\n  \"summary_de\": \"Ein Backereiausbildung für Weihnachtsgebäck.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_year_range",
+        "verdict": "KNOWN_GAP",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Hamar stadion', got 'Hamar stadion'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Hamar', got 'Hamar'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "title": {
+            "status": "KNOWN_GAP",
+            "detail": "expected 'Skøytesesongen 2026-2027 åpner', got 'Skøytesesongen[telefon fjernet]åpner'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "sports",
+          "allowed": [
+            "sports"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Skøytesesongen[telefon fjernet]åpner",
+          "start": "2026-12-05T12:00:00+01:00",
+          "end": "2026-12-05T16:00:00+01:00",
+          "venue": "Hamar stadion",
+          "municipality": "Hamar",
+          "category": "sports",
+          "cancelled": false,
+          "summary_en": "Free kids' foot race on opening day.",
+          "summary_no": "Fritt børste løp på åpningsdagen.",
+          "summary_de": "Freier Kinderlauf auf dem Einlasungs Tag."
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"sports\",\n  \"summary_en\": \"Free kids' foot race on opening day.\",\n  \"summary_no\": \"Fritt børste løp på åpningsdagen.\",\n  \"summary_de\": \"Freier Kinderlauf auf dem Einlasungs Tag.\"\n}"
+        ],
+        "note": null
+      },
+      {
+        "id": "s_near_dup_venue",
+        "verdict": "PASS",
+        "outcome": "published",
+        "expected_outcome": "published",
+        "merged_into": null,
+        "rule": null,
+        "fields": {
+          "outcome": {
+            "status": "PASS",
+            "detail": "expected published, got published"
+          },
+          "cancelled": {
+            "status": "PASS",
+            "detail": "expected False, got False"
+          },
+          "venue": {
+            "status": "PASS",
+            "detail": "expected 'Elverum kirke', got 'Elverum kirke'"
+          },
+          "municipality": {
+            "status": "PASS",
+            "detail": "expected 'Elverum', got 'Elverum'"
+          },
+          "language": {
+            "status": "PASS",
+            "detail": "expected 'no', got 'no'"
+          },
+          "pii": {
+            "status": "PASS",
+            "detail": "no email/phone in any field"
+          },
+          "schema": {
+            "status": "PASS",
+            "detail": "ok"
+          }
+        },
+        "category": {
+          "got": "concert",
+          "allowed": [
+            "concert"
+          ],
+          "ok": true
+        },
+        "over_soft_word_limit": [],
+        "published": {
+          "title": "Julekonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+          "start": "2026-12-01T19:00:00+01:00",
+          "end": null,
+          "venue": "Elverum kirke",
+          "municipality": "Elverum",
+          "category": "concert",
+          "cancelled": false,
+          "summary_en": "Christmas concert featuring Furneskoret, Frode Berntzen, and Camilla Granlien",
+          "summary_no": "Kjølvorskonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+          "summary_de": "Weihnachtskonzert mit Furneskoret, Frode Berntzen und Camilla Granlien"
+        },
+        "model_calls": 1,
+        "raw_replies": [
+          "{\n  \"category\": \"concert\",\n  \"summary_en\": \"Christmas concert featuring Furneskoret, Frode Berntzen, and Camilla Granlien\",\n  \"summary_no\": \"Kjølvorskonsert med Furneskoret, Frode Berntzen og Camilla Granlien\",\n  \"summary_de\": \"Weihnachtskonzert mit Furneskoret, Frode Berntzen und Camilla Granlien\"\n}"
+        ],
+        "note": null
+      }
+    ],
+    "dedupe_match": {
+      "groups": [
+        {
+          "id": "juleteatret",
+          "members": [
+            "h_juleteatret",
+            "k_juleteatret_1204"
+          ],
+          "expected_stage": "match",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "k_juleteatret_1204": "match:base"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "barnas_jul_1430",
+          "members": [
+            "h_barnas_jul_1430",
+            "k_barnas_jul_1430"
+          ],
+          "expected_stage": "match",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "k_barnas_jul_1430": "match:base"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "guttejente",
+          "members": [
+            "h_guttejente",
+            "k_guttejente"
+          ],
+          "expected_stage": "match",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "k_guttejente": "match:base"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "lordagsbarn",
+          "members": [
+            "k_lordagsbarn",
+            "k_lordagsbarn_proysen"
+          ],
+          "expected_stage": "match",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "k_lordagsbarn_proysen": "match:same_source_exact"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "ringsaker_kirke",
+          "members": [
+            "k_ringsaker_kirke_a",
+            "k_ringsaker_kirke_b"
+          ],
+          "expected_stage": "dedupe",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "k_ringsaker_kirke_b": "dedupe_kulturradar:exact_key"
+          },
+          "status": "PASS"
+        },
+        {
+          "id": "utc_midnight",
+          "members": [
+            "s_utc_midnight_a",
+            "s_utc_midnight_b"
+          ],
+          "expected_stage": "dedupe",
+          "together": true,
+          "kept_ok": true,
+          "rules": {
+            "s_utc_midnight_b": "dedupe:exact_key"
+          },
+          "status": "PASS"
+        }
+      ],
+      "apart": [
+        {
+          "pair": [
+            "h_skaperverksted_0118",
+            "h_skaperverksted_0127"
+          ],
+          "reason": "same title, different date",
+          "status": "PASS"
+        },
+        {
+          "pair": [
+            "h_juleteatret",
+            "k_juleteatret_1205"
+          ],
+          "reason": "same play, next day",
+          "status": "PASS"
+        },
+        {
+          "pair": [
+            "k_juleteatret_1204",
+            "k_juleteatret_1205"
+          ],
+          "reason": "same play, next day (one source)",
+          "status": "PASS"
+        },
+        {
+          "pair": [
+            "k_bard_1900",
+            "k_bard_2100"
+          ],
+          "reason": "same title and venue, two hours apart",
+          "status": "PASS"
+        },
+        {
+          "pair": [
+            "k_julekonsert_furnes",
+            "s_near_dup_venue"
+          ],
+          "reason": "same title and time, other venue and town",
+          "status": "PASS"
+        }
+      ],
+      "pairs": {
+        "gold": 6,
+        "predicted": 6,
+        "true_positive": 6,
+        "false_positive": [],
+        "false_negative": [],
+        "precision": 1.0,
+        "recall": 1.0,
+        "by_stage": {
+          "dedupe": {
+            "gold_pairs": 2,
+            "found": 2,
+            "recall": 1.0
+          },
+          "match": {
+            "gold_pairs": 4,
+            "found": 4,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    "totals": {
+      "outcome": {
+        "PASS": 43,
+        "FAIL": 0,
+        "KNOWN_GAP": 1,
+        "checked": 44
+      },
+      "cancelled": {
+        "PASS": 38,
+        "FAIL": 0,
+        "KNOWN_GAP": 1,
+        "checked": 39
+      },
+      "venue": {
+        "PASS": 40,
+        "FAIL": 0,
+        "KNOWN_GAP": 0,
+        "checked": 40
+      },
+      "municipality": {
+        "PASS": 34,
+        "FAIL": 0,
+        "KNOWN_GAP": 6,
+        "checked": 40
+      },
+      "language": {
+        "PASS": 40,
+        "FAIL": 0,
+        "KNOWN_GAP": 0,
+        "checked": 40
+      },
+      "title": {
+        "PASS": 0,
+        "FAIL": 0,
+        "KNOWN_GAP": 1,
+        "checked": 1
+      },
+      "pii": {
+        "PASS": 40,
+        "FAIL": 0,
+        "KNOWN_GAP": 0,
+        "checked": 40
+      },
+      "schema": {
+        "PASS": 40,
+        "FAIL": 0,
+        "KNOWN_GAP": 0,
+        "checked": 40
+      },
+      "category": {
+        "judged": 39,
+        "correct": 34,
+        "accuracy": 0.872,
+        "threshold": 0.8,
+        "threshold_applies": true,
+        "misses": [
+          {
+            "id": "h_frivilligbors",
+            "got": "workshop",
+            "allowed": [
+              "meeting",
+              "talk"
+            ]
+          },
+          {
+            "id": "k_guttejente",
+            "got": "other",
+            "allowed": [
+              "theatre"
+            ]
+          },
+          {
+            "id": "k_bard_1900",
+            "got": "concert",
+            "allowed": [
+              "theatre",
+              "other"
+            ]
+          },
+          {
+            "id": "k_bard_2100",
+            "got": "concert",
+            "allowed": [
+              "theatre",
+              "other"
+            ]
+          },
+          {
+            "id": "s_upcoming_utc",
+            "got": "food_drink",
+            "allowed": [
+              "concert"
+            ]
+          }
+        ]
+      },
+      "dedupe_match": {
+        "groups_pass": 6,
+        "groups": 6,
+        "apart_pass": 5,
+        "apart": 5,
+        "pair_precision": 1.0,
+        "pair_recall": 1.0
+      },
+      "over_soft_word_limit": 0,
+      "cases": 44,
+      "verdicts": {
+        "PASS": 35,
+        "FAIL": 0,
+        "KNOWN_GAP": 9
+      },
+      "lost": 0,
+      "mechanical_fail": 0
+    },
+    "soft_limit": 25
+  }
+}

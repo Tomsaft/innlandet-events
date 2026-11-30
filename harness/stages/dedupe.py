@@ -1,6 +1,7 @@
 import sys
 from datetime import datetime, timezone
 
+from harness.stages.match import to_aware
 from harness.stages.overrides import Overrides
 
 
@@ -10,7 +11,9 @@ def _norm(s: str | None) -> str:
 
 def event_key(e: dict) -> tuple:
     """Same event = same normalised title, start instant (UTC) and venue."""
-    start = datetime.fromisoformat(e["start"]).astimezone(timezone.utc)
+    # A start without an offset is Oslo wall time (as in match), not the
+    # machine's local time.
+    start = to_aware(datetime.fromisoformat(e["start"])).astimezone(timezone.utc)
     return (_norm(e["title"]), start, _norm(e["venue"]))
 
 

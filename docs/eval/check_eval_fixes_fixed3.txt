@@ -1,0 +1,42 @@
+dates: naive/date-only/garbage handled by normalise_iso, is_past, enrich, listing, load_events (listed ['date only', 'good', 'naive'])
+pii: 19 redacted, 22 kept; fixture titles still damaged by the old rule (fixed at the next live probe): 1 ['https://kulturradar.no/event/karpe-diem-overtime-overkill-2000-2028-2028-04-20-cmu5h0eii0073o80kniyw1ico']
+municipality rules: hamar_kommune/postcode 29, hamar_kommune/venue_place 1, kulturradar/address_place 201, kulturradar/none 2, kulturradar/postcode 33, kulturradar/source_town 98, kulturradar/unmapped 10, kulturradar/venue_place 1
+municipality changes vs the old rule: 70 (hamar_kommune 15, kulturradar 55)
+  hamar_kommune: 'Hamar' -> 'Løten' (postcode) x3
+  hamar_kommune: 'Hamar' -> 'Ringsaker' (postcode) x11
+  hamar_kommune: 'Hamar' -> 'Ringsaker' (venue_place) x1
+  kulturradar: '' -> 'Gjøvik' (venue_place) x1
+  kulturradar: '' -> 'Hamar' (postcode) x1
+  kulturradar: 'Beitostølen' -> 'Øystre Slidre' (address_place) x1
+  kulturradar: 'Brumunddal' -> 'Ringsaker' (address_place) x2
+  kulturradar: 'Brumunddal' -> 'Ringsaker' (source_town) x1
+  kulturradar: 'Dokka' -> 'Nordre Land' (address_place) x1
+  kulturradar: 'Dokka' -> 'Nordre Land' (source_town) x4
+  kulturradar: 'Fagernes' -> 'Nord-Aurdal' (source_town) x10
+  kulturradar: 'Lena' -> 'Østre Toten' (address_place) x1
+  kulturradar: 'Moelv' -> 'Ringsaker' (source_town) x3
+  kulturradar: 'Otta' -> 'Sel' (address_place) x1
+  kulturradar: 'Otta' -> 'Sel' (postcode) x17
+  kulturradar: 'Raufoss' -> 'Vestre Toten' (source_town) x8
+  kulturradar: 'Vinstra' -> 'Nord-Fron' (address_place) x1
+  kulturradar: 'Vinstra' -> 'Nord-Fron' (source_town) x1
+  kulturradar: 'Østre-Toten' -> 'Østre Toten' (source_town) x2
+    apent-skaperverksted-32: 'Dalamakers - Nygata 12 - Brumunddal' Hamar -> Ringsaker
+    apent-skaperverksted-137: 'Dalamakers - Nygata 12 - Brumunddal' Hamar -> Ringsaker
+    apent-skaperverksted-244: 'Dalamakers - Nygata 12 - Brumunddal' Hamar -> Ringsaker
+    apent-skaperverksted-351: 'Dalamakers - Nygata 12 - Brumunddal' Hamar -> Ringsaker
+    handarbeidstreff-30: 'Biblioteket i Brumunddal' Hamar -> Ringsaker
+    strikketreff-pa-biblioteket-6: 'Løten folkebibliotek' Hamar -> Løten
+    barnas-jul-med-forestilling-kl1430-1: 'Prøysenhuset' Hamar -> Ringsaker
+    juleapning-hos-fru-g-22: 'Åshøgdvegen 454' Hamar -> Ringsaker
+    tur-med-hest-og-vogn-44: 'Hovdal Gård' Hamar -> Ringsaker
+    julefestivalen-i-proysenland: 'Brumunddal' Hamar -> Ringsaker
+    adventsstemning-pa-kafe-forglemmegei: "Buttekvern Kafe' og Aktivitetssenter" Hamar -> Ringsaker
+    moelvpotten-2026-9: 'Moelv' Hamar -> Ringsaker
+    frivilligbors-i-loten: 'Bøndsen' Hamar -> Løten
+    julemesse: 'Løiten Brænderi' Hamar -> Løten
+    den-vesle-bygda-som-glomte-at-det-var-jul-teaterforestilling-inne-5: 'Prøysenhuset' Hamar -> Ringsaker
+unmapped source towns kept as given: {'Hadeland': 10}
+postcode vs venue disagree (postcode wins, check by hand): 'Gymsalen på Brumunddal Ungdomsskole' at 'Skolevegen 14, 2319 Hamar': Hamar vs Ringsaker
+cancellation: 13 strong phrases caught, 22 ticket terms ignored; real fixtures: 0 cancelled by title, 0 newly by description []
+PASS

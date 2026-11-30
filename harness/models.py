@@ -41,3 +41,7 @@ class Event:
     summary_de: str = ""
     tags: list[str] = field(default_factory=list)
     original_url: str = ""      # source/ticket link from an aggregator; used by match, not served
+    # harness.places rule that gave `municipality` ("postcode", ..., "default");
+    # match prefers a merged copy's value over a "default" one. Internal: not
+    # served, and left out of the out/*.json exports (run.py).
+    municipality_rule: str = ""

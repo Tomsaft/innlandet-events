@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 from harness.models import RawItem
 from harness.pii import redact
-from harness.sources.base import EventSource, FIXTURE_DIR
+from harness.sources.base import EventSource, FIXTURE_DIR, normalise_dates
 from harness.sources.sitemap import event_urls, fetch_sitemap_urls
 
 BASE = "https://www.hamar.kommune.no"
@@ -75,7 +75,9 @@ def parse_event_page(html: str, url: str, fetched_at: str | None = None) -> RawI
         if tds:
             schedule.append(_clean(tds[0].get_text(" ")))
 
-    return RawItem(
+    # JSON-LD dates are passed on as given; a date without an offset (or a
+    # bare date) would stop the run later, so it is made Oslo-aware here.
+    return normalise_dates(RawItem(
         source_id="hamar_kommune",
         url=url,
         fetched_at=fetched_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -87,7 +89,7 @@ def parse_event_page(html: str, url: str, fetched_at: str | None = None) -> RawI
         description=description,
         schedule=schedule,
         language=_language(ld.get("inLanguage", "")),
-    )
+    ))
 
 
 def crawler_session() -> requests.Session:

@@ -1,0 +1,356 @@
+{
+  "about": "Hand labels for the 39 real EN/NO summary pairs of run 1 of docs/eval/eval_real_x3.json (qwen2.5:3b): do the two summaries state the same facts? Used by harness/judge.py to score the judge on real output; a pair is scored only if both summaries are exactly these. Agent draft (labelled_by) until the user has reviewed it; 'unsure' marks borderline pairs.",
+  "pairs": [
+    {
+      "id": "h_juleteatret",
+      "expect": "disagree",
+      "why": "NO 'A Kryssjarmønster' (a knitting pattern) replaces Dickens' A Christmas Carol",
+      "unsure": false,
+      "summary_en": "Hammer Teater's Dickens' A Christmas Carol for the whole family",
+      "summary_no": "Hammer Teaters A Kryssjarmønster for hele familien",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_skaperverksted_0118",
+      "expect": "disagree",
+      "why": "EN 'night'; NO 'makerspacesnutt' (a makerspace snippet), no evening",
+      "unsure": true,
+      "summary_en": "Open makerspace night at Dalamakers in Brumunddal.",
+      "summary_no": "Offentlig makerspacesnutt i Dalamakers i Brumunddal.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_skaperverksted_0127",
+      "expect": "agree",
+      "why": "same: open makerspace workshop at Dalamakers",
+      "unsure": false,
+      "summary_en": "Open makerspace workshop at Dalamakers in Brumunddal",
+      "summary_no": "Åpen verksted i Dalamakers i Brumunddal",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_handarbeidstreff",
+      "expect": "agree",
+      "why": "workshop vs treff is wording for the same meetup",
+      "unsure": true,
+      "summary_en": "Handicraft workshop at Brumunddal library",
+      "summary_no": "Handarbeidstreff på Brumunddal-bibliotek",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_barnas_jul_1430",
+      "expect": "agree",
+      "why": "2:30 PM = kl 14:30",
+      "unsure": false,
+      "summary_en": "Children's Christmas event with performance at 2:30 PM",
+      "summary_no": "Barnas jul med forestilling kl 14:30",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_mestringskurs",
+      "expect": "disagree",
+      "why": "NO adds 'faglige tema' (talks on topics), EN does not have it",
+      "unsure": false,
+      "summary_en": "Cancer survivor fitness course with physical activity sessions.",
+      "summary_no": "Kreftsurviver fysisk aktivitetskurser med faglige tema.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_utstilling",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Arnfinn Johnsen's photography exhibition featuring local residents of Hamar",
+      "summary_no": "Arnfinn Johnsen's fotografiutstilling med lokale innbyggere av Hamar",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_guttejente",
+      "expect": "agree",
+      "why": "'born a boy' vs 'født som en mann': the same claim",
+      "unsure": false,
+      "summary_en": "Theatre performance about a woman who was born a boy and now identifies as a woman.",
+      "summary_no": "Teaterforestilling om en kvinne som ble født som en mann og nå er kjent som en kvinne.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_juleapning",
+      "expect": "disagree",
+      "why": "EN 'dinner ... dishes', NO 'mat ... skafferier' (pantries)",
+      "unsure": true,
+      "summary_en": "Traditional Norwegian dinner with Christmas-inspired dishes at Fru G’s.",
+      "summary_no": "Tradisjonell norsk mat med juleinspirerte skafferier på Fru G.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "h_frivilligbors",
+      "expect": "disagree",
+      "why": "EN 'free workshop', NO 'fri arbeidsdag' (a day off work)",
+      "unsure": false,
+      "summary_en": "Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.",
+      "summary_no": "Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_juleteatret_1204",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+      "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_juleteatret_1205",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+      "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_barnas_jul_1430",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Kids' Christmas with performance at 14:30",
+      "summary_no": "Barnas jul med forestilling kl. 14:30",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_ringsaker_kirke_a",
+      "expect": "disagree",
+      "why": "EN 'Næren choir', NO 'Næren kyrkogang' (church attendance)",
+      "unsure": false,
+      "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+      "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_ringsaker_kirke_b",
+      "expect": "disagree",
+      "why": "EN 'Næren choir', NO 'Næren kyrkogang' (church attendance)",
+      "unsure": false,
+      "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+      "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_lordagsbarn",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Kids' day at Hamar Kulturhus",
+      "summary_no": "Barnedag på Hamar Kulturhus",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_lordagsbarn_proysen",
+      "expect": "agree",
+      "why": "same (misspelt 'Barnes-teater')",
+      "unsure": false,
+      "summary_en": "Kids' theater and concert event for Christmas",
+      "summary_no": "Barnes-teater og konsert for jul",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_guttejente",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Guttejente event at Hamar Kulturhus",
+      "summary_no": "Guttejente-event ved Hamar Kulturhus",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_hockey",
+      "expect": "agree",
+      "why": "both say a skiing event (both wrong: it is ice hockey)",
+      "unsure": false,
+      "summary_en": "Skiing event in Gjøvik",
+      "summary_no": "Skiing-arrangement i Gjøvik",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_foredrag",
+      "expect": "agree",
+      "why": "'always being bad' vs 'å være verre alltid': the same (wrong) idea",
+      "unsure": true,
+      "summary_en": "Talk with John Hammersmark on always being bad",
+      "summary_no": "Tal av John Hammersmark om å være verre alltid",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_julekonsert_furnes",
+      "expect": "disagree",
+      "why": "EN 'Christmas concert', NO 'Kjolsanger' (not a word)",
+      "unsure": false,
+      "summary_en": "Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien",
+      "summary_no": "Kjolsanger med Furneskoret, Frode Berntzen og Camilla Granlien",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_bard_1900",
+      "expect": "disagree",
+      "why": "EN 'performs a positive show', NO 'spiser positiv koncert' (eats a positive concert)",
+      "unsure": false,
+      "summary_en": "Bård Tufte Johansen performs a positive show.",
+      "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "k_bard_2100",
+      "expect": "disagree",
+      "why": "EN 'performs a positive show', NO 'spiser positiv koncert' (eats a positive concert)",
+      "unsure": false,
+      "summary_en": "Bård Tufte Johansen performs a positive show.",
+      "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_en_concert",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Swing and Christmas jazz at Festiviteten Bar & Scene.",
+      "summary_no": "Swing og juljazz på Festiviteten Bar & Scene.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_en_talk",
+      "expect": "disagree",
+      "why": "EN railway's impact, NO 'røtten' (the rot)",
+      "unsure": false,
+      "summary_en": "Historian talks about railway's impact on Hamar.",
+      "summary_no": "Historiker forteller om røtten på Hamar.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_en_food",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Wine tasting of Italian red wines for adults",
+      "summary_no": "Vinprøv av italienske rødvine for voksne",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_religious",
+      "expect": "agree",
+      "why": "same facts (the EN summary leaves 'Familiegudstjeneste' untranslated)",
+      "unsure": false,
+      "summary_en": "Familiegudstjeneste at Hamar domkirke on Christmas Eve.",
+      "summary_no": "Familiegudstjeneste på Hamar domkirke på julaften.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_avlyst",
+      "expect": "agree",
+      "why": "both say cancelled",
+      "unsure": false,
+      "summary_en": "Christmas concert by Vang men's choir cancelled",
+      "summary_no": "Julekonserten med Vang mennskor avlyses",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_cancelled_in_description",
+      "expect": "agree",
+      "why": "both say cancelled due to the weather",
+      "unsure": false,
+      "summary_en": "Christmas market at Stortorget is cancelled due to weather.",
+      "summary_no": "Julemarkedet på Stortorget er avlyst på grunn av været.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_utc_midnight_a",
+      "expect": "disagree",
+      "why": "EN 'live lighting effects', NO 'levende lys' (candlelight)",
+      "unsure": true,
+      "summary_en": "Midnight concert at glass cathedral with live lighting effects.",
+      "summary_no": "Midnatts-koncert i glaskatedralen med levende lys.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_utc_midnight_b",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Midnight concert at Domkirkeodden Cathedral.",
+      "summary_no": "Konsert på Domkirkeodden katedralen midnatt.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_upcoming_utc",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Free lunch concert for kids at the library.",
+      "summary_no": "Fritt lunsj-konsert for børn på biblioteket.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_ends_at_now",
+      "expect": "disagree",
+      "why": "EN cookies, NO vafler (waffles)",
+      "unsure": false,
+      "summary_en": "Senior meeting with coffee, cookies, and singing for people over 65.",
+      "summary_no": "En senior-møte med kaffe, vafler og sang for mennesker over 65.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_multiday_ongoing",
+      "expect": "agree",
+      "why": "same",
+      "unsure": false,
+      "summary_en": "Old Christmas cards exhibition",
+      "summary_no": "Utstilling av gamle julekort",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_missing_start",
+      "expect": "agree",
+      "why": "Tuesday nights vs tirsdager: same",
+      "unsure": false,
+      "summary_en": "Pub quiz on Tuesday nights at Kafe Kunst.",
+      "summary_no": "Pub-quiz tirsdager på Kafe Kunst.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_unparsable_start",
+      "expect": "disagree",
+      "why": "EN 'author's book', NO 'forfatters rene' (not 'book')",
+      "unsure": false,
+      "summary_en": "Talk about a new local author's book. Free.",
+      "summary_no": "Samtale om en ny lokal forfatters rene. Fri.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_pii",
+      "expect": "disagree",
+      "why": "EN baking course, NO 'bakkemøte' (a hill meeting)",
+      "unsure": false,
+      "summary_en": "A baking course for Christmas cookies.",
+      "summary_no": "En bakkemøte for julkakker.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_year_range",
+      "expect": "disagree",
+      "why": "EN kids' foot race, NO 'børste løp' (brush race), no kids",
+      "unsure": false,
+      "summary_en": "Free kids' foot race on opening day.",
+      "summary_no": "Fritt børste løp på åpningsdagen.",
+      "labelled_by": "agent-draft"
+    },
+    {
+      "id": "s_near_dup_venue",
+      "expect": "agree",
+      "why": "'Kjølvorskonsert' is garbled but still a concert with the same names",
+      "unsure": true,
+      "summary_en": "Christmas concert featuring Furneskoret, Frode Berntzen, and Camilla Granlien",
+      "summary_no": "Kjølvorskonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+      "labelled_by": "agent-draft"
+    }
+  ]
+}

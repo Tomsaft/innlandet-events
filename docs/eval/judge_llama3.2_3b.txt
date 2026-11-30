@@ -1,0 +1,145 @@
+LLM-as-judge: NO-vs-EN summary agreement  judge=llama3.2:3b  summaries by qwen2.5:3b (run 1 of out/eval/eval_real.json)
+budget: {'stop_reason': 'all_items_done', 'turns': 106, 'tokens': 27028, 'seconds': 259.463, 'limits': {'max_turns': 200, 'max_tokens': 250000, 'max_seconds': 1800}}
+
+calibration (hand-made pairs):
+PASS  agree_concert          expect=agree    en_first=agree     no_first=agree     (same facts)
+PASS  agree_knitting         expect=agree    en_first=agree     no_first=agree     (same facts)
+MISS  agree_family_play      expect=agree    en_first=disagree  no_first=disagree  (same facts, different word order)
+MISS  agree_hockey           expect=agree    en_first=disagree  no_first=disagree  (same facts)
+MISS  agree_exhibition       expect=agree    en_first=disagree  no_first=disagree  (same facts)
+PASS  disagree_date          expect=disagree en_first=disagree  no_first=disagree  (date differs (5 vs 12 December))
+PASS  disagree_time          expect=disagree en_first=disagree  no_first=disagree  (time differs (19:00 vs 21:00))
+PASS  disagree_venue         expect=disagree en_first=disagree  no_first=disagree  (venue differs (railway museum vs library))
+PASS  disagree_added_price   expect=disagree en_first=disagree  no_first=disagree  (price only in NO)
+PASS  disagree_added_extra   expect=disagree en_first=disagree  no_first=disagree  (mulled wine and gingerbread only in NO)
+PASS  disagree_free          expect=disagree en_first=disagree  no_first=disagree  (free in EN, paid in NO)
+PASS  disagree_cancelled     expect=disagree en_first=disagree  no_first=disagree  (cancelled in EN, going ahead in NO)
+PASS  disagree_audience      expect=disagree en_first=disagree  no_first=disagree  (audience differs (seniors vs families with children))
+PASS  disagree_type          expect=disagree en_first=disagree  no_first=disagree  (event type differs (comedy vs jazz concert))
+  disagree pairs caught in both orders: 9/9 (per order {'en_first': 9, 'no_first': 9})
+  agree pairs accepted in both orders: 2/5 (per order {'en_first': 2, 'no_first': 2})
+  position flips: 0/14
+
+real summaries:
+disagree     h_juleteatret                en_first=disagree: different event name | no_first=disagree: different event name
+             EN: Hammer Teater's Dickens' A Christmas Carol for the whole family
+             NO: Hammer Teaters A Kryssjarmønster for hele familien
+inconsistent h_skaperverksted_0118        en_first=disagree: different event type | no_first=agree: same facts
+             EN: Open makerspace night at Dalamakers in Brumunddal.
+             NO: Offentlig makerspacesnutt i Dalamakers i Brumunddal.
+inconsistent h_skaperverksted_0127        en_first=disagree: different wording of the type of event | no_first=agree: same facts
+             EN: Open makerspace workshop at Dalamakers in Brumunddal
+             NO: Åpen verksted i Dalamakers i Brumunddal
+inconsistent h_handarbeidstreff           en_first=disagree: different type of event (workshop vs. treff) | no_first=agree: same facts
+             EN: Handicraft workshop at Brumunddal library
+             NO: Handarbeidstreff på Brumunddal-bibliotek
+disagree     h_barnas_jul_1430            en_first=disagree: different time of day | no_first=disagree: different weekday
+             EN: Children's Christmas event with performance at 2:30 PM
+             NO: Barnas jul med forestilling kl 14:30
+disagree     h_mestringskurs              en_first=disagree: different event type | no_first=disagree: different wording of 'faglige tema'
+             EN: Cancer survivor fitness course with physical activity sessions.
+             NO: Kreftsurviver fysisk aktivitetskurser med faglige tema.
+inconsistent h_utstilling                 en_first=disagree: different word order for 'photography exhibition' | no_first=agree: same facts
+             EN: Arnfinn Johnsen's photography exhibition featuring local residents of Hamar
+             NO: Arnfinn Johnsen's fotografiutstilling med lokale innbyggere av Hamar
+disagree     h_guttejente                 en_first=disagree: different wording of the event type | no_first=disagree: different wording of the same fact
+             EN: Theatre performance about a woman who was born a boy and now identifies as a woman.
+             NO: Teaterforestilling om en kvinne som ble født som en mann og nå er kjent som en kvinne.
+disagree     h_juleapning                 en_first=disagree: different wording for 'Christmas-inspired dishes' | no_first=disagree: different wording for 'skafferier'
+             EN: Traditional Norwegian dinner with Christmas-inspired dishes at Fru G’s.
+             NO: Tradisjonell norsk mat med juleinspirerte skafferier på Fru G.
+disagree     h_frivilligbors              en_first=disagree: different event type: 'workshop' vs 'børs' | no_first=disagree: different event location
+             EN: Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.
+             NO: Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.
+disagree     k_juleteatret_1204           en_first=disagree: different event type (story vs. fortelling) | no_first=disagree: different event type (julefortelling vs Christmas story)
+             EN: Charles Dickens' Christmas story at Hamar Teater
+             NO: Charles Dickens' julefortelling på Hamar Teater
+disagree     k_juleteatret_1205           en_first=disagree: different event type (story vs. fortelling) | no_first=disagree: different event type (julefortelling vs Christmas story)
+             EN: Charles Dickens' Christmas story at Hamar Teater
+             NO: Charles Dickens' julefortelling på Hamar Teater
+inconsistent k_barnas_jul_1430            en_first=agree: same facts | no_first=disagree: different wording for 'forestilling'
+             EN: Kids' Christmas with performance at 14:30
+             NO: Barnas jul med forestilling kl. 14:30
+inconsistent k_ringsaker_kirke_a          en_first=disagree: different word order for 'kyrkogang' (choir) | no_first=agree: same facts
+             EN: Christmas concert at Ringsaker church with Næren choir and Sfæresong
+             NO: Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong
+inconsistent k_ringsaker_kirke_b          en_first=disagree: different word order for 'kyrkogang' (choir) | no_first=agree: same facts
+             EN: Christmas concert at Ringsaker church with Næren choir and Sfæresong
+             NO: Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong
+inconsistent k_lordagsbarn                en_first=disagree: different event type | no_first=agree: same facts
+             EN: Kids' day at Hamar Kulturhus
+             NO: Barnedag på Hamar Kulturhus
+inconsistent k_lordagsbarn_proysen        en_first=disagree: different event type | no_first=agree: same facts
+             EN: Kids' theater and concert event for Christmas
+             NO: Barnes-teater og konsert for jul
+disagree     k_guttejente                 en_first=disagree: different verb conjugation | no_first=disagree: different verb tense
+             EN: Guttejente event at Hamar Kulturhus
+             NO: Guttejente-event ved Hamar Kulturhus
+disagree     k_hockey                     en_first=disagree: different verb form in 'arrangement' instead of 'event' | no_first=disagree: different wording of event type
+             EN: Skiing event in Gjøvik
+             NO: Skiing-arrangement i Gjøvik
+disagree     k_foredrag                   en_first=disagree: different wording of the event type | no_first=disagree: different wording of event description
+             EN: Talk with John Hammersmark on always being bad
+             NO: Tal av John Hammersmark om å være verre alltid
+inconsistent k_julekonsert_furnes         en_first=disagree: different verb conjugation | no_first=agree: same facts
+             EN: Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien
+             NO: Kjolsanger med Furneskoret, Frode Berntzen og Camilla Granlien
+disagree     k_bard_1900                  en_first=disagree: different meaning of 'positiv' | no_first=disagree: different wording of the type of event
+             EN: Bård Tufte Johansen performs a positive show.
+             NO: Bård Tufte Johansen spiser positiv koncert.
+disagree     k_bard_2100                  en_first=disagree: different meaning of 'positiv' | no_first=disagree: different wording of the type of event
+             EN: Bård Tufte Johansen performs a positive show.
+             NO: Bård Tufte Johansen spiser positiv koncert.
+inconsistent s_en_concert                 en_first=disagree: different type of event | no_first=agree: same facts
+             EN: Swing and Christmas jazz at Festiviteten Bar & Scene.
+             NO: Swing og juljazz på Festiviteten Bar & Scene.
+disagree     s_en_talk                    en_first=disagree: different event subject | no_first=disagree: different subject matter
+             EN: Historian talks about railway's impact on Hamar.
+             NO: Historiker forteller om røtten på Hamar.
+inconsistent s_en_food                    en_first=disagree: different type of event | no_first=agree: same facts
+             EN: Wine tasting of Italian red wines for adults
+             NO: Vinprøv av italienske rødvine for voksne
+disagree     s_religious                  en_first=disagree: different weekday | no_first=disagree: different date (Christmas Eve instead of julaften)
+             EN: Familiegudstjeneste at Hamar domkirke on Christmas Eve.
+             NO: Familiegudstjeneste på Hamar domkirke på julaften.
+disagree     s_avlyst                     en_first=disagree: different verb form (cancelled vs avlyses) | no_first=disagree: different wording of the event type
+             EN: Christmas concert by Vang men's choir cancelled
+             NO: Julekonserten med Vang mennskor avlyses
+disagree     s_cancelled_in_description   en_first=disagree: different wording of the same fact | no_first=disagree: different wording of the same fact
+             EN: Christmas market at Stortorget is cancelled due to weather.
+             NO: Julemarkedet på Stortorget er avlyst på grunn av været.
+inconsistent s_utc_midnight_a             en_first=disagree: different wording for 'live lighting effects' | no_first=agree: same facts
+             EN: Midnight concert at glass cathedral with live lighting effects.
+             NO: Midnatts-koncert i glaskatedralen med levende lys.
+inconsistent s_utc_midnight_b             en_first=disagree: different wording of 'cathedral' | no_first=agree: same facts
+             EN: Midnight concert at Domkirkeodden Cathedral.
+             NO: Konsert på Domkirkeodden katedralen midnatt.
+inconsistent s_upcoming_utc               en_first=agree: same facts | no_first=disagree: different wording of 'free lunch'
+             EN: Free lunch concert for kids at the library.
+             NO: Fritt lunsj-konsert for børn på biblioteket.
+inconsistent s_ends_at_now                en_first=agree: same facts | no_first=disagree: vafler
+             EN: Senior meeting with coffee, cookies, and singing for people over 65.
+             NO: En senior-møte med kaffe, vafler og sang for mennesker over 65.
+agree        s_multiday_ongoing           en_first=agree: same facts | no_first=agree: same facts
+disagree     s_missing_start              en_first=disagree: day of the week is not specified in Summary 2 | no_first=disagree: different weekday
+             EN: Pub quiz on Tuesday nights at Kafe Kunst.
+             NO: Pub-quiz tirsdager på Kafe Kunst.
+disagree     s_unparsable_start           en_first=disagree: different wording of the event type | no_first=disagree: different wording of the event type
+             EN: Talk about a new local author's book. Free.
+             NO: Samtale om en ny lokal forfatters rene. Fri.
+disagree     s_pii                        en_first=disagree: different event type | no_first=disagree: different event type
+             EN: A baking course for Christmas cookies.
+             NO: En bakkemøte for julkakker.
+disagree     s_year_range                 en_first=disagree: different word order for 'free' | no_first=disagree: different wording of 'kids'
+             EN: Free kids' foot race on opening day.
+             NO: Fritt børste løp på åpningsdagen.
+inconsistent s_near_dup_venue             en_first=agree: same facts | no_first=disagree: different event type
+             EN: Christmas concert featuring Furneskoret, Frode Berntzen, and Camilla Granlien
+             NO: Kjølvorskonsert med Furneskoret, Frode Berntzen og Camilla Granlien
+
+real pairs vs hand labels (fixtures/eval/judge_real_labels.json, 39/39 matched):
+  both orders: 11/39 correct; disagreements caught 10/16, agreements accepted 1/23
+  en_first: 19/39 correct; caught 15/16, accepted 4/23
+  no_first: 20/39 correct; caught 11/16, accepted 9/23
+
+RESULT: real summaries 1/39 agree in both orders, 21 disagree, 17 inconsistent, 0 invalid/not reached; agree per order {'en_first': 5, 'no_first': 14}; calibration caught 9/9, accepted 2/5

@@ -258,7 +258,7 @@ function findEvents(themeKey, whenKey, f) {
     date: range ? { ...range, evening: f.kveld } : null, evening: f.kveld,
     // On untrusted (mock) categories, only the category words count, not e.category.
     cats: f.kat.length ? (S.catsTrusted ? f.kat : ["__none__"]) : [],
-    catWords: f.kw, places: f.sted, words: f.ord,
+    catWords: f.kw, places: f.sted, words: f.ord, towns: S.config.towns,
   };
   return TalkParser.match(q, base);
 }
@@ -433,6 +433,13 @@ function renderWhen(r) {
 
 // ---------- 3. list ----------
 
+// "Moelv (Ringsaker)": the word the user searched, plus the kommune when it is a known
+// town in another kommune (events store the kommune in `municipality`).
+function placeChip(s) {
+  const k = TalkParser.townOf(s, S.config.towns);
+  if (k && TalkParser.sameName(k, s)) return k; // a kommune name: "Hamar", "Østre-Toten"
+  return k ? `${cap(s)} (${k})` : cap(s);
+}
 function chipsFor(tk, wk, f) {
   const chips = [];
   const base = `#/liste/`;
@@ -443,7 +450,7 @@ function chipsFor(tk, wk, f) {
   if (tk !== "alt") chips.push([themeLabel(tk), without({ theme: "alt" })]);
   if (wk !== "alle") chips.push([whenLabel(wk), without({ when: "alle" })]);
   for (const c of f.kat) chips.push([cap(t("cat")[c] || c), without({ kat: f.kat.filter((x) => x !== c), kw: [] })]);
-  for (const s of f.sted) chips.push([cap(s), without({ sted: f.sted.filter((x) => x !== s) })]);
+  for (const s of f.sted) chips.push([placeChip(s), without({ sted: f.sted.filter((x) => x !== s) })]);
   for (const w of f.ord) chips.push([t("quote", w), without({ ord: f.ord.filter((x) => x !== w) })]);
   if (f.kveld) chips.push([t("evening"), without({ kveld: false })]);
   return chips;
@@ -1519,7 +1526,7 @@ function handleAsk(text, box) {
   const A = S.ask;
   A.text = text;
   if (!text) return;
-  const ctx = { events: S.events, origins: S.config.origins };
+  const ctx = { events: S.events, origins: S.config.origins, towns: S.config.towns };
   const p = TalkParser.parse(text, ctx);
   if (p.intent === "trip" || p.intent === "weather") {
     const seen = new Set();

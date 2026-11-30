@@ -9,6 +9,7 @@ browser, because they can name contact people (CLAUDE.md: no personal data).
 """
 import json
 import math
+import sys
 import threading
 from http.cookies import CookieError, SimpleCookie
 from datetime import datetime, time as dtime, timedelta, timezone
@@ -19,6 +20,8 @@ from urllib.parse import parse_qs, urlparse
 import yaml
 
 from harness import db
+from harness.places import towns
+from harness.stages.match import to_aware
 from harness.db import event_id  # noqa: F401  (re-exported: harness.web.server.event_id)
 from harness.web.admin import COOKIE, MAX_BODY, Admin, error_response
 from harness.web.services import Entur, ServiceError, Yr, in_norway
@@ -31,6 +34,30 @@ FIXTURES = [Path("fixtures/hamar_kommune.json"), Path("fixtures/ticketmaster.jso
 CONTENT_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css",
                  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
                  ".webp": "image/webp"}
+
+
+END_OF_DAY = {dtime(23, 59), dtime(23, 59, 59)}   # a date-only end, not a real end time
+
+
+def listing(e: dict, now: datetime) -> tuple[datetime, datetime, bool] | None:
+    """(start, end, time_known) if the event belongs on the list at `now`,
+    else None. Never raises, so one bad event cannot break the whole list:
+    an unparsable start/end (published unmatched, see the admin page) cannot
+    be placed on a date and is left out; a time without an offset is Oslo
+    wall time (match.to_aware). Midnight starts come from date-only listings:
+    the time is unknown and the event lasts the day. Ended before now: out.
+    (harness/evaluation.py uses this too, with its fixed reference now.)"""
+    try:
+        start = to_aware(datetime.fromisoformat(e["start"]))
+        end = to_aware(datetime.fromisoformat(e["end"])) if e.get("end") else start
+        time_known = start.timetz().replace(tzinfo=None) != dtime(0, 0)
+        if not time_known:
+            end = max(end, start + timedelta(days=1))
+        if end < now:
+            return None
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    return start, end, time_known
 
 
 def load_events(show_unenriched: bool = False) -> list[dict]:
@@ -67,20 +94,10 @@ def load_events(show_unenriched: bool = False) -> list[dict]:
     now = datetime.now(timezone.utc)
     out = []
     for eid, e in events:
-        try:
-            start = datetime.fromisoformat(e["start"])
-            end = datetime.fromisoformat(e["end"]) if e.get("end") else start
-        except (KeyError, TypeError, ValueError):
-            # Unparsable start/end (published unmatched, see the admin page):
-            # it cannot be placed on a date, so it is left out here rather
-            # than breaking the whole list.
+        when = listing(e, now)
+        if when is None:
             continue
-        # Midnight starts come from date-only listings: the time is unknown.
-        time_known = start.timetz().replace(tzinfo=None) != dtime(0, 0)
-        if not time_known:
-            end = max(end, start + timedelta(days=1))
-        if end < now:
-            continue
+        time_known = when[2]
         out.append({
             "id": eid, "title": e["title"], "start": e["start"],
             "end": e.get("end"), "time_known": time_known, "venue": e["venue"],
@@ -106,6 +123,14 @@ class App:
         self.yr = Yr()
         self._places: dict[str, dict] = {}
         self._lock = threading.Lock()
+        # town -> kommune for /api/config, read once: a broken YAML must not take
+        # down the config call (the page then works without town search).
+        try:
+            self.towns = towns()
+        except Exception as e:                       # yaml.YAMLError, OSError, ...
+            print(f"warning: config/municipalities.yaml unreadable ({type(e).__name__}); "
+                  "serving towns = {}", file=sys.stderr)
+            self.towns = {}
 
     def event(self, eid: str) -> dict:
         for e in load_events(self.show_unenriched):
@@ -195,7 +220,11 @@ class App:
                             "time_guessed": not e["time_known"], "venue": dest,
                             "trips": patterns})
         end = self.same_tz(start, datetime.fromisoformat(e["end"])) if e["end"] else None
-        end_known = e["time_known"] and end is not None and end.date() == start.date()
+        # 23:59 / 23:59:59 is how a date-only end is written (sources.base.
+        # normalise_iso, Ticketmaster's end_of_day, Hamar's own date-only
+        # listings): the end time is unknown, so the 2-hour guess applies.
+        end_known = (e["time_known"] and end is not None and end.date() == start.date()
+                     and end.timetz().replace(tzinfo=None, microsecond=0) not in END_OF_DAY)
         if not end_known:
             end = start + timedelta(hours=2)
         depart = max(end, start) + timedelta(minutes=ent.get("return_minutes_after", 10))
@@ -321,7 +350,10 @@ def make_handler(app: App, admin: Admin | None = None):
                 if parts == ["api", "config"]:
                     return self.json({"origins": app.cfg["origins"],
                                       "entur": app.cfg["entur"]["enabled"],
-                                      "yr": app.cfg["yr"]["enabled"]})
+                                      "yr": app.cfg["yr"]["enabled"],
+                                      # town -> kommune (config/municipalities.yaml):
+                                      # search "Moelv" finds municipality "Ringsaker"
+                                      "towns": app.towns})
                 if parts == ["api", "events"]:
                     return self.json(load_events(app.show_unenriched))
                 if parts == ["api", "places"]:

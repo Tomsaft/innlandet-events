@@ -1,4 +1,5 @@
 import argparse
+from collections import Counter
 import json
 import os
 import subprocess
@@ -12,6 +13,7 @@ from harness import db
 from harness.archive import keep, run_stamp
 from harness.budget import Budget
 from harness.llm import make_client
+from harness.places import resolve as resolve_municipality
 from harness.sources.hamar_kommune import HamarKommuneSource
 from harness.sources.kulturradar import KulturradarSource
 from harness.sources.ticketmaster import KEY_ENV, TicketmasterSource
@@ -148,6 +150,15 @@ def cmd_enrich(args):
     # Hamar events with a missing/unparsable start stay in the database (dedupe
     # and match pass them through as skipped) but not in out/events.json: the
     # eval/ checks parse every start there. Counted only when there are any.
+    # Municipality (kommune) rule per item (harness/places.py): how many fell
+    # back to the source default or kept an unmapped town. Each key is added
+    # only when > 0; with today's fixtures municipality_unmapped is there (the
+    # Kulturradar "Hadeland" items), so out/run.json's stats gain that key.
+    # eval/check_enrich.py reads only model, temperature and budget from it.
+    rules = Counter(resolve_municipality(it)[1] for it in items + tm_items + kr_items)
+    for rule in ("default", "unmapped"):
+        if rules[rule]:
+            run_meta["stats"][f"municipality_{rule}"] = rules[rule]
     exported = [e for e in events if pipeline.usable_start(asdict(e))]
     if len(exported) < len(events):
         run_meta["stats"]["unparsable_start_not_exported"] = len(events) - len(exported)
@@ -186,6 +197,7 @@ def cmd_enrich(args):
         print(f"held back as suspected prompt injection: {stats['suspect']} (stored, not published)")
     print(f"ticketmaster: {len(tm_events)} events from {len(tm_items)} items")
     print(f"kulturradar: {len(kr_events)} events from {len(kr_items)} items")
+    print(f"municipality: {dict(sorted(rules.items()))} (rule per item, harness/places.py)")
 
 
 def _snapshot(stage: str):
@@ -195,7 +207,15 @@ def _snapshot(stage: str):
         print(f"archived database copy to archive/{moved[0].parts[1]}")
 
 
+# Internal event fields kept in the database but not in the out/*.json exports,
+# so the exports keep their shape (eval/ reads them).
+INTERNAL_FIELDS = ("municipality_rule",)
+
+
 def _write_json(path: Path, data):
+    if isinstance(data, list):
+        data = [{k: v for k, v in e.items() if k not in INTERNAL_FIELDS}
+                if isinstance(e, dict) else e for e in data]
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
@@ -309,7 +329,11 @@ DB_CHECKS = ["checks/check_db_enrich.py", "checks/check_db_dedupe.py",
              # offline prompt-injection regression (scripted mock, writes nothing)
              "checks/check_stress_injection.py",
              # offline dependency-failure regression (fake Entur/MET, writes nothing)
-             "checks/check_stress_deps.py"]
+             "checks/check_stress_deps.py",
+             # offline evaluation-harness regression (labelled set, mock, writes nothing)
+             "checks/check_eval.py",
+             # the four defects the evaluation found, pinned (dates, PII, kommune, cancelled)
+             "checks/check_eval_fixes.py"]
 
 
 def cmd_all(args):
@@ -349,10 +373,23 @@ def cmd_stress(args):
                           detect=not args.no_detector))
 
 
+def cmd_eval(args):
+    """Evaluation harness (exam 3.1): enrich -> dedupe -> match on the labelled
+    test set fixtures/eval/cases.json, compared with its labels. Scratch
+    in-memory database; writes only out/eval/. --repeat N for model variance.
+    --judge: the LLM-as-judge on the latest out/eval/eval_real.json instead."""
+    cfg = _load_cfg(args.config)
+    if args.judge:
+        from harness import judge
+        sys.exit(judge.run(cfg, model=args.judge_model or "llama3.2:3b", mock=args.mock))
+    from harness import evaluation
+    sys.exit(evaluation.run(cfg, mock=args.mock, repeat=args.repeat))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["probe", "enrich", "dedupe", "match", "all", "serve", "mcp",
-                                        "stress"])
+                                        "stress", "eval"])
     p.add_argument("--max-pages", type=int, default=30)
     p.add_argument("--offline", action="store_true")
     p.add_argument("--mock", action="store_true")
@@ -364,6 +401,12 @@ def main():
                    help="stress: run the dependency-failure test (Entur/MET faults) instead")
     p.add_argument("--no-repair", action="store_true",
                    help="stress --deps: use the code from before the repair (baseline)")
+    p.add_argument("--repeat", type=int, default=1,
+                   help="eval: run the test set N times (model variance)")
+    p.add_argument("--judge", action="store_true",
+                   help="eval: LLM-as-judge of NO-vs-EN summary agreement on the latest real eval")
+    p.add_argument("--judge-model", default=None,
+                   help="eval --judge: the Ollama model that judges")
     p.add_argument("--limit", type=int, default=None, help="max events to enrich per source")
     p.add_argument("--config", default="config/pipeline.yaml")
     p.add_argument("--web-config", default="config/web.yaml")
@@ -379,9 +422,20 @@ def main():
         p.error("--no-repair only applies to `stress --deps`")
     if args.deps and (args.no_guard or args.no_detector or args.mock):
         p.error("`stress --deps` is always offline; --mock/--no-guard/--no-detector do not apply")
+    if args.command != "eval" and (args.repeat != 1 or args.judge):
+        p.error("--repeat and --judge only apply to `eval`")
+    if args.judge_model is not None and not args.judge:
+        p.error("--judge-model only applies to `eval --judge`")
+    if args.command == "eval" and (args.limit is not None or args.offline):
+        p.error("`eval` is always offline and runs the whole test set: "
+                "--offline and --limit do not apply")
+    if args.repeat < 1:
+        p.error("--repeat must be at least 1")
+    if args.judge and args.repeat != 1:
+        p.error("--judge reads the latest real eval; it takes no --repeat")
     commands = {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe,
                 "match": cmd_match, "all": cmd_all, "serve": cmd_serve, "mcp": cmd_mcp,
-                "stress": cmd_stress}
+                "stress": cmd_stress, "eval": cmd_eval}
     try:
         commands[args.command](args)
     except pipeline.LostEventsError as e:      # no-loss invariant broken: fail loudly

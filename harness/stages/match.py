@@ -404,10 +404,22 @@ def _near_miss(a: _Info, b: _Info, linked: bool) -> dict | None:
             "reason": reason, "scores": _scores(minutes, t, a, b)}
 
 
+# harness.places rules that yield a real kommune ("unmapped" keeps a source town
+# or region such as "Hadeland", "default" is a guess, "none" is empty).
+KOMMUNE_RULES = {"postcode", "address_place", "source_town", "venue_place"}
+
+
 def _fill(kept: dict, other: dict):
     for f in MERGE_FIELDS:
         if not kept.get(f) and other.get(f):
             kept[f] = other[f]
+    # A municipality that is only the source's default ("Hamar" for a Hamar
+    # kommune item with no place in it) gives way to a merged copy's real
+    # kommune, never to an unmapped town or region.
+    if (kept.get("municipality_rule") == "default" and other.get("municipality")
+            and other.get("municipality_rule") in KOMMUNE_RULES):
+        kept["municipality"] = other["municipality"]
+        kept["municipality_rule"] = other["municipality_rule"]
 
 
 def _try_info(e: dict, aliases) -> _Info | None:

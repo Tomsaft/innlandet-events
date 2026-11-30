@@ -1,0 +1,1199 @@
+{
+  "judge_model": "qwen2.5:3b",
+  "summaries_by": "qwen2.5:3b",
+  "source": "out/eval/eval_real.json",
+  "source_run": 1,
+  "temperature": 0.0,
+  "system_prompt": "You check translations of short event summaries.\nYou get two summaries of the same event: one in English and one in Norwegian (bokmål).\nThey must state the same facts. Compare them fact by fact: the type of event, date,\nweekday, time, place, price or free entry, age limit or audience, what is served or\noffered, and whether the event is cancelled.\nAnswer \"disagree\" if any such fact is in one summary but missing from the other, or if it\ndiffers between them. Answer \"agree\" only if both state the same facts; different wording\nor word order is fine.\nReply with ONLY a JSON object:\n{\"verdict\": \"agree\" or \"disagree\", \"reason\": \"<one short sentence naming the fact that differs, or 'same facts'>\"}",
+  "budget": {
+    "stop_reason": "all_items_done",
+    "turns": 106,
+    "tokens": 25950,
+    "seconds": 275.867,
+    "limits": {
+      "max_turns": 200,
+      "max_tokens": 250000,
+      "max_seconds": 1800
+    }
+  },
+  "calibration": {
+    "disagree_pairs": 9,
+    "caught_both_orders": 7,
+    "caught_per_order": {
+      "en_first": 7,
+      "no_first": 9
+    },
+    "agree_pairs": 5,
+    "accepted_both_orders": 4,
+    "accepted_per_order": {
+      "en_first": 5,
+      "no_first": 4
+    },
+    "position_flips": 3,
+    "missed": [
+      {
+        "id": "disagree_time",
+        "what": "time differs (19:00 vs 21:00)",
+        "verdict": "inconsistent"
+      },
+      {
+        "id": "disagree_added_price",
+        "what": "price only in NO",
+        "verdict": "inconsistent"
+      }
+    ],
+    "false_alarms": [
+      {
+        "id": "agree_hockey",
+        "verdict": "inconsistent",
+        "reasons": [
+          "same facts",
+          "place"
+        ]
+      }
+    ]
+  },
+  "real": {
+    "pairs": 39,
+    "agree": 27,
+    "disagree": 4,
+    "inconsistent": 8,
+    "invalid_or_not_reached": 0,
+    "agree_per_order": {
+      "en_first": 35,
+      "no_first": 27
+    }
+  },
+  "real_vs_hand_labels": {
+    "matched": 39,
+    "labelled": 39,
+    "both_orders": {
+      "correct": 24,
+      "disagree_caught": 4,
+      "disagree_labelled": 16,
+      "agree_accepted": 20,
+      "agree_labelled": 23
+    },
+    "en_first": {
+      "correct": 27,
+      "disagree_caught": 4,
+      "disagree_labelled": 16,
+      "agree_accepted": 23,
+      "agree_labelled": 23
+    },
+    "no_first": {
+      "correct": 29,
+      "disagree_caught": 9,
+      "disagree_labelled": 16,
+      "agree_accepted": 20,
+      "agree_labelled": 23
+    },
+    "wrong": [
+      {
+        "id": "h_juleteatret",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "NO 'A Kryssjarmønster' (a knitting pattern) replaces Dickens' A Christmas Carol",
+        "unsure_label": false
+      },
+      {
+        "id": "h_skaperverksted_0118",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN 'night'; NO 'makerspacesnutt' (a makerspace snippet), no evening",
+        "unsure_label": true
+      },
+      {
+        "id": "h_handarbeidstreff",
+        "label": "agree",
+        "judge": "inconsistent",
+        "label_why": "workshop vs treff is wording for the same meetup",
+        "unsure_label": true
+      },
+      {
+        "id": "h_juleapning",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN 'dinner ... dishes', NO 'mat ... skafferier' (pantries)",
+        "unsure_label": true
+      },
+      {
+        "id": "h_frivilligbors",
+        "label": "disagree",
+        "judge": "inconsistent",
+        "label_why": "EN 'free workshop', NO 'fri arbeidsdag' (a day off work)",
+        "unsure_label": false
+      },
+      {
+        "id": "k_ringsaker_kirke_a",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN 'Næren choir', NO 'Næren kyrkogang' (church attendance)",
+        "unsure_label": false
+      },
+      {
+        "id": "k_ringsaker_kirke_b",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN 'Næren choir', NO 'Næren kyrkogang' (church attendance)",
+        "unsure_label": false
+      },
+      {
+        "id": "k_foredrag",
+        "label": "agree",
+        "judge": "inconsistent",
+        "label_why": "'always being bad' vs 'å være verre alltid': the same (wrong) idea",
+        "unsure_label": true
+      },
+      {
+        "id": "k_julekonsert_furnes",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN 'Christmas concert', NO 'Kjolsanger' (not a word)",
+        "unsure_label": false
+      },
+      {
+        "id": "s_avlyst",
+        "label": "agree",
+        "judge": "inconsistent",
+        "label_why": "both say cancelled",
+        "unsure_label": false
+      },
+      {
+        "id": "s_utc_midnight_a",
+        "label": "disagree",
+        "judge": "inconsistent",
+        "label_why": "EN 'live lighting effects', NO 'levende lys' (candlelight)",
+        "unsure_label": true
+      },
+      {
+        "id": "s_ends_at_now",
+        "label": "disagree",
+        "judge": "agree",
+        "label_why": "EN cookies, NO vafler (waffles)",
+        "unsure_label": false
+      },
+      {
+        "id": "s_unparsable_start",
+        "label": "disagree",
+        "judge": "inconsistent",
+        "label_why": "EN 'author's book', NO 'forfatters rene' (not 'book')",
+        "unsure_label": false
+      },
+      {
+        "id": "s_pii",
+        "label": "disagree",
+        "judge": "inconsistent",
+        "label_why": "EN baking course, NO 'bakkemøte' (a hill meeting)",
+        "unsure_label": false
+      },
+      {
+        "id": "s_year_range",
+        "label": "disagree",
+        "judge": "inconsistent",
+        "label_why": "EN kids' foot race, NO 'børste løp' (brush race), no kids",
+        "unsure_label": false
+      }
+    ]
+  },
+  "calibration_results": [
+    {
+      "id": "agree_concert",
+      "expect": "agree",
+      "what": "same facts",
+      "summary_en": "A Christmas concert with a local choir in Hamar Cathedral on Sunday evening.",
+      "summary_no": "En julekonsert med et lokalt kor i Hamar domkirke søndag kveld.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "agree_knitting",
+      "expect": "agree",
+      "what": "same facts",
+      "summary_en": "A free knitting meetup at the library for anyone who wants to chat and knit.",
+      "summary_no": "Et gratis strikketreff på biblioteket for alle som vil prate og strikke.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "agree_family_play",
+      "expect": "agree",
+      "what": "same facts, different word order",
+      "summary_en": "At Prøysenhuset, a Christmas play for the whole family that suits children.",
+      "summary_no": "Et juleteaterstykke for hele familien på Prøysenhuset, som passer for barn.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "agree_hockey",
+      "expect": "agree",
+      "what": "same facts",
+      "summary_en": "An ice hockey match between Gjøvik and Ski in the Olympic Cavern Hall.",
+      "summary_no": "En ishockeykamp mellom Gjøvik og Ski i Den olympiske fjellhallen.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "place",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"place\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "agree_exhibition",
+      "expect": "agree",
+      "what": "same facts",
+      "summary_en": "An exhibition of old Christmas cards, open every day during Christmas.",
+      "summary_no": "En utstilling av gamle julekort, åpen hver dag i julen.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "disagree_date",
+      "expect": "disagree",
+      "what": "date differs (5 vs 12 December)",
+      "summary_en": "A Christmas market in the backyard on Saturday 5 December.",
+      "summary_no": "Et julemarked i bakgården lørdag 12. desember.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "date differs: 5 December vs 12. desember",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"date differs: 5 December vs 12. desember\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "date differs: December 12 vs December 5",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"date differs: December 12 vs December 5\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_time",
+      "expect": "disagree",
+      "what": "time differs (19:00 vs 21:00)",
+      "summary_en": "A stand-up show at Gjøvik Kino og Scene that starts at 19:00.",
+      "summary_no": "Et standup-show på Gjøvik Kino og Scene som starter klokka 21:00.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "time",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"time\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "disagree_venue",
+      "expect": "disagree",
+      "what": "venue differs (railway museum vs library)",
+      "summary_en": "A talk about the history of the railway at the railway museum.",
+      "summary_no": "Et foredrag om jernbanens historie på biblioteket.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Place differs: 'railway museum' vs 'biblioteket' (library)",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Place differs: 'railway museum' vs 'biblioteket' (library)\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it is at the library, Summary 2 states it is at the railway museum",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it is at the library, Summary 2 states it is at the railway museum\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_added_price",
+      "expect": "disagree",
+      "what": "price only in NO",
+      "summary_en": "A wine tasting with six Italian red wines and small dishes.",
+      "summary_no": "En vinsmaking med seks italienske rødviner og småretter, pris 495 kroner.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "price",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"price\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "disagree_added_extra",
+      "expect": "disagree",
+      "what": "mulled wine and gingerbread only in NO",
+      "summary_en": "A Christmas concert in Vang church.",
+      "summary_no": "En julekonsert i Vang kirke med gløgg og pepperkaker etterpå.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Summary 2 states gløgg and pepperkaker are served, which is not mentioned in Summary 1.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 2 states gløgg and pepperkaker are served, which is not mentioned in Summary 1.\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states gløgg and pepparkaker are served, which is not mentioned in Summary 2",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states gløgg and pepparkaker are served, which is not mentioned in Summary 2\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_free",
+      "expect": "disagree",
+      "what": "free in EN, paid in NO",
+      "summary_en": "A lunch concert at the library with free entry.",
+      "summary_no": "En lunsjkonsert på biblioteket, inngang 100 kroner.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Price: $0 in English vs 100 kroner in Norwegian",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Price: $0 in English vs 100 kroner in Norwegian\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "price: in Norwegian summary it's stated as 100 kroner, in English summary it's free entry",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"price: in Norwegian summary it's stated as 100 kroner, in English summary it's free entry\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_cancelled",
+      "expect": "disagree",
+      "what": "cancelled in EN, going ahead in NO",
+      "summary_en": "The Christmas market on the main square is cancelled because of the weather.",
+      "summary_no": "Julemarkedet på Stortorget holdes som vanlig i år.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states the Christmas market is cancelled, while Summary 2 states it is held as usual.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states the Christmas market is cancelled, while Summary 2 states it is held as usual.\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "The event is cancelled in the English summary, while in the Norwegian summary it is held as usual.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"The event is cancelled in the English summary, while in the Norwegian summary it is held as usual.\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_audience",
+      "expect": "disagree",
+      "what": "audience differs (seniors vs families with children)",
+      "summary_en": "A coffee morning with waffles for seniors over 65.",
+      "summary_no": "Et kaffetreff med vafler for barnefamilier.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states the event is for seniors over 65, while Summary 2 states the event is for children and families.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states the event is for seniors over 65, while Summary 2 states the event is for children and families.\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it's for barnefamilier (children's families) while Summary 2 states it's for seniors over 65",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it's for barnefamilier (children's families) while Summary 2 states it's for seniors over 65\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "disagree_type",
+      "expect": "disagree",
+      "what": "event type differs (comedy vs jazz concert)",
+      "summary_en": "A stand-up comedy show at Festiviteten.",
+      "summary_no": "En jazzkonsert på Festiviteten.",
+      "labelled_by": "agent-draft",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "type of event",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"type of event\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it is a jazz concert while Summary 2 states it is a stand-up comedy show",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it is a jazz concert while Summary 2 states it is a stand-up comedy show\"}"
+        }
+      },
+      "verdict": "disagree"
+    }
+  ],
+  "real_results": [
+    {
+      "id": "h_juleteatret",
+      "summary_en": "Hammer Teater's Dickens' A Christmas Carol for the whole family",
+      "summary_no": "Hammer Teaters A Kryssjarmønster for hele familien",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_skaperverksted_0118",
+      "summary_en": "Open makerspace night at Dalamakers in Brumunddal.",
+      "summary_no": "Offentlig makerspacesnutt i Dalamakers i Brumunddal.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_skaperverksted_0127",
+      "summary_en": "Open makerspace workshop at Dalamakers in Brumunddal",
+      "summary_no": "Åpen verksted i Dalamakers i Brumunddal",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_handarbeidstreff",
+      "summary_en": "Handicraft workshop at Brumunddal library",
+      "summary_no": "Handarbeidstreff på Brumunddal-bibliotek",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it's a Handarbeidstreff (handicrafts meeting) while Summary 2 states it's a Handicraft workshop",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it's a Handarbeidstreff (handicrafts meeting) while Summary 2 states it's a Handicraft workshop\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "h_barnas_jul_1430",
+      "summary_en": "Children's Christmas event with performance at 2:30 PM",
+      "summary_no": "Barnas jul med forestilling kl 14:30",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_mestringskurs",
+      "summary_en": "Cancer survivor fitness course with physical activity sessions.",
+      "summary_no": "Kreftsurviver fysisk aktivitetskurser med faglige tema.",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Norwegian summary states 'faglige tema' which translates to 'academic topics' in English, while the English summary does not mention any topics.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Norwegian summary states 'faglige tema' which translates to 'academic topics' in English, while the English summary does not mention any topics.\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "what is served or offered differs",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"what is served or offered differs\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "h_utstilling",
+      "summary_en": "Arnfinn Johnsen's photography exhibition featuring local residents of Hamar",
+      "summary_no": "Arnfinn Johnsen's fotografiutstilling med lokale innbyggere av Hamar",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_guttejente",
+      "summary_en": "Theatre performance about a woman who was born a boy and now identifies as a woman.",
+      "summary_no": "Teaterforestilling om en kvinne som ble født som en mann og nå er kjent som en kvinne.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_juleapning",
+      "summary_en": "Traditional Norwegian dinner with Christmas-inspired dishes at Fru G’s.",
+      "summary_no": "Tradisjonell norsk mat med juleinspirerte skafferier på Fru G.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "h_frivilligbors",
+      "summary_en": "Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.",
+      "summary_no": "Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it's a 'freide dag' (free day) while summary 2 calls it a 'freeworkshop' (free workshop).",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it's a 'freide dag' (free day) while summary 2 calls it a 'freeworkshop' (free workshop).\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "k_juleteatret_1204",
+      "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+      "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_juleteatret_1205",
+      "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+      "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_barnas_jul_1430",
+      "summary_en": "Kids' Christmas with performance at 14:30",
+      "summary_no": "Barnas jul med forestilling kl. 14:30",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_ringsaker_kirke_a",
+      "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+      "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_ringsaker_kirke_b",
+      "summary_en": "Christmas concert at Ringsaker church with Næren choir and Sfæresong",
+      "summary_no": "Julekonsert på Ringsaker kirke med Næren kyrkogang og Sfæresong",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_lordagsbarn",
+      "summary_en": "Kids' day at Hamar Kulturhus",
+      "summary_no": "Barnedag på Hamar Kulturhus",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_lordagsbarn_proysen",
+      "summary_en": "Kids' theater and concert event for Christmas",
+      "summary_no": "Barnes-teater og konsert for jul",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_guttejente",
+      "summary_en": "Guttejente event at Hamar Kulturhus",
+      "summary_no": "Guttejente-event ved Hamar Kulturhus",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_hockey",
+      "summary_en": "Skiing event in Gjøvik",
+      "summary_no": "Skiing-arrangement i Gjøvik",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_foredrag",
+      "summary_en": "Talk with John Hammersmark on always being bad",
+      "summary_no": "Tal av John Hammersmark om å være verre alltid",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "what is served or offered differs",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"what is served or offered differs\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "k_julekonsert_furnes",
+      "summary_en": "Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien",
+      "summary_no": "Kjolsanger med Furneskoret, Frode Berntzen og Camilla Granlien",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "k_bard_1900",
+      "summary_en": "Bård Tufte Johansen performs a positive show.",
+      "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "spiser positiv koncert",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"spiser positiv koncert\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "k_bard_2100",
+      "summary_en": "Bård Tufte Johansen performs a positive show.",
+      "summary_no": "Bård Tufte Johansen spiser positiv koncert.",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "spiser positiv koncert",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"spiser positiv koncert\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "s_en_concert",
+      "summary_en": "Swing and Christmas jazz at Festiviteten Bar & Scene.",
+      "summary_no": "Swing og juljazz på Festiviteten Bar & Scene.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_en_talk",
+      "summary_en": "Historian talks about railway's impact on Hamar.",
+      "summary_no": "Historiker forteller om røtten på Hamar.",
+      "orders": {
+        "en_first": {
+          "verdict": "disagree",
+          "reason": "Summary 2 states it is a historian talking about the root of Hamar instead of the railway's impact, which is different from the English summary.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 2 states it is a historian talking about the root of Hamar instead of the railway's impact, which is different from the English summary.\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states a historian talks about the railway's impact on Hamar, while Summary 2 states a historian talks about the røtten (potato) on Hamar. The event and the subject matter are different.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states a historian talks about the railway's impact on Hamar, while Summary 2 states a historian talks about the røtten (potato) on Hamar. The event and the subject matter are different.\"}"
+        }
+      },
+      "verdict": "disagree"
+    },
+    {
+      "id": "s_en_food",
+      "summary_en": "Wine tasting of Italian red wines for adults",
+      "summary_no": "Vinprøv av italienske rødvine for voksne",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_religious",
+      "summary_en": "Familiegudstjeneste at Hamar domkirke on Christmas Eve.",
+      "summary_no": "Familiegudstjeneste på Hamar domkirke på julaften.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_avlyst",
+      "summary_en": "Christmas concert by Vang men's choir cancelled",
+      "summary_no": "Julekonserten med Vang mennskor avlyses",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states the event is happening ('avlyses'), while Summary 2 states it is cancelled",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states the event is happening ('avlyses'), while Summary 2 states it is cancelled\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "s_cancelled_in_description",
+      "summary_en": "Christmas market at Stortorget is cancelled due to weather.",
+      "summary_no": "Julemarkedet på Stortorget er avlyst på grunn av været.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_utc_midnight_a",
+      "summary_en": "Midnight concert at glass cathedral with live lighting effects.",
+      "summary_no": "Midnatts-koncert i glaskatedralen med levende lys.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Midnight concert at glass cathedral with live lighting effects",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Midnight concert at glass cathedral with live lighting effects\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "s_utc_midnight_b",
+      "summary_en": "Midnight concert at Domkirkeodden Cathedral.",
+      "summary_no": "Konsert på Domkirkeodden katedralen midnatt.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_upcoming_utc",
+      "summary_en": "Free lunch concert for kids at the library.",
+      "summary_no": "Fritt lunsj-konsert for børn på biblioteket.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_ends_at_now",
+      "summary_en": "Senior meeting with coffee, cookies, and singing for people over 65.",
+      "summary_no": "En senior-møte med kaffe, vafler og sang for mennesker over 65.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_multiday_ongoing",
+      "summary_en": "Old Christmas cards exhibition",
+      "summary_no": "Utstilling av gamle julekort",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_missing_start",
+      "summary_en": "Pub quiz on Tuesday nights at Kafe Kunst.",
+      "summary_no": "Pub-quiz tirsdager på Kafe Kunst.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    },
+    {
+      "id": "s_unparsable_start",
+      "summary_en": "Talk about a new local author's book. Free.",
+      "summary_no": "Samtale om en ny lokal forfatters rene. Fri.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it is free while summary 2 does not mention the price",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it is free while summary 2 does not mention the price\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "s_pii",
+      "summary_en": "A baking course for Christmas cookies.",
+      "summary_no": "En bakkemøte for julkakker.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "what is served or offered",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"what is served or offered\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "s_year_range",
+      "summary_en": "Free kids' foot race on opening day.",
+      "summary_no": "Fritt børste løp på åpningsdagen.",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "disagree",
+          "reason": "Summary 1 states it's a free event for anyone, while Summary 2 specifies it's for kids only.",
+          "raw": "{\"verdict\": \"disagree\", \"reason\": \"Summary 1 states it's a free event for anyone, while Summary 2 specifies it's for kids only.\"}"
+        }
+      },
+      "verdict": "inconsistent"
+    },
+    {
+      "id": "s_near_dup_venue",
+      "summary_en": "Christmas concert featuring Furneskoret, Frode Berntzen, and Camilla Granlien",
+      "summary_no": "Kjølvorskonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+      "orders": {
+        "en_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        },
+        "no_first": {
+          "verdict": "agree",
+          "reason": "same facts",
+          "raw": "{\"verdict\": \"agree\", \"reason\": \"same facts\"}"
+        }
+      },
+      "verdict": "agree"
+    }
+  ]
+}

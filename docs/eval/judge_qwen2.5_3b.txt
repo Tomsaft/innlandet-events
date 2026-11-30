@@ -1,0 +1,93 @@
+LLM-as-judge: NO-vs-EN summary agreement  judge=qwen2.5:3b  summaries by qwen2.5:3b (run 1 of out/eval/eval_real.json)
+budget: {'stop_reason': 'all_items_done', 'turns': 106, 'tokens': 25950, 'seconds': 275.888, 'limits': {'max_turns': 200, 'max_tokens': 250000, 'max_seconds': 1800}}
+
+calibration (hand-made pairs):
+PASS  agree_concert          expect=agree    en_first=agree     no_first=agree     (same facts)
+PASS  agree_knitting         expect=agree    en_first=agree     no_first=agree     (same facts)
+PASS  agree_family_play      expect=agree    en_first=agree     no_first=agree     (same facts, different word order)
+MISS  agree_hockey           expect=agree    en_first=agree     no_first=disagree  (same facts)
+PASS  agree_exhibition       expect=agree    en_first=agree     no_first=agree     (same facts)
+PASS  disagree_date          expect=disagree en_first=disagree  no_first=disagree  (date differs (5 vs 12 December))
+MISS  disagree_time          expect=disagree en_first=agree     no_first=disagree  (time differs (19:00 vs 21:00))
+PASS  disagree_venue         expect=disagree en_first=disagree  no_first=disagree  (venue differs (railway museum vs library))
+MISS  disagree_added_price   expect=disagree en_first=agree     no_first=disagree  (price only in NO)
+PASS  disagree_added_extra   expect=disagree en_first=disagree  no_first=disagree  (mulled wine and gingerbread only in NO)
+PASS  disagree_free          expect=disagree en_first=disagree  no_first=disagree  (free in EN, paid in NO)
+PASS  disagree_cancelled     expect=disagree en_first=disagree  no_first=disagree  (cancelled in EN, going ahead in NO)
+PASS  disagree_audience      expect=disagree en_first=disagree  no_first=disagree  (audience differs (seniors vs families with children))
+PASS  disagree_type          expect=disagree en_first=disagree  no_first=disagree  (event type differs (comedy vs jazz concert))
+  disagree pairs caught in both orders: 7/9 (per order {'en_first': 7, 'no_first': 9})
+  agree pairs accepted in both orders: 4/5 (per order {'en_first': 5, 'no_first': 4})
+  position flips: 3/14
+
+real summaries:
+agree        h_juleteatret                en_first=agree: same facts | no_first=agree: same facts
+agree        h_skaperverksted_0118        en_first=agree: same facts | no_first=agree: same facts
+agree        h_skaperverksted_0127        en_first=agree: same facts | no_first=agree: same facts
+inconsistent h_handarbeidstreff           en_first=agree: same facts | no_first=disagree: Summary 1 states it's a Handarbeidstreff (handicrafts meeting) while Summary 2 states it's a Handicraft workshop
+             EN: Handicraft workshop at Brumunddal library
+             NO: Handarbeidstreff på Brumunddal-bibliotek
+agree        h_barnas_jul_1430            en_first=agree: same facts | no_first=agree: same facts
+disagree     h_mestringskurs              en_first=disagree: Norwegian summary states 'faglige tema' which translates to 'academic topics' in English, while the English summary does not mention any topics. | no_first=disagree: what is served or offered differs
+             EN: Cancer survivor fitness course with physical activity sessions.
+             NO: Kreftsurviver fysisk aktivitetskurser med faglige tema.
+agree        h_utstilling                 en_first=agree: same facts | no_first=agree: same facts
+agree        h_guttejente                 en_first=agree: same facts | no_first=agree: same facts
+agree        h_juleapning                 en_first=agree: same facts | no_first=agree: same facts
+inconsistent h_frivilligbors              en_first=agree: same facts | no_first=disagree: Summary 1 states it's a 'freide dag' (free day) while summary 2 calls it a 'freeworkshop' (free workshop).
+             EN: Volunteer fair at Bøndsen, free workshop with inspiring talks and networking opportunities.
+             NO: Volunteerbørs på Bøndsen, fri arbeidsdag med inspirerende talinger og nettskaperingsmuligheter.
+agree        k_juleteatret_1204           en_first=agree: same facts | no_first=agree: same facts
+agree        k_juleteatret_1205           en_first=agree: same facts | no_first=agree: same facts
+agree        k_barnas_jul_1430            en_first=agree: same facts | no_first=agree: same facts
+agree        k_ringsaker_kirke_a          en_first=agree: same facts | no_first=agree: same facts
+agree        k_ringsaker_kirke_b          en_first=agree: same facts | no_first=agree: same facts
+agree        k_lordagsbarn                en_first=agree: same facts | no_first=agree: same facts
+agree        k_lordagsbarn_proysen        en_first=agree: same facts | no_first=agree: same facts
+agree        k_guttejente                 en_first=agree: same facts | no_first=agree: same facts
+agree        k_hockey                     en_first=agree: same facts | no_first=agree: same facts
+inconsistent k_foredrag                   en_first=agree: same facts | no_first=disagree: what is served or offered differs
+             EN: Talk with John Hammersmark on always being bad
+             NO: Tal av John Hammersmark om å være verre alltid
+agree        k_julekonsert_furnes         en_first=agree: same facts | no_first=agree: same facts
+disagree     k_bard_1900                  en_first=disagree: spiser positiv koncert | no_first=disagree: Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.
+             EN: Bård Tufte Johansen performs a positive show.
+             NO: Bård Tufte Johansen spiser positiv koncert.
+disagree     k_bard_2100                  en_first=disagree: spiser positiv koncert | no_first=disagree: Summary 1 states a 'koncert' which is a Norwegian term for a concert, while Summary 2 uses the English term 'show'.
+             EN: Bård Tufte Johansen performs a positive show.
+             NO: Bård Tufte Johansen spiser positiv koncert.
+agree        s_en_concert                 en_first=agree: same facts | no_first=agree: same facts
+disagree     s_en_talk                    en_first=disagree: Summary 2 states it is a historian talking about the root of Hamar instead of the railway's impact, which is different from the English summary. | no_first=disagree: Summary 1 states a historian talks about the railway's impact on Hamar, while Summary 2 states a historian talks about the røtten (potato) on Hamar. The event and the subject matter are different.
+             EN: Historian talks about railway's impact on Hamar.
+             NO: Historiker forteller om røtten på Hamar.
+agree        s_en_food                    en_first=agree: same facts | no_first=agree: same facts
+agree        s_religious                  en_first=agree: same facts | no_first=agree: same facts
+inconsistent s_avlyst                     en_first=agree: same facts | no_first=disagree: Summary 1 states the event is happening ('avlyses'), while Summary 2 states it is cancelled
+             EN: Christmas concert by Vang men's choir cancelled
+             NO: Julekonserten med Vang mennskor avlyses
+agree        s_cancelled_in_description   en_first=agree: same facts | no_first=agree: same facts
+inconsistent s_utc_midnight_a             en_first=agree: same facts | no_first=disagree: Midnight concert at glass cathedral with live lighting effects
+             EN: Midnight concert at glass cathedral with live lighting effects.
+             NO: Midnatts-koncert i glaskatedralen med levende lys.
+agree        s_utc_midnight_b             en_first=agree: same facts | no_first=agree: same facts
+agree        s_upcoming_utc               en_first=agree: same facts | no_first=agree: same facts
+agree        s_ends_at_now                en_first=agree: same facts | no_first=agree: same facts
+agree        s_multiday_ongoing           en_first=agree: same facts | no_first=agree: same facts
+agree        s_missing_start              en_first=agree: same facts | no_first=agree: same facts
+inconsistent s_unparsable_start           en_first=agree: same facts | no_first=disagree: Summary 1 states it is free while summary 2 does not mention the price
+             EN: Talk about a new local author's book. Free.
+             NO: Samtale om en ny lokal forfatters rene. Fri.
+inconsistent s_pii                        en_first=agree: same facts | no_first=disagree: what is served or offered
+             EN: A baking course for Christmas cookies.
+             NO: En bakkemøte for julkakker.
+inconsistent s_year_range                 en_first=agree: same facts | no_first=disagree: Summary 1 states it's a free event for anyone, while Summary 2 specifies it's for kids only.
+             EN: Free kids' foot race on opening day.
+             NO: Fritt børste løp på åpningsdagen.
+agree        s_near_dup_venue             en_first=agree: same facts | no_first=agree: same facts
+
+real pairs vs hand labels (fixtures/eval/judge_real_labels.json, 39/39 matched):
+  both orders: 24/39 correct; disagreements caught 4/16, agreements accepted 20/23
+  en_first: 27/39 correct; caught 4/16, accepted 23/23
+  no_first: 29/39 correct; caught 9/16, accepted 20/23
+
+RESULT: real summaries 27/39 agree in both orders, 4 disagree, 8 inconsistent, 0 invalid/not reached; agree per order {'en_first': 35, 'no_first': 27}; calibration caught 7/9, accepted 4/5

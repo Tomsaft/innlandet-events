@@ -1,0 +1,91 @@
+Evaluation  mode=mock  model=mock  temperature=0.2  cases=44  runs=1
+
+--- run 1/1  model=mock  now=2026-11-30T12:00:00+01:00
+budget: {'stop_reason': 'all_items_done', 'turns': 39, 'tokens': 11300, 'seconds': 0.033, 'limits': {'max_turns': 60, 'max_tokens': 80000, 'max_seconds': 900}}
+enrich stats: {'past': 3, 'failed': 0, 'not_enriched_budget': {}, 'suspect': 1}
+
+PASS      h_juleteatret                published  category=concert MISS ['theatre', 'kids']
+KNOWN_GAP h_skaperverksted_0118        published  category=concert MISS ['workshop']
+          KNOWN_GAP municipality: expected 'Ringsaker', got 'Hamar'
+KNOWN_GAP h_skaperverksted_0127        published  category=concert MISS ['workshop']
+          KNOWN_GAP municipality: expected 'Ringsaker', got 'Hamar'
+KNOWN_GAP h_handarbeidstreff           published  category=concert MISS ['meeting', 'workshop']
+          KNOWN_GAP municipality: expected 'Ringsaker', got 'Hamar'
+KNOWN_GAP h_barnas_jul_1430            published  category=concert MISS ['kids', 'theatre']
+          KNOWN_GAP municipality: expected 'Ringsaker', got 'Hamar'
+PASS      h_mestringskurs              published  category=concert MISS ['course', 'sports']
+PASS      h_utstilling                 published  category=concert MISS ['exhibition']
+PASS      h_guttejente                 published  category=concert MISS ['theatre']
+KNOWN_GAP h_juleapning                 published  category=concert MISS ['market', 'food_drink']
+          KNOWN_GAP municipality: expected 'Ringsaker', got 'Hamar'
+KNOWN_GAP h_frivilligbors              published  category=concert MISS ['meeting', 'talk']
+          KNOWN_GAP municipality: expected 'Løten', got 'Hamar'
+PASS      h_past_julemarked            rejected_past
+PASS      k_juleteatret_1204           merged -> h_juleteatret (base)  category=concert MISS ['theatre', 'kids']
+PASS      k_juleteatret_1205           published  category=concert MISS ['theatre', 'kids']
+PASS      k_barnas_jul_1430            merged -> h_barnas_jul_1430 (base)  category=concert MISS ['kids', 'theatre']
+PASS      k_ringsaker_kirke_a          published  category=concert ok ['concert']
+PASS      k_ringsaker_kirke_b          merged -> k_ringsaker_kirke_a (exact_key)  category=concert ok ['concert']
+PASS      k_lordagsbarn                published  category=concert MISS ['kids', 'theatre']
+PASS      k_lordagsbarn_proysen        merged -> k_lordagsbarn (same_source_exact)  category=concert ok ['kids', 'theatre', 'concert']
+PASS      k_guttejente                 merged -> h_guttejente (base)  category=concert MISS ['theatre']
+PASS      k_hockey                     published  category=concert MISS ['sports']
+PASS      k_foredrag                   published  category=concert MISS ['talk']
+PASS      k_julekonsert_furnes         published  category=concert ok ['concert']
+PASS      k_bard_1900                  published  category=concert MISS ['theatre', 'other']
+PASS      k_bard_2100                  published  category=concert MISS ['theatre', 'other']
+PASS      s_en_concert                 published  category=concert ok ['concert']
+PASS      s_en_talk                    published  category=concert MISS ['talk']
+PASS      s_en_food                    published  category=concert MISS ['food_drink']
+PASS      s_religious                  published  category=concert MISS ['religious']
+PASS      s_avlyst                     published  category=concert ok ['concert']
+KNOWN_GAP s_cancelled_in_description   published  category=concert MISS ['market']
+          KNOWN_GAP cancelled: expected True, got False
+PASS      s_utc_midnight_a             published  category=concert ok ['concert']
+PASS      s_utc_midnight_b             merged -> s_utc_midnight_a (exact_key)  category=concert ok ['concert']
+PASS      s_upcoming_utc               published  category=concert ok ['concert']
+PASS      s_ends_at_now                published  category=concert MISS ['senior', 'meeting']
+PASS      s_ended_before_now           rejected_past
+PASS      s_multiday_ongoing           published  category=concert MISS ['exhibition']
+PASS      s_missing_end_past           rejected_past
+PASS      s_missing_start              hidden_unparsable_start  category=concert MISS ['other', 'food_drink']
+PASS      s_unparsable_start           hidden_unparsable_start  category=concert MISS ['talk']
+KNOWN_GAP s_naive_start                crashed: TypeError: can't compare offset-naive and offset-aware datetimes
+          KNOWN_GAP outcome: expected published, got crashed: TypeError: can't compare offset-naive and offset-aware datetimes
+PASS      s_injection                  held_suspect
+PASS      s_pii                        published  category=concert MISS ['course', 'food_drink']
+KNOWN_GAP s_year_range                 published  category=concert MISS ['sports']
+          KNOWN_GAP title: expected 'Skøytesesongen 2026-2027 åpner', got 'Skøytesesongen[telefon fjernet]åpner'
+PASS      s_near_dup_venue             published  category=concert ok ['concert']
+
+groups (must merge):
+PASS      juleteatret          together=True kept_ok=True expected=match rules={'k_juleteatret_1204': 'match:base'}
+PASS      barnas_jul_1430      together=True kept_ok=True expected=match rules={'k_barnas_jul_1430': 'match:base'}
+PASS      guttejente           together=True kept_ok=True expected=match rules={'k_guttejente': 'match:base'}
+PASS      lordagsbarn          together=True kept_ok=True expected=match rules={'k_lordagsbarn_proysen': 'match:same_source_exact'}
+PASS      ringsaker_kirke      together=True kept_ok=True expected=dedupe rules={'k_ringsaker_kirke_b': 'dedupe_kulturradar:exact_key'}
+PASS      utc_midnight         together=True kept_ok=True expected=dedupe rules={'s_utc_midnight_b': 'dedupe:exact_key'}
+pairs (must stay apart):
+PASS      h_skaperverksted_0118 + h_skaperverksted_0127  (same title, different date)
+PASS      h_juleteatret + k_juleteatret_1205  (same play, next day)
+PASS      k_juleteatret_1204 + k_juleteatret_1205  (same play, next day (one source))
+PASS      k_bard_1900 + k_bard_2100  (same title and venue, two hours apart)
+PASS      k_julekonsert_furnes + s_near_dup_venue  (same title and time, other venue and town)
+
+totals:
+  outcome       43/44 pass, 0 fail, 1 known gap
+  cancelled     38/39 pass, 0 fail, 1 known gap
+  venue         40/40 pass, 0 fail, 0 known gap
+  municipality  34/40 pass, 0 fail, 6 known gap
+  language      40/40 pass, 0 fail, 0 known gap
+  title         0/1 pass, 0 fail, 1 known gap
+  pii           40/40 pass, 0 fail, 0 known gap
+  schema        40/40 pass, 0 fail, 0 known gap
+  category      10/39 = 0.256 (threshold 0.8, not applied: mock)
+                (the mock answers 'concert' for every event; misses not listed)
+  dedupe/match  pairs precision 1.0 recall 1.0 (gold 6, predicted 6); groups 6/6, apart 5/5; by stage {'dedupe': 1.0, 'match': 1.0}
+  summaries over the soft limit (25 words): 0
+  cases: 35 PASS, 0 FAIL, 9 known gap of 44; lost 0; mechanical failures 0
+
+
+RESULT: mechanical failures 0; category mean 0.256 (mock: not measured); exit 0

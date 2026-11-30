@@ -1,0 +1,25 @@
+Mock evaluation with one repair reverted at a time (fixtures/eval/cases.json, 47 cases), run 2026-11-30 16:38
+
+reverted: none (current code): 0 field failures, 0 mechanical failures
+
+reverted: fix 1 (naive/date-only times): 2 field failures, 2 mechanical failures
+  FAIL s_naive_start.outcome: expected published, got crashed: TypeError: can't compare offset-naive and offset-aware datetimes
+  FAIL s_date_only_start.outcome: expected published, got crashed: TypeError: can't compare offset-naive and offset-aware datetimes
+
+reverted: fix 2 (phone rule and year ranges): 1 field failures, 1 mechanical failures
+  FAIL s_year_range.title: expected 'Skøytesesongen 2026-2027 åpner', got 'Skøytesesongen[telefon fjernet]åpner'
+
+reverted: fix 3 (municipality = kommune): 8 field failures, 8 mechanical failures
+  FAIL h_skaperverksted_0118.municipality: expected 'Ringsaker', got 'Hamar'
+  FAIL h_skaperverksted_0127.municipality: expected 'Ringsaker', got 'Hamar'
+  FAIL h_handarbeidstreff.municipality: expected 'Ringsaker', got 'Hamar'
+  FAIL h_barnas_jul_1430.municipality: expected 'Ringsaker', got 'Hamar'
+  FAIL h_juleapning.municipality: expected 'Ringsaker', got 'Hamar'
+  FAIL h_frivilligbors.municipality: expected 'Løten', got 'Hamar'
+  FAIL k_ringsaker_kirke_a.municipality: expected 'Ringsaker', got 'Moelv'
+  FAIL k_ringsaker_kirke_b.municipality: expected 'Ringsaker', got 'Moelv'
+
+reverted: fix 4 (cancelled in the description): 1 field failures, 1 mechanical failures
+  FAIL s_cancelled_in_description.cancelled: expected True, got False
+
+RESULT: 4/4 reverted repairs are caught by the evaluation

@@ -7,8 +7,94 @@ from datetime import datetime, timezone
 import requests
 
 from harness.models import CATEGORIES, Event, RawItem
+from harness.places import resolve as resolve_municipality
+from harness.stages.match import to_aware
 
 CANCELLED = re.compile(r"\b(avlyst|avlyses|cancelled|canceled)\b", re.I)
+# In the description only strong statements about THIS event count, one
+# sentence at a time: a heading line "AVLYST" / "CANCELLED", a sentence that
+# starts with "Avlyst" ("Avlyst!", "Avlyst på grunn av sykdom."), "er/ble/har
+# blitt (dessverre) avlyst", "må (dessverre) avlyses", "konserten avlyses",
+# "has been / is cancelled". A false positive is worse than a miss (match
+# spreads cancelled=True to every merged copy), so a sentence never counts if
+# it has, anywhere: a negation ("ikke", "not", "no longer"), a condition
+# ("dersom", "hvis", "om", "i tilfelle", "if", "in case", "unless", ...), or a
+# reference to another or an earlier event ("som ble avlyst", "forrige", "i
+# fjor", "i vår", "last time", "which was"). For the present tense "avlyses"
+# also "ved" ("kampen avlyses ved dårlig is" is a rule, not news). Accepted
+# misses: "Konserten er avlyst, ikke utsatt", "Avlyst, les mer om refusjon".
+_NOT = r"(?!\s+(ikke|not)\b)"
+STRONG_CANCEL = [
+    re.compile(r"(?m)^[ \t]*(AVLYST|CANCELL?ED)\b"),                 # heading, capitals
+    re.compile(r"^\s*avlyst\b(?!-)", re.I),                          # "Avlyst!" first in a sentence
+    re.compile(r"\b(er|blir|ble|har\s+blitt)\s+(dessverre\s+|nå\s+|derfor\s+)?avlyst\b", re.I),
+    re.compile(r"\bmå\s+(dessverre\s+)?avlyses\b", re.I),
+    re.compile(r"\b(arrangementet|konserten|forestillingen|kurset|turen|møtet|treffet|markedet"
+               r"|julemarkedet|festen|kvelden|kampen)\s+(dessverre\s+)?avlyses\b" + _NOT, re.I),
+    re.compile(r"\b(has|have)\s+been\s+cancell?ed\b|\b(is|are|was)\s+(now\s+)?cancell?ed\b", re.I),
+]
+_PRESENT = {3, 4}                                                   # the "avlyses" rules
+_RULE_OUT = re.compile(
+    r"\b(ikke|not|no\s+longer|aldri|never"                                   # negation
+    r"|dersom|hvis|om|i\s+tilfelle|if|in\s+case|unless|should|whether"       # condition
+    r"|som\s+(ble|var|er|har\s+blitt)|forrige|tidligere|i\s+fjor|i\s+vår|i\s+høst|sist"
+    r"|last\s+(time|year|week)|previous(ly)?|earlier|which\s+was|that\s+was)\b", re.I)
+_RULE_OUT_PRESENT = re.compile(r"\bved\b", re.I)
+# A past-tense "ble avlyst" about an earlier time is history, not news:
+# "Konserten ble avlyst i 2020 pga. korona, nå er den tilbake." Signals: a
+# year before the event's year, the pandemic/korona, or "tilbake" (back).
+# Without such a signal "Konserten ble dessverre avlyst." still counts.
+_PAST_TENSE = re.compile(r"\bble\b", re.I)
+_PAST_SIGNAL = re.compile(r"\b(pandemi\w*|korona\w*|covid\w*|tilbake)\b", re.I)
+_YEAR = re.compile(r"\b(19|20)\d{2}\b")
+# Sentence ends: [.!?] + space, but not after a number ("12. desember"), not
+# after a common abbreviation, and not before a lowercase letter or a digit.
+_ABBREV = {"lør", "søn", "man", "tir", "tirs", "ons", "tor", "tors", "fre", "jan", "feb", "mar",
+           "apr", "jun", "jul", "aug", "sep", "sept", "okt", "nov", "des", "kl", "ca", "pga",
+           "bl.a", "f.eks", "nr", "osv", "evt", "inkl", "ekskl", "mv", "dvs", "jf", "st",
+           "mon", "tue", "wed", "thu", "fri", "sat", "sun", "dec", "oct", "etc", "approx",
+           "no", "vs", "mr", "mrs", "dr", "e.g", "i.e"}
+_END = re.compile(r"[.!?]\s+")
+
+
+def sentences(text: str) -> list[str]:
+    out = []
+    for line in (text or "").split("\n"):
+        start = 0
+        for m in _END.finditer(line):
+            nxt = line[m.end():m.end() + 1]
+            word = re.search(r"([\w.]+)$", line[start:m.start()])
+            word = word.group(1).casefold() if word else ""
+            if (not nxt or not nxt.isupper() or word.isdigit()
+                    or word.rstrip(".") in _ABBREV):
+                continue
+            out.append(line[start:m.end()].strip())
+            start = m.end()
+        out.append(line[start:].strip())
+    return [s for s in out if s]
+
+
+def cancelled_in_text(text: str, year: int | None = None) -> bool:
+    """A strong statement in the text that the event is cancelled. `year`: the
+    event's own year (an earlier year in a past-tense sentence is history)."""
+    for sentence in sentences(text):
+        if _RULE_OUT.search(sentence):
+            continue
+        if _PAST_TENSE.search(sentence) and (
+                _PAST_SIGNAL.search(sentence)
+                or any(year is None or int(m.group(0)) < year for m in _YEAR.finditer(sentence))):
+            continue
+        for i, rx in enumerate(STRONG_CANCEL):
+            if rx.search(sentence) and not (i in _PRESENT and _RULE_OUT_PRESENT.search(sentence)):
+                return True
+    return False
+
+
+def is_cancelled(item: RawItem) -> bool:
+    """Cancelled in the title (any of the words), or stated in the description."""
+    m = re.match(r"(\d{4})-", item.start or "")
+    return bool(CANCELLED.search(item.title)) or cancelled_in_text(
+        item.description, int(m.group(1)) if m else None)
 
 SYSTEM = f"""You help people in Innlandet, Norway, and visitors find local events (Norwegian and English).
 You get one event as text. Reply with ONLY a JSON object with exactly these four keys:
@@ -207,12 +293,18 @@ def is_past(item: RawItem, now: datetime) -> bool:
     """Ended (or, without an end, started) before now. A missing or unparsable
     start counts as NOT past: the event is kept (and enriched like any other)
     so one bad date cannot crash the run; dedupe/match pass it through as
-    skipped and run.py keeps it out of the exports eval/ reads."""
+    skipped and run.py keeps it out of the exports eval/ reads. A time without
+    an offset is Oslo wall time (the sources normalise dates, see
+    sources.base.normalise_iso; this is the second line of defence). Never
+    raises: an unparsable end falls back to the start."""
     start = _parse(item.start)
     if start is None:
         return False
     end = _parse(item.end) if item.end else None
-    return (end or start) < now
+    try:
+        return to_aware(end or start) < now
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def _event(item: RawItem, reply: dict | None = None) -> Event:
@@ -223,10 +315,11 @@ def _event(item: RawItem, reply: dict | None = None) -> Event:
         source_id=item.source_id, source_url=item.url, language=item.language,
         original_url=item.original_url,
         description=item.description,
-        # Hamar default only for the Hamar source; others keep their own city.
-        municipality=item.municipality or (
-            Event.municipality if item.source_id == "hamar_kommune" else ""),
-        cancelled=bool(CANCELLED.search(item.title)),
+        # The kommune, from the address / source town / venue (harness.places);
+        # the Hamar default only when nothing matches for the Hamar source.
+        municipality=resolve_municipality(item)[0],
+        municipality_rule=resolve_municipality(item)[1],
+        cancelled=is_cancelled(item),
         category=reply["category"] if reply else "",
         summary_en=reply["summary_en"].strip() if reply else "",
         summary_no=reply["summary_no"].strip() if reply else "",

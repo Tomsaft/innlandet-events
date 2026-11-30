@@ -250,7 +250,94 @@
     box.classList.toggle("bad", Number.isFinite(lost) && lost !== 0);
     $("lost-n").textContent = Number.isFinite(lost) ? String(lost) : "–";
 
+    renderHalt(sum.halt);
     renderDeps(sum.dependencies);
+  }
+
+  // Kill switch: the pipeline stopped a run; the public site keeps the last good run.
+  // All values are ratios (0..1). Each reason carries `bound`: "min" trips when
+  // value < threshold, "max" when value > threshold; `kind` here is only a fallback.
+  const HALT_COND = {
+    source_drop: { label: "Source returned far fewer items than last time", kind: "min", unit: "of last run" },
+    suspect_share: { label: "Too many suspected prompt injections", kind: "max", unit: "of items" },
+    failed_share: { label: "Too many failed AI replies", kind: "max", unit: "of items" },
+    budget_coverage: { label: "AI budget ran out too early", kind: "min", unit: "of planned items enriched" },
+  };
+
+  function pct(v) {
+    const n = Number(v);
+    if (v === null || v === undefined || v === "" || !Number.isFinite(n)) return null;
+    return `${Math.round(n * 1000) / 10} %`;
+  }
+
+  function renderHalt(halt) {
+    const box = $("halt");
+    if (!halt || typeof halt !== "object") {
+      $("halt-reasons").replaceChildren();
+      box.hidden = true;
+      return;
+    }
+    const runBits = [];
+    if (halt.run_id !== undefined && halt.run_id !== null) runBits.push(`run ${halt.run_id}`);
+    if (halt.started_at) runBits.push(`started ${fmtDate(halt.started_at)}`);
+    $("halt-msg").textContent = "Last pipeline run was halted by the kill switch"
+      + (runBits.length ? ` (${runBits.join(", ")})` : "")
+      + ". The public list still shows the last good run.";
+
+    const reasons = Array.isArray(halt.reasons) ? halt.reasons.filter((r) => r && typeof r === "object") : [];
+    $("halt-reasons").replaceChildren(...reasons.map((r) => {
+      const cond = HALT_COND[r.condition] || { label: String(r.condition ?? "Unknown condition"), kind: null, unit: "" };
+      const bound = r.bound === "min" || r.bound === "max" ? r.bound : cond.kind;
+      const source = r.source !== null && r.source !== undefined && r.source !== "" ? String(r.source) : null;
+      const v = pct(r.value), t = pct(r.threshold);
+      let nums = null;
+      if (v !== null && t !== null) {
+        const lim = bound === "min" ? "minimum" : bound === "max" ? "maximum" : "threshold";
+        nums = `${v}${cond.unit ? " " + cond.unit : ""} (${lim} ${t})`;
+      } else if (v !== null) nums = v + (cond.unit ? " " + cond.unit : "");
+      const why = r.why ? String(r.why) : null;
+      const hint = r.condition === "source_drop"
+        ? h("span", { class: "a-halt-hint" }, "If this drop is expected, accept it with: ",
+          h("code", { text: `python run.py enrich --accept-drop ${source || "<source>"} --accept-reason "…"` }))
+        : null;
+      return h("li", {},
+        h("strong", { text: cond.label + (source && !(why || "").includes(source) ? ` (${source})` : "") }),
+        nums ? [": ", h("span", { class: "a-halt-num", text: nums })] : null,
+        why ? (nums ? " – " : ": ") + why : null,
+        hint);
+    }));
+    if (!reasons.length) $("halt-reasons").append(h("li", { text: "No reason was recorded." }));
+
+    const n = Number(halt.consecutive);
+    $("halt-count").textContent = `Halted runs in a row: ${Number.isFinite(n) ? n : "–"}`;
+
+    const ab = $("halt-abandoned");
+    if (halt.abandoned === true) {
+      ab.replaceChildren(
+        "Autonomous operation is off: a STOP file was written. Find the cause, delete ",
+        h("code", { text: "STOP" }), ", check with a real ", h("code", { text: "python run.py eval" }),
+        ", then run one real ", h("code", { text: "python run.py all" }),
+        ". See docs/safe-operation.md, “Re-enabling”.");
+      ab.hidden = false;
+    } else {
+      ab.textContent = "";
+      ab.hidden = true;
+    }
+
+    // The 3rd halt tried to write STOP but could not: autonomy is still ON.
+    const abErr = $("halt-abandon-error");
+    const errText = typeof halt.abandon_error === "string" ? halt.abandon_error.trim() : "";
+    if (errText) {
+      abErr.replaceChildren(
+        "Abandonment FAILED: the STOP file could not be written (", errText,
+        "). Autonomous operation is NOT switched off; create ", h("code", { text: "STOP" }),
+        " by hand and fix the cause.");
+      abErr.hidden = false;
+    } else {
+      abErr.replaceChildren();
+      abErr.hidden = true;
+    }
+    box.hidden = false;
   }
 
   // Circuit breaker per outside endpoint (this server process, resets on restart).

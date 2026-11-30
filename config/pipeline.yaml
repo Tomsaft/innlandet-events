@@ -6,6 +6,34 @@ budget:
   max_turns: 60
   max_tokens: 80000
   max_seconds: 900
+# Kill switch (harness/safety.py, docs/safe-operation.md). Judged by
+# `run.py enrich` before anything is published; a tripped condition stores the
+# run's inputs but keeps the last good published set live (exit code 4).
+safety:
+  # Manual switch: true, or the stop file existing, makes probe/enrich/dedupe/
+  # match/all/stress/eval refuse (exit code 5). serve/mcp keep serving.
+  halt: false
+  stop_file: STOP                # project folder, gitignored
+  # A source with < 50 % of the last good run's items broke or changed.
+  # Observed run to run (local archive/): Hamar 30 every probe (capped by
+  # --max-pages), Kulturradar 443-452, then 345 (-24 %). Judged from 10 items
+  # up, and not for a probe with a smaller --max-pages than the last good run
+  # (fixtures/probe_meta.json). A real drop: a person runs
+  # `run.py enrich --accept-drop SOURCE --accept-reason "..."`.
+  min_source_ratio: 0.5
+  min_source_baseline: 10
+  # Shares of the items the run reached (enriched + failed + suspect), judged
+  # from 10 reached items up. Real qwen2.5:3b on the labelled set: suspect
+  # 1/41 (the planted injection), failed 0/41 (docs/eval/eval_real_x3_fixed.txt).
+  max_suspect_share: 0.10
+  max_failed_share: 0.25
+  min_share_items: 10
+  # On a Budget stop: enriched / min(upcoming items, max_turns) must be >= 0.5.
+  # Real runs take ~4 s and ~605 tokens per turn, so 60 turns fit in ~240 s
+  # of the 900 s; below 0.5 the model is > 7x slower or looping.
+  min_budget_coverage: 0.5
+  # Abandonment: this many halted enrich runs in a row write the stop file.
+  abandon_after_halts: 3
 audience: everyone in Innlandet and visitors
 languages: [en, no]
 match:

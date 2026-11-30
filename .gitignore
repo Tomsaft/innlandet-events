@@ -8,3 +8,5 @@ __pycache__/
 archive/
 # course material, not ours to publish
 docs/*.pdf
+# kill switch file (harness/safety.py)
+/STOP

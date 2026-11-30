@@ -68,6 +68,8 @@ run = con.execute("SELECT * FROM runs WHERE stage = 'dedupe' "
 assert run, "no 'dedupe' run in the database"
 rid = run["id"]
 enrich = con.execute("SELECT id FROM runs WHERE stage = 'enrich' "
+                     # a run halted by the kill switch is never published (harness/safety.py)
+                     "AND json_extract(COALESCE(meta, '{}'), '$.halt') IS NULL "
                      "ORDER BY started_at DESC, id DESC LIMIT 1").fetchone()
 assert enrich and rid > enrich["id"] and run["source_run_id"] == enrich["id"], \
     "the latest dedupe run is older than the latest enrich run: run the pipeline"

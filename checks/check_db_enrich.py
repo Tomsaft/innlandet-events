@@ -43,6 +43,8 @@ assert "enrichment" in [c[1] for c in con.execute("PRAGMA table_info(events)")],
     "database predates the enrichment column; run the pipeline"
 
 run = con.execute("SELECT * FROM runs WHERE stage = 'enrich' "
+                  # a run halted by the kill switch is never published (harness/safety.py)
+                  "AND json_extract(COALESCE(meta, '{}'), '$.halt') IS NULL "
                   "ORDER BY started_at DESC, id DESC LIMIT 1").fetchone()
 assert run, "no 'enrich' run in the database"
 meta = json.loads(run["meta"] or "{}")

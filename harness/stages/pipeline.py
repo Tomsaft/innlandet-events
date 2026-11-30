@@ -57,8 +57,9 @@ def store_enriched(conn, events: list[dict], meta: dict,
 
 
 def enriched_input(conn) -> tuple[dict, list[dict]]:
-    """(latest enrich run, its events [{id, feed, data}])."""
-    src = db.latest_run(conn, ["enrich"])
+    """(latest enrich run that was not halted by the kill switch, its events
+    [{id, feed, data}]). A halted run is never published (harness/safety.py)."""
+    src = db.latest_enrich_run(conn)
     if src is None:
         raise NoInputError("No enriched events in the database: run "
                            "`python run.py enrich` (or `all --offline --mock`) first.")

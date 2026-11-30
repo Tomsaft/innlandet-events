@@ -95,6 +95,28 @@ body.admin .topbar, body.admin main { max-width: 64rem; }
 .a-dep.is-testing .a-dep-badge { color: var(--lake); background: var(--surface); }
 .a-dep.is-testing .a-dep-extra { color: var(--ink); }
 
+/* kill-switch halt banner; the "Halted" badge and text carry the state, colour only adds to it */
+.a-halt {
+  margin: 0 0 .8rem; padding: .6rem .75rem; border: 3px solid var(--sunset-ink); border-left-width: 8px;
+  border-radius: var(--radius); background: var(--sunset-soft); color: var(--ink); overflow-wrap: anywhere;
+}
+.a-halt-h { font-size: 1.05rem; margin: 0 0 .3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.a-halt-badge {
+  padding: .1rem .45rem; border-radius: .6rem; border: 2px solid currentColor;
+  font: 800 .85rem/1.4 var(--font-body); color: var(--sunset-ink); background: var(--surface);
+}
+.a-halt-msg, .a-halt-count { margin: 0 0 .3rem; }
+.a-halt-msg { font-weight: 700; }
+.a-halt-reasons { margin: 0 0 .3rem; padding-left: 1.2rem; display: grid; gap: .2rem; }
+.a-halt-reasons strong { font-weight: 800; }
+.a-halt-num { font-variant-numeric: tabular-nums; }
+.a-halt-hint { display: block; margin-top: .15rem; font-size: .9rem; color: var(--ink); }
+.a-halt-abandoned code, .a-halt-hint code { font-family: var(--font-mono); background: var(--surface); padding: 0 .25rem; border-radius: .3rem; overflow-wrap: anywhere; }
+.a-halt-abandoned {
+  margin: .4rem 0 0; padding: .4rem .6rem; border-radius: .8rem;
+  background: var(--surface); color: var(--danger); border: 3px solid var(--danger); font-weight: 800;
+}
+
 /* tabs */
 .a-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .2rem .1rem .5rem; border-bottom: 2px solid var(--line); }
 .a-tabs button {

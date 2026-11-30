@@ -270,10 +270,35 @@ def latest_run(conn, stages) -> dict | None:
                              "ORDER BY id DESC LIMIT 1", tuple(stages)).fetchone())
 
 
+def is_halted(run: dict | None) -> bool:
+    """An enrich run the kill switch quarantined (harness/safety.py): its
+    inputs are stored, but nothing is ever published from it."""
+    return bool(((run or {}).get("meta") or {}).get("halt"))
+
+
+def enrich_runs(conn, limit: int = 50) -> list[dict]:
+    """The newest enrich runs, newest first (halted ones included)."""
+    rows = conn.execute("SELECT * FROM runs WHERE stage = 'enrich' ORDER BY id DESC LIMIT ?",
+                        (limit,)).fetchall()
+    return [_run(r) for r in rows]
+
+
+def latest_enrich_run(conn) -> dict | None:
+    """Newest enrich run that was not halted: the input every dedupe, match
+    and admin re-run works on."""
+    for row in conn.execute("SELECT * FROM runs WHERE stage = 'enrich' ORDER BY id DESC"):
+        run = _run(row)
+        if not is_halted(run):
+            return run
+    return None
+
+
 def latest_published_run(conn) -> dict | None:
     """Newest finished dedupe/match/rebuild run that is newer than the newest
-    enrich run (an older list would be stale, as the JSON files were)."""
-    enrich = latest_run(conn, ["enrich"])
+    enrich run that was not halted (an older list would be stale, as the JSON
+    files were). A halted enrich run therefore leaves the last good published
+    run live."""
+    enrich = latest_enrich_run(conn)
     marks = ", ".join("?" for _ in PUBLISHING_STAGES)
     row = conn.execute(f"SELECT * FROM runs WHERE stage IN ({marks}) AND output IS NOT NULL "
                        "AND id > ? ORDER BY id DESC LIMIT 1",

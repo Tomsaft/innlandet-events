@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from harness import db
+from harness import db, safety
 from harness.archive import keep, run_stamp
 from harness.budget import Budget
 from harness.llm import make_client
@@ -43,16 +43,33 @@ def _kulturradar(args) -> KulturradarSource:
 def cmd_probe(args):
     stamp = run_stamp("probe")
     if not args.offline:
-        moved = keep(["fixtures/hamar_kommune.json", *Path("fixtures/raw").glob("*.html")],
-                     stamp, move=False)
+        # probe_meta.json is archived here, once, before any source rewrites it.
+        moved = keep(["fixtures/hamar_kommune.json", *Path("fixtures/raw").glob("*.html"),
+                      safety.PROBE_META], stamp, move=False)
         if moved:
             print(f"archived {len(moved)} old fixture files to archive/{moved[0].parts[1]}")
     items = HamarKommuneSource(max_pages=args.max_pages).fetch(offline=args.offline)
+    if not args.offline:
+        _record_probe(stamp, HamarKommuneSource.id, args.max_pages, len(items))
     print(f"{len(items)} items")
     for it in items[:5]:
         print(f"- {it.start} | {it.title} | {it.venue}")
     probe_ticketmaster(args, stamp)
     probe_kulturradar(args, stamp)
+
+
+def _record_probe(stamp, source_id: str, max_pages: int, n_items: int):
+    """Note with the fixture which --max-pages wrote it (fixtures/probe_meta.json):
+    the kill switch does not judge a source drop on a probe with a smaller cap.
+    Only after a successful live fetch (a failed one keeps the old fixture).
+    cmd_probe copied the old file into archive/ once, before the first call.
+    Malformed entries (warned about) are replaced, never a crash mid-probe."""
+    path = safety.PROBE_META
+    data = {k: v for k, v in safety.load_probe_meta(path).items() if k != "*" and v}
+    data[source_id] = {"max_pages": max_pages, "items": n_items, "probe": stamp}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
 
 
 def probe_ticketmaster(args, stamp):
@@ -81,6 +98,8 @@ def probe_ticketmaster(args, stamp):
     except Exception as e:         # anything else: type name only (may hold the URL)
         print(f"ticketmaster: failed ({type(e).__name__}); skipping, old fixture kept")
         return
+    if not args.offline:
+        _record_probe(stamp, TicketmasterSource.id, args.max_pages, len(items))
     print(f"ticketmaster: {len(items)} items")
     for it in items[:5]:
         print(f"- {it.start} | {it.title} | {it.venue} ({it.municipality})")
@@ -112,6 +131,8 @@ def probe_kulturradar(args, stamp):
     except Exception as e:
         print(f"kulturradar: failed ({type(e).__name__}); skipping, old fixture kept")
         return
+    if not args.offline:
+        _record_probe(stamp, KulturradarSource.id, args.max_pages, len(items))
     print(f"kulturradar: {len(items)} items")
     for it in items[:5]:
         print(f"- {it.start} | {it.title} | {it.venue} ({it.municipality})")
@@ -164,17 +185,41 @@ def cmd_enrich(args):
         run_meta["stats"]["unparsable_start_not_exported"] = len(events) - len(exported)
     # The database is the source of truth; runs.meta of the enrich row holds
     # what out/run.json holds. Stored first: if that fails, out/ is untouched.
+    # Kill switch (harness/safety.py): the run is judged before it is stored;
+    # run_meta gains "safety" (the measures) and, if a condition trips, "halt".
+    # A halted run is stored all the same (no event lost) but never published.
+    scfg = safety.config(cfg)
+    per_source = {HamarKommuneSource.id: len(items), TicketmasterSource.id: len(tm_items),
+                  KulturradarSource.id: len(kr_items)}
     _snapshot("enrich")
     conn = db.connect()
+    halt = None
     try:
         with db.write_transaction(conn):
+            halt = safety.gate(conn, run_meta, per_source, len(enriched),
+                               len(enriched) + len(not_enriched), scfg,
+                               max_pages=safety.probe_max_pages(per_source),
+                               accept=_accepted_drops(args))
             run_id = pipeline.store_enriched(
                 conn, [asdict(e) for e in events + tm_events + kr_events], run_meta,
                 [(asdict(e), reason) for e, reason in not_enriched])
+    except BaseException:
+        # gate() wrote the stop file before the commit; the run was rolled back.
+        if halt and halt.get("abandoned"):
+            print(f"note: the stop file {scfg['stop_file']} was written (abandonment), but "
+                  "storing this run failed and was rolled back. Autonomous operation stays "
+                  "off (safe side); the halt streak in the database is one short.",
+                  file=sys.stderr)
+        raise
     finally:
         conn.close()
     print(f"stored {len(enriched)} enriched + {len(not_enriched)} not enriched events in "
           f"{db.DB_PATH.as_posix()} (run {run_id})")
+    if halt:
+        # The stop file (abandonment) was written by gate() before the commit.
+        error = safety.AbandonFailed if halt.get("abandon_error") else safety.Halted
+        raise error(safety.message(halt, run_id, len(enriched) + len(not_enriched),
+                                           scfg))
     # JSON exports (eval/ reads them). Old ones, and downstream exports that
     # describe the previous input, are archived right before writing.
     moved = keep(["out/events.json", "out/run.json", TM_EVENTS, KR_EVENTS,
@@ -198,6 +243,22 @@ def cmd_enrich(args):
     print(f"ticketmaster: {len(tm_events)} events from {len(tm_items)} items")
     print(f"kulturradar: {len(kr_events)} events from {len(kr_items)} items")
     print(f"municipality: {dict(sorted(rules.items()))} (rule per item, harness/places.py)")
+
+
+def _accepted_drops(args) -> dict:
+    """--accept-drop SOURCE (repeatable) + --accept-reason: a person accepts a
+    real drop in a source's item count (e.g. a quiet season). Logged in the
+    run's meta["safety"]; the new count is the baseline for the next run."""
+    return {s: args.accept_reason for s in (getattr(args, "accept_drop", None) or [])}
+
+
+def _note_halted(conn):
+    """dedupe/match after a halted enrich run work on the last good one."""
+    newest = (db.enrich_runs(conn, 1) or [None])[0]
+    if db.is_halted(newest):
+        good = db.latest_enrich_run(conn)
+        print(f"note: enrich run {newest['id']} was halted by the kill switch; using the "
+              f"last good enrich run {good['id']} (docs/safe-operation.md)")
 
 
 def _snapshot(stage: str):
@@ -231,6 +292,7 @@ def cmd_dedupe(args):
     conn = db.connect()
     try:
         pipeline.enriched_input(conn)          # fails early with a clear message
+        _note_halted(conn)
         _snapshot("dedupe")
         # One write transaction, overrides read inside it: a concurrent admin
         # change is either included or waits. Rolled back if the audit fails,
@@ -266,6 +328,7 @@ def cmd_match(args):
     conn = db.connect()
     try:
         pipeline.enriched_input(conn)          # fails early with a clear message
+        _note_halted(conn)
         _snapshot("match")
         # One write transaction, overrides read inside it: a concurrent admin
         # change is either included or waits. Rolled back if the audit fails,
@@ -321,6 +384,10 @@ def cmd_mcp(args):
     run(str(config))
 
 
+# Commands the manual kill switch refuses (harness/safety.py): everything that
+# crawls, calls a model or publishes. serve and mcp only read the published set.
+GATED = ("probe", "enrich", "dedupe", "match", "all", "stress", "eval")
+
 # One check per implemented stage, in pipeline order.
 CHECKS = ["eval/check_probe.py", "eval/check_enrich.py", "eval/check_dedupe.py"]
 # SQLite side (out/events.db), independent of eval/ and the JSON exports.
@@ -333,7 +400,9 @@ DB_CHECKS = ["checks/check_db_enrich.py", "checks/check_db_dedupe.py",
              # offline evaluation-harness regression (labelled set, mock, writes nothing)
              "checks/check_eval.py",
              # the four defects the evaluation found, pinned (dates, PII, kommune, cancelled)
-             "checks/check_eval_fixes.py"]
+             "checks/check_eval_fixes.py",
+             # kill switch + secrets hygiene (temp database, writes only to a temp dir)
+             "checks/check_safe_ops.py"]
 
 
 def cmd_all(args):
@@ -350,7 +419,8 @@ def cmd_all(args):
     checks = CHECKS + DB_CHECKS
     for check in checks:
         res = subprocess.run([sys.executable, check], capture_output=True,
-                             text=True, encoding="utf-8")
+                             text=True, encoding="utf-8", errors="replace",
+                             env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         ok = res.returncode == 0
         print(f"== {check}: {'PASS' if ok else 'FAIL'}")
         if not ok:
@@ -383,14 +453,26 @@ def cmd_eval(args):
         from harness import judge
         sys.exit(judge.run(cfg, model=args.judge_model or "llama3.2:3b", mock=args.mock))
     from harness import evaluation
-    sys.exit(evaluation.run(cfg, mock=args.mock, repeat=args.repeat))
+    code = evaluation.run(cfg, mock=args.mock, repeat=args.repeat)
+    if not args.mock:          # abandonment: real category accuracy below 0.80 / none judged
+        stop = safety.abandon_on_eval(evaluation.OUT_DIR / "eval_real.json", safety.config(cfg))
+        if stop:
+            why = stop.read_text(encoding="utf-8").splitlines()[0]
+            print(f"ABANDONED ({why}); wrote {stop.as_posix()}. Every crawl/model/publish "
+                  "command now refuses until a person deletes it.")
+    sys.exit(code)
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["probe", "enrich", "dedupe", "match", "all", "serve", "mcp",
                                         "stress", "eval"])
-    p.add_argument("--max-pages", type=int, default=30)
+    p.add_argument("--max-pages", type=int, default=safety.DEFAULT_MAX_PAGES)
+    p.add_argument("--accept-drop", action="append", metavar="SOURCE",
+                   help="enrich/all: a person accepts a drop in this source's item count "
+                        "(kill switch source_drop); needs --accept-reason")
+    p.add_argument("--accept-reason", default=None,
+                   help="why the drop given with --accept-drop is real (logged in the run)")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--mock", action="store_true")
     p.add_argument("--no-guard", action="store_true",
@@ -429,6 +511,17 @@ def main():
     if args.command == "eval" and (args.limit is not None or args.offline):
         p.error("`eval` is always offline and runs the whole test set: "
                 "--offline and --limit do not apply")
+    if args.accept_drop and args.command not in ("enrich", "all"):
+        p.error("--accept-drop only applies to `enrich` and `all`")
+    if args.accept_drop and not (args.accept_reason or "").strip():
+        p.error("--accept-drop needs --accept-reason \"why the drop is real\"")
+    if args.accept_reason and not args.accept_drop:
+        p.error("--accept-reason only goes with --accept-drop")
+    if args.accept_drop:
+        known = {HamarKommuneSource.id, TicketmasterSource.id, KulturradarSource.id}
+        bad = sorted(set(args.accept_drop) - known)
+        if bad:
+            p.error(f"--accept-drop: unknown source {bad}; one of {sorted(known)}")
     if args.repeat < 1:
         p.error("--repeat must be at least 1")
     if args.judge and args.repeat != 1:
@@ -436,8 +529,19 @@ def main():
     commands = {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe,
                 "match": cmd_match, "all": cmd_all, "serve": cmd_serve, "mcp": cmd_mcp,
                 "stress": cmd_stress, "eval": cmd_eval}
+    if args.command in GATED:
+        reason = safety.manual_stop(safety.config(_load_cfg(args.config)))
+        if reason:
+            print(f"REFUSED (kill switch): {reason}. Autonomous operation is off: nothing "
+                  "was crawled, sent to a model or published; serve/mcp keep the last "
+                  "published set. See docs/safe-operation.md to re-enable.", file=sys.stderr)
+            sys.exit(safety.EXIT_REFUSED)
     try:
         commands[args.command](args)
+    except safety.Halted as e:                 # inputs stored, published set kept
+        print(e, file=sys.stderr)
+        sys.exit(safety.EXIT_ABANDON_FAILED if isinstance(e, safety.AbandonFailed)
+                 else safety.EXIT_HALTED)
     except pipeline.LostEventsError as e:      # no-loss invariant broken: fail loudly
         print(f"AUDIT FAILED, nothing stored and out/ left as it was: {e}", file=sys.stderr)
         sys.exit(2)

@@ -221,7 +221,7 @@ class Admin:
                   "not_enriched": 0,
                   "not_enriched_by_reason": {r: 0 for r in NOT_ENRICHED_REASONS}}
         if run is None:
-            return {"run": None, "counts": counts}
+            return {"run": None, "counts": counts, "halt": self._halt(conn)}
         conflicts = self._conflicts(run)
         counts["overrides_conflict"] = sum(1 for o in active if o["id"] in conflicts)
         decs = db.decisions(conn, run["id"])
@@ -238,7 +238,23 @@ class Admin:
                 by = counts["not_enriched_by_reason"]
                 by[reason] = by.get(reason, 0) + 1
         return {"run": {"id": run["id"], "stage": run["stage"], "started_at": run["started_at"]},
-                "counts": counts}
+                "counts": counts, "halt": self._halt(conn)}
+
+    @staticmethod
+    def _halt(conn) -> dict | None:
+        """The kill switch state (harness/safety.py): set when the newest
+        enrich run was halted (its inputs are stored but not published, the
+        run above stays live), else None."""
+        newest = (db.enrich_runs(conn, 1) or [None])[0]
+        if not db.is_halted(newest):
+            return None
+        h = newest["meta"]["halt"]
+        return {"run_id": newest["id"], "started_at": newest["started_at"],
+                "reasons": [{k: t.get(k) for k in ("condition", "bound", "source", "value",
+                                                   "threshold", "why")}
+                            for t in h.get("reasons") or []],
+                "consecutive": h.get("consecutive"), "abandoned": bool(h.get("abandoned")),
+                "abandon_error": h.get("abandon_error")}
 
     def _with_dependencies(self, summary: dict) -> dict:
         """Add the breaker state (read-only, in memory, no DB) when serve() set it."""
@@ -379,12 +395,12 @@ class Admin:
 
     def _current_input(self, conn) -> dict:
         """id -> event of the latest enrich run (what a re-run would use)."""
-        src = db.latest_run(conn, ["enrich"])
+        src = db.latest_enrich_run(conn)
         return {} if src is None else {r["id"]: r["data"] for r in db.run_events(conn, src["id"])}
 
     def _current_unenriched(self, conn) -> set:
         """Ids of the latest enrich run that the LLM did not enrich."""
-        src = db.latest_run(conn, ["enrich"])
+        src = db.latest_enrich_run(conn)
         return set() if src is None else {r["id"] for r in db.run_events(conn, src["id"])
                                           if not db.is_enriched(r)}
 
@@ -505,7 +521,7 @@ class Admin:
                     unknown = [x for x in (a_id, b_id) if x not in current]
                     if unknown:
                         raise AdminError(400, "unknown event id: " + ", ".join(unknown))
-                    src = db.latest_run(conn, ["enrich"])
+                    src = db.latest_enrich_run(conn)
                     if any(not db.is_enriched(r) for r in db.run_events(conn, src["id"])
                            if r["id"] in (a_id, b_id)):
                         raise AdminError(400, "not enriched events are not published; "

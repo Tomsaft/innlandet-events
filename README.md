@@ -5,8 +5,13 @@ A small agentic harness that collects public event listings in Innlandet
 produces short English/Norwegian summaries for everyone in Innlandet and
 visitors. Course project for KIUA-2003, University of Inland Norway.
 
-Each stage writes a file, and each stage has an independent check in `eval/`
-that exits 0 (PASS) or 1 (FAIL).
+Each stage writes a file and has an independent check that exits 0 (PASS)
+or 1 (FAIL): the course checks in `eval/` read the JSON exports, and our own
+checks in `checks/` read the SQLite store. On top of the pipeline there is an
+evaluation harness on a labelled test set, two stress tests (prompt injection,
+Entur/MET failure) and a kill switch; see
+[Evaluation and stress tests](#evaluation-and-stress-tests) and
+[Safe operation](#safe-operation).
 
 ```
 hamar.kommune.no ──probe──▶ fixtures/hamar_kommune.json ──enrich (LLM)──▶ out/events.json ──dedupe──▶ out/events_deduped.json
@@ -20,7 +25,7 @@ hamar.kommune.no ──probe──▶ fixtures/hamar_kommune.json ──enrich (
 | 1. Probe | `python run.py probe` | hamar.kommune.no (live) | `fixtures/hamar_kommune.json`, `fixtures/raw/*.html` | `eval/check_probe.py` |
 | 2. Enrich | `python run.py enrich` | fixtures (offline) | `out/events.db` (enrich run), exports `out/events.json`, `out/run.json` | `eval/check_enrich.py` |
 | 3. Dedupe | `python run.py dedupe` | `out/events.db` | `out/events.db` (dedupe run), exports `out/events_deduped.json`, `out/dedupe.json` | `eval/check_dedupe.py` |
-| 4. Match | `python run.py match` | `out/events.db` (all sources) | `out/events.db` (match run), exports `out/events_matched.json`, `out/match.json` | none yet (draft pending review) |
+| 4. Match | `python run.py match` | `out/events.db` (all sources) | `out/events.db` (match run), exports `out/events_matched.json`, `out/match.json` | `checks/check_db_match.py` |
 
 Ticketmaster (second source, optional) runs beside this chain: `probe` also
 writes `fixtures/ticketmaster.json`, `enrich` also writes
@@ -115,7 +120,9 @@ network access and, with `--mock`, without a model.
 - Python 3.14
 - For real model runs: [Ollama](https://ollama.com) running locally with the
   model from `config/pipeline.yaml` (default `qwen2.5:3b`)
-- For live probing only: network access and a contact address (see belo
+- For live probing only: network access and a contact address (see
+  [Live probe](#live-probe-refreshes-the-fixtures))
+
 ## Setup
 
 Run every command from the repository root; paths are relative to it.
@@ -148,16 +155,22 @@ To look inside: `python -c "import sqlite3; print(sqlite3.connect('out/events.db
 
 ## Quick start: reproduce the run (no network, no model)
 
-One command runs the whole chain (probe → enrich → dedupe → match → every stage check) and
-exits 0 only if all checks pass:
+One command runs the whole chain (probe → enrich → dedupe → match → every
+check, including the offline evaluation, stress and safe-operation checks)
+and exits 0 only if all checks pass:
 
 ```powershell
 python run.py all --offline --mock
 ```
 
-Expected: `N events, {'past': ..., 'failed': 0}, stopped: all_items_done`,
-then `N in, N out, 0 removed` from dedupe, `N in, N out, 0 merged` from match, `PASS` for each check and
-`3/3 checks passed`.
+Expected (numbers depend on today's date): enrich prints
+`N events, {...}, stopped: max_turns` and
+`not enriched (budget stop), per source: {'kulturradar': ...}` (the Budget of
+60 turns reaches Hamar and the first Kulturradar items; the rest are stored
+as not enriched), then `N in, N out, 0 removed` from dedupe, `N in, M out,
+K merged` from match (on 2026-11-30: 60 in, 59 out, 1 merged), `PASS` for
+each check and `11/11 checks passed`. Note that this publishes the mock run as the live
+list for the web page.
 
 The same steps one at a time:
 
@@ -183,14 +196,48 @@ python run.py enrich          # Ollama must be running on localhost:11434
 python eval/check_enrich.py
 ```
 
-A full run over the 30 fixture events can take several minutes on a laptop
-(the default budget stops it after 15 minutes at most). Use
+All three sources share one Budget, so a real run enriches about the first
+60 upcoming items (Hamar first) and takes a few minutes on a laptop (about
+4 s per model call measured; the budget stops it after 15 minutes at most).
+Use
 `--limit N` to enrich at most N events per source. Every model call is bounded by
 `Budget` (`harness/budget.py`), with limits set in `config/pipeline.yaml`
 (`max_turns`, `max_tokens`, `max_seconds`). `out/run.json` records which limit
 stopped the run (`stop_reason`) and, when the Budget stopped it, how many
 upcoming items per source were not enriched (`stats.not_enriched_budget`;
 `enrich` prints the same).
+
+## Evaluation and stress tests
+
+These never write `out/events.db`: they run the real stage code on a fixed
+test set with a fixed reference time. The eval uses an in-memory database;
+every model call is under `Budget` (the `--deps` test calls no model). Results go to `out/eval/` or `out/stress/` (older ones archived);
+the committed evidence is in `docs/eval/` and `docs/stress/`.
+
+```powershell
+# Evaluation harness: 47 labelled cases (typical, boundary, must-reject)
+python run.py eval --mock            # deterministic, seconds
+python run.py eval                   # real model (Ollama); add --repeat 3 for model variance
+python run.py eval --judge           # LLM-as-judge on the latest real run (--judge-model NAME)
+
+# Stress test 1: prompt injection in source text (30 cases)
+python run.py stress --mock          # add --no-guard to see the unprotected baseline
+python run.py stress                 # real model; --no-detector for the ablation
+
+# Stress test 2: Entur / MET outages, rate limits, bad answers (70 cases, no network)
+python run.py stress --deps          # add --no-repair for the original behaviour
+```
+
+The test sets are `fixtures/eval/cases.json`, `fixtures/stress/injection.json`
+and `fixtures/stress/dependency.json`. The offline regression checks
+(`checks/check_eval.py`, `check_eval_fixes.py`, `check_stress_injection.py`,
+`check_stress_deps.py`) run inside `python run.py all`, so every change is
+re-verified against all of them. Method, results and known limits:
+[`docs/evaluation.md`](docs/evaluation.md),
+[`docs/stress-injection.md`](docs/stress-injection.md),
+[`docs/stress-deps.md`](docs/stress-deps.md). A real `eval` with category
+accuracy below 0.80 switches autonomous operation off (see
+[Safe operation](#safe-operation)).
 
 ## Live probe (refreshes the fixtures)
 
@@ -209,7 +256,9 @@ CRAWLER_CONTACT="your.name@example.com" python run.py probe --max-pages 30
 ```
 
 30 pages take about 3 minutes. `python run.py probe --offline` re-reads the
-committed fixtures without any network access.
+committed fixtures without any network access. A live probe also records its
+`--max-pages` per source in `fixtures/probe_meta.json`, so the kill switch
+does not mistake a smaller crawl for a broken source.
 
 ## Ticketmaster source
 
@@ -322,8 +371,8 @@ python run.py probe --max-pages 3     # sitemap + city pages (also probes Hamar)
 - **Enrich:** all three sources go through one `enrich` call with one
   `Budget`: Hamar first, then Ticketmaster, then Kulturradar, so a budget
   stop costs the least original listings first. With the default
-  `budget.max_turns: 60`, only about the first 30 Kulturradar events
-  (soonest first) get enriched; the rest are counted in
+  `budget.max_turns: 60`, only the Kulturradar events left after Hamar's
+  (about 37 on 2026-11-30, soonest first) get enriched; the rest are counted in
   `stats.not_enriched_budget` in `out/run.json`.
 - **Series:** Kulturradar lists a series (Juleteatret) as one event per
   show, while hamar.kommune.no lists it once (the next date, with the other
@@ -338,7 +387,7 @@ what do you feel like, then when, then a short list. Each event page answers
 what, when and where, gives the weather at the venue (Yr / MET Norway) and the
 public-transport trip there (Entur). It can read aloud, share a link and
 download a calendar file. You can also ask by voice or text, and the language
-(NO/EN/DE) and text size can be changed. Nothing the user picks is stored.
+(NO/EN) and text size can be changed. Nothing the user picks is stored.
 Run the pipeline first so `out/` exists.
 
 ```powershell
@@ -347,7 +396,8 @@ python run.py serve                                # http://127.0.0.1:8000
 ```
 
 - Reads the latest published list from `out/events.db` (the newest
-  dedupe/match/admin re-run that is newer than the last `enrich`) and
+  dedupe/match/admin re-run that is newer than the last `enrich` run the
+  kill switch did not halt, so a halted run leaves the old list live) and
   `fixtures/hamar_kommune.json` / `fixtures/ticketmaster.json` (venue
   addresses). The public pages write nothing; only the admin API below writes
   (to the database). After `python run.py enrich` alone the page shows
@@ -366,6 +416,14 @@ python run.py serve                                # http://127.0.0.1:8000
   with a certainty marker (our own rule of thumb, see `docs/plan.md`).
 - Entur and Yr can each be switched off in `config/web.yaml`; the events
   still show, marked "travel info unavailable" / "no forecast".
+- When Entur or MET fails, the page says so ("Weather unavailable: …"):
+  answers are checked before use, the last good forecast is shown for up to
+  6 h marked as stale, and a circuit breaker per endpoint (Entur place search,
+  Entur journey planner, MET) stops calling it for a while after 3 faults in
+  a row, or at once on a 429 or a 503 with Retry-After. The admin page shows
+  each one as OK, paused or testing. Details: `docs/stress-deps.md`.
+- Search understands town names: `/api/config` serves a town → kommune map
+  (`config/municipalities.yaml`), so "Moelv" finds Ringsaker events.
 - Deep link for presenting: `http://127.0.0.1:8000/#e=<event id>&o=<origin id>`
   (event ids come from `/api/events`). Add `&sky=rain` (or `clear`, `partly`,
   `cloudy`, `fog`, `snow`, `sleet`, `thunder`, `night`) to force the weather
@@ -420,15 +478,17 @@ are kept in memory (8 h, cookie `admin_session`, HttpOnly, SameSite=Strict).
   otherwise it fails (exit 2) and nothing is stored.
 - Not enriched events: `enrich` stores every upcoming item (not past), also
   those the model did not enrich: not reached when the Budget stopped
-  (`not_enriched_budget`, e.g. ~368 Kulturradar items on the offline mock
-  run with `max_turns: 60`), two bad replies (`not_enriched_failed`), or over
-  `--limit` (`not_enriched_limit`). The status is in `events.enrichment`.
+  (`not_enriched_budget`, about 305 items on the offline mock run with
+  `max_turns: 60`), two bad replies (`not_enriched_failed`), over `--limit`
+  (`not_enriched_limit`), or held back as a possible prompt injection
+  (`not_enriched_suspect`, see `docs/stress-injection.md`). The status is in
+  `events.enrichment`.
   They keep title, start, end, venue, links, source and municipality, but
   have no summaries and category `""`; no extra model calls are made. They do
   not take part in dedupe/match and are not published: the public page and
   the MCP server do not show them (`show_unenriched: false` in
   `config/web.yaml` switches the page on later). The admin page lists them
-  (status `not_enriched`, `reason` budget/failed/limit, counted in the
+  (status `not_enriched`, `reason` budget/failed/limit/suspect, counted in the
   summary) and refuses corrections on them. An active override that touches
   an event which is not enriched in the latest run is not applied; the
   overrides list says so in `inactive_reason`. The JSON exports and
@@ -484,8 +544,9 @@ names, never arguments) and never returns descriptions or person fields.
 ## SQLite checks (`checks/`) vs `eval/`
 
 `eval/` holds the course acceptance checks; they read the JSON exports in
-`out/` and are left unchanged. `checks/` holds separate checks for the
-database side, run after them by `python run.py all` (6 checks in total):
+`out/` and are left unchanged. `checks/` holds our own checks: the database side
+(below), plus the evaluation, stress-test and safe-operation checks, run after them by `python run.py all` (11 checks in total: the 3
+in `eval/` and the 8 in `run.py`'s `DB_CHECKS`; the database ones are below):
 
 | Check | What it asserts |
 |---|---|
@@ -516,10 +577,15 @@ a phone number).
 | Flag | Applies to | Effect |
 |---|---|---|
 | `--offline` | probe, all | Read `fixtures/` instead of fetching |
-| `--max-pages N` | probe | Max event pages to fetch (default 30); for Ticketmaster, max API pages per town |
-| `--mock` | enrich, all | Use the mock LLM client (fixed replies) |
-| `--limit N` | enrich | Enrich at most N events per source |
-| `--config PATH` | enrich | Pipeline config (default `config/pipeline.yaml`) |
+| `--max-pages N` | probe, all | Max pages to fetch (default 30): Hamar event pages, Kulturradar sitemap + city pages, Ticketmaster API pages per town |
+| `--mock` | enrich, all, stress (not `--deps`), eval | Use the mock LLM client (fixed replies) |
+| `--limit N` | enrich, all | Enrich at most N events per source |
+| `--no-guard`, `--no-detector` | stress | Injection test without the repair, or without its detector layer |
+| `--deps`, `--no-repair` | stress | Run the Entur/MET dependency test instead; without the repair |
+| `--repeat N` | eval | Repeat the real eval N times (model variance) |
+| `--judge`, `--judge-model NAME` | eval | LLM-as-judge for NO/EN summary agreement (default `llama3.2:3b`) |
+| `--accept-drop SOURCE` + `--accept-reason TEXT` | enrich, all | A person accepts a real drop in a source's item count (kill switch `source_drop`); logged in the run |
+| `--config PATH` | probe, enrich, all, stress, eval | Pipeline config (default `config/pipeline.yaml`); also read by the manual kill-switch check |
 | `--web-config PATH` | serve | Demo page config (default `config/web.yaml`) |
 | `--host`, `--port` | serve | Address to serve on (default `127.0.0.1:8000`) |
 
@@ -557,24 +623,30 @@ the submission.
 ## Repository layout
 
 ```
-run.py                  CLI entry point (probe, enrich, dedupe, match, all, serve, mcp)
-config/pipeline.yaml    model, temperature, budget limits, audience, languages
+run.py                  CLI entry point (probe, enrich, dedupe, match, all, serve, mcp, stress, eval)
+config/pipeline.yaml    model, temperature, budget, kill-switch thresholds (safety:), match, source settings, audience, languages
+config/municipalities.yaml  postcodes and place names -> kommune
 config/regions.yaml     regions and their sources (Hamar now, more towns later)
 config/web.yaml         demo page: Entur/Yr on/off, fixed starting points, demo admin login
 harness/db.py           SQLite store (out/events.db); the only module with SQL
-harness/sources/        one adapter per calendar (hamar_kommune.py, sitemap.py, ticketmaster.py, kulturradar.py)
-harness/stages/         pipeline stages (enrich.py, dedupe.py, match.py), pipeline.py (dedupe+match pass, audit), overrides.py
+harness/sources/        one adapter per calendar (hamar_kommune.py, sitemap.py, ticketmaster.py, kulturradar.py), date normalising
+harness/stages/         pipeline stages (enrich.py with the injection guard, dedupe.py, match.py), pipeline.py (dedupe+match pass, audit), overrides.py
 harness/llm/            Ollama client and mock client
-harness/web/            demo web page: stdlib server, admin API, Entur + MET clients, static UI
+harness/web/            demo web page: stdlib server, admin API, Entur + MET clients (checks, breaker), static UI
+harness/mcp_server.py   read-only MCP server (Beveg for AI assistants)
+harness/safety.py       kill switch: halt conditions, manual STOP, abandonment
+harness/evaluation.py   evaluation harness (run.py eval); judge.py, eval_revert.py
+harness/stress.py       prompt-injection stress test; stress_deps.py (+ _baseline) for Entur/MET
+harness/places.py       kommune lookup from address, postcode or town
 harness/budget.py       turn/token/time budget (unchanged course starter code)
 harness/pii.py          redacts emails and phone numbers at extraction
 harness/archive.py      keeps earlier outputs instead of overwriting them
 harness/models.py       RawItem and Event dataclasses (no person fields)
-eval/                   acceptance checks, one per task (exit 0 = PASS)
-checks/                 SQLite checks on out/events.db (exit 0 = PASS), run by `all` after eval/
-fixtures/               committed sample of the source (input for offline runs)
+eval/                   course acceptance checks, one per task (exit 0 = PASS)
+checks/                 our checks: SQLite store, evaluation, stress tests, safe operation; run by `all` after eval/
+fixtures/               committed source samples (offline input); fixtures/eval/ and fixtures/stress/ are the test sets
 tasks/                  task specifications given to the coding agent
-docs/                   prompt log, source notes, exam plan, meeting reports
+docs/                   evaluation, stress tests and safe operation (with evidence in docs/eval/, docs/stress/), prompt log, plan, meeting reports
 ```
 
 ## Context files for the coding agent
@@ -589,9 +661,34 @@ it works from:
   acceptance check, and what is out of scope
 - `.claude/settings.json`: agent permissions (for example, `eval/` cannot be
   edited, `.env` cannot be read, `git push` asks first)
+- `.claude/agents/`: the subagents the main session delegates to (`backend`,
+  `frontend`, and a read-only `qa` that reviews every change independently)
 
 Each task follows the same loop: write the spec and a failing check in
 `eval/` first (red), then implement until the check passes (green).
+
+## Safe operation
+
+See [`docs/safe-operation.md`](docs/safe-operation.md) for permissions, secrets,
+cost and the human-in-the-loop gates. In short, the kill switch works like this:
+
+- **Before publishing:** `run.py enrich` checks each run against four measured
+  conditions in `config/pipeline.yaml` `safety:`. These are a source dropping below
+  50 % of its last good item count, more than 10 % suspected injections, more than
+  25 % failed replies, and a Budget stop with less than 50 % coverage.
+- **When a condition trips:** the run is stored, nothing is lost, and the last good
+  published set stays live. The command exits 4.
+- **Manual switch:** `safety.halt: true`, or a `STOP` file in the project folder
+  (gitignored), makes every crawl/model/publish command refuse (exit 5).
+  `serve` and `mcp` keep serving.
+- **Abandonment:** 3 halted runs in a row, or a real eval with category accuracy
+  below 0.80, writes `STOP` automatically. Re-enabling is manual: see "Re-enabling"
+  in the doc. Do not re-enable production with a `--mock` run, because it publishes
+  mock summaries.
+- **Accepted drops:** a probe with a smaller `--max-pages` is not judged (a bigger one is). A real drop
+  is accepted with `--accept-drop SOURCE --accept-reason "..."`.
+
+`checks/check_safe_ops.py` tests all of this offline.
 
 ## Data and privacy
 
@@ -601,13 +698,18 @@ Each task follows the same loop: write the spec and a failing check in
   The demo page also calls Entur's open APIs (with an `ET-Client-Name`
   header) and MET Norway's Locationforecast (identifying User-Agent,
   responses cached until their `Expires` time, coordinates at 4 decimals).
-  See `docs/source-notes.md` for robots.txt and terms (not in the repo yet;
-  the Ticketmaster and Kulturradar rules are in
-  [Ticketmaster source](#ticketmaster-source) and
-  [Kulturradar source](#kulturradar-source)).
+  The robots.txt and terms rules per source are in
+  [Ticketmaster source](#ticketmaster-source),
+  [Kulturradar source](#kulturradar-source) and
+  [Live probe](#live-probe-refreshes-the-fixtures).
 - The data model has no fields for performers, contacts or organiser persons.
 - Emails and phone numbers are redacted when pages are parsed
-  (`harness/pii.py`) and checked again, independently, in `eval/`.
+  (`harness/pii.py`) and checked again, independently, in `eval/`. Names of
+  performers can appear in titles and descriptions as the public listing
+  wrote them; they are never stored as a field.
+- Source text is treated as data, not instructions: suspected prompt
+  injections are held back and not published while `show_unenriched` is off
+  (the default; `docs/stress-injection.md`).
 - A Google Maps API key embedded in the source HTML is replaced with
   `key=REDACTED` before raw pages are saved.
 - Secrets live in environment variables or a local `.env` (git-ignored);

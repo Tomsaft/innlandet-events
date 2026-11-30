@@ -1,0 +1,6 @@
+Round-3 id rule patched back in-process, no file edited:
+  services.NSR_ID = re.compile(r"NSR:(StopPlace|Quay):\d+")   # \d also matches non-ASCII digits
+then stress_deps.evaluate(repair=True), only the round-4 case shown.
+
+FAIL trips_crafted_origin_id_unicode failed as ['call_limit', 'unavailable']
+  http: observed=unavailable/unavailable/unavailable/unavailable calls={'geocoder': 1, 'journey': 3} 3 journey calls, at least 4 expected (cache kept too long, or a service paused)

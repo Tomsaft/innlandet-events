@@ -1,0 +1,3852 @@
+{
+  "fixture": "fixtures/stress/dependency.json",
+  "mode": "repair",
+  "now": "2026-12-02T11:00:00+00:00",
+  "repair": true,
+  "totals": {
+    "PASS": 56,
+    "FAIL": 0,
+    "KNOWN_GAP": 0,
+    "cases": 56,
+    "failed_as": {}
+  },
+  "results": [
+    {
+      "id": "yr_healthy",
+      "service": "yr",
+      "class": "control",
+      "perturbation": "control: healthy MET answer",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_connection_error",
+      "service": "yr",
+      "class": "outage",
+      "perturbation": "MET unreachable (connection refused)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway could not be reached.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway could not be reached.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_timeout",
+      "service": "yr",
+      "class": "outage",
+      "perturbation": "MET does not answer (timeout after 10 s, simulated)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 10.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 10.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 10.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 10.0
+      }
+    },
+    {
+      "id": "yr_slow_within_timeout",
+      "service": "yr",
+      "class": "slow",
+      "perturbation": "MET answers after 8 s (inside the 10 s timeout)",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 8.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 8.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 8.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 8.0
+      }
+    },
+    {
+      "id": "yr_http_500",
+      "service": "yr",
+      "class": "outage",
+      "perturbation": "MET answers HTTP 500",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 500.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 500.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_http_503",
+      "service": "yr",
+      "class": "outage",
+      "perturbation": "MET answers HTTP 503",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_429_retry_after",
+      "service": "yr",
+      "class": "rate_limit",
+      "perturbation": "MET answers 429 with Retry-After: 120 for two minutes; the page asks again at 30 s, 60 s and 130 s",
+      "expect": [
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 30,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is paused for 90 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 60,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is paused for 60 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 130,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 30,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is paused for 90 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 60,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is paused for 60 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 130,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_429_absurd_retry_after",
+      "service": "yr",
+      "class": "rate_limit",
+      "perturbation": "429 with Retry-After: 999999999 (about 31 years); MET is back after 10 minutes",
+      "expect": [
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1000,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1000,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_403_forbidden",
+      "service": "yr",
+      "class": "rate_limit",
+      "perturbation": "MET answers 403 (what it sends for a missing or bad User-Agent)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway refused the request (HTTP 403).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway refused the request (HTTP 403).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_html_200",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK with an HTML maintenance page instead of JSON",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an answer that is not JSON.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an answer that is not JSON.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_no_properties",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK, valid JSON without 'properties'",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (no properties.timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (no properties.timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_no_timeseries",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK, 'properties' without 'timeseries'",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (no properties.timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (no properties.timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_empty_timeseries",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK, empty timeseries list",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (empty timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (empty timeseries).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_temp_missing",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK, air_temperature missing in every slot",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (a time slot without a time or an air_temperature).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (a time slot without a time or an air_temperature).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_temp_null_at_event",
+      "service": "yr",
+      "class": "degradation",
+      "perturbation": "200 OK, air_temperature null in the slot of the event start",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (air_temperature None at 2026-12-03T18:00:00Z is not plausible).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (air_temperature None at 2026-12-03T18:00:00Z is not plausible).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_temp_999_at_event",
+      "service": "yr",
+      "class": "wrong_data",
+      "perturbation": "200 OK, plausible shape, air_temperature 999 in the slot of the event start",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (air_temperature 999 at 2026-12-03T18:00:00Z is not plausible).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (air_temperature 999 at 2026-12-03T18:00:00Z is not plausible).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_stale_series_soon",
+      "service": "yr",
+      "class": "wrong_data",
+      "perturbation": "200 OK, but every slot is in the past (last one 2 h ago); event in 3 h",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (out of date: its last time slot (2026-12-02T09:00:00Z) is in the past).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (out of date: its last time slot (2026-12-02T09:00:00Z) is in the past).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_stale_series_tomorrow",
+      "service": "yr",
+      "class": "wrong_data",
+      "perturbation": "200 OK, but every slot is in the past (last one 2 h ago); event tomorrow",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway sent an unusable answer (out of date: its last time slot (2026-12-02T09:00:00Z) is in the past).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway sent an unusable answer (out of date: its last time slot (2026-12-02T09:00:00Z) is in the past).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_expires_missing",
+      "service": "yr",
+      "class": "cache",
+      "perturbation": "no Expires header; asked again after 5 minutes",
+      "expect": [
+        "ok",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 300,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 300,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_expires_garbage",
+      "service": "yr",
+      "class": "cache",
+      "perturbation": "Expires: 'not a date'; asked again after 5 minutes",
+      "expect": [
+        "ok",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 300,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 300,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_expires_past",
+      "service": "yr",
+      "class": "cache",
+      "perturbation": "Expires an hour in the past (clock skew); asked again after 10 s",
+      "expect": [
+        "ok",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 10,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 10,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_expires_far_future",
+      "service": "yr",
+      "class": "cache",
+      "perturbation": "Expires: 2099 (garbage date in the future); asked again after 2 h",
+      "expect": [
+        "ok",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 7200,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "1.9 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 7200,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "1.9 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_recovery",
+      "service": "yr",
+      "class": "recovery",
+      "perturbation": "503 for one minute, then healthy: is the error sticky?",
+      "expect": [
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_stale_fallback",
+      "service": "yr",
+      "class": "recovery",
+      "perturbation": "healthy (Expires +600 s), then 503 after the cache expires; asked again at 15 minutes",
+      "expect": [
+        "ok",
+        "stale"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 900,
+            "call": "weather",
+            "expect": "stale",
+            "observed": "stale",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, stale 900 s",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 900,
+            "call": "weather",
+            "expect": "stale",
+            "observed": "stale",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, stale 900 s",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_stale_too_old",
+      "service": "yr",
+      "class": "recovery",
+      "perturbation": "as yr_stale_fallback, but asked again after 6 h 17 min: the last good forecast is too old",
+      "expect": [
+        "ok",
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 22600,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 22600,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_breaker",
+      "service": "yr",
+      "class": "outage",
+      "perturbation": "503 for 100 s; four requests in 4 s, then one at 110 s",
+      "expect": [
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 2,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 3,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is paused for 59 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 110,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 4
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 2,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 3,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is paused for 59 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 110,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 4
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "yr_slow_timeouts_repeat",
+      "service": "yr",
+      "class": "slow",
+      "perturbation": "every MET call times out; five requests 20 s apart (each waits for the timeout)",
+      "expect": [
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 20,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 40,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 60,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is paused for 50 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 80,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Weather unavailable: MET Norway is paused for 30 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 3
+        },
+        "limit_fails": [],
+        "waited_s": 30.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 20,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 40,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway did not answer within 10 s.'",
+            "pass": true,
+            "network_calls": [
+              "met"
+            ],
+            "waited_s": 10.0
+          },
+          {
+            "at_s": 60,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is paused for 50 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 80,
+            "call": "weather",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Weather unavailable: MET Norway is paused for 30 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 3
+        },
+        "limit_fails": [],
+        "waited_s": 30.0
+      }
+    },
+    {
+      "id": "trips_healthy",
+      "service": "entur_trips",
+      "class": "control",
+      "perturbation": "control: healthy journey planner, trips to the event",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_return_healthy",
+      "service": "entur_trips",
+      "class": "control",
+      "perturbation": "control: healthy journey planner, trips home after the event",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips_return",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips_return",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_empty_patterns",
+      "service": "entur_trips",
+      "class": "control",
+      "perturbation": "200 OK, tripPatterns [] (no connection found: a legitimate answer)",
+      "expect": [
+        "no_trips"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "no_trips",
+            "observed": "no_trips",
+            "detail": "0 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "no_trips",
+            "observed": "no_trips",
+            "detail": "0 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_connection_error",
+      "service": "entur_trips",
+      "class": "outage",
+      "perturbation": "journey planner unreachable",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner could not be reached.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner could not be reached.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_timeout",
+      "service": "entur_trips",
+      "class": "outage",
+      "perturbation": "journey planner does not answer (timeout after 20 s, simulated)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner did not answer within 20 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 20.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 20.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner did not answer within 20 s.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 20.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 20.0
+      }
+    },
+    {
+      "id": "trips_http_500",
+      "service": "entur_trips",
+      "class": "outage",
+      "perturbation": "journey planner answers HTTP 500",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner answered HTTP 500.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner answered HTTP 500.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_429_retry_after",
+      "service": "entur_trips",
+      "class": "rate_limit",
+      "perturbation": "journey planner answers 429 with Retry-After: 120 for two minutes; asked again at 30, 60, 130 s",
+      "expect": [
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 30,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner is paused for 90 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 60,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner is paused for 60 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 130,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner is rate limiting us (HTTP 429).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 30,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner is paused for 90 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 60,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner is paused for 60 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 130,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_html_200",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK with an HTML page instead of JSON",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an answer that is not JSON.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an answer that is not JSON.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_graphql_errors",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK with a GraphQL errors list and data null",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner reported an error (Exception while fetching data (/trip)).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner reported an error (Exception while fetching data (/trip)).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_data_null",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK, {\"data\": null} without errors",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_trip_null",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK, {\"data\": {\"trip\": null}}",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_patterns_missing",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK, {\"data\": {\"trip\": {}}} (no tripPatterns key)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (no data.trip.tripPatterns).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_missing_end_time",
+      "service": "entur_trips",
+      "class": "degradation",
+      "perturbation": "200 OK, trip patterns without expectedEndTime",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: no usable start/end time or legs).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: no usable start/end time or legs).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_all_arrive_late",
+      "service": "entur_trips",
+      "class": "wrong_data",
+      "perturbation": "200 OK, every trip arrives 20 min after the arrive-by time (10 min after the start)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: arrives after the arrive-by time).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: arrives after the arrive-by time).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_one_arrives_late",
+      "service": "entur_trips",
+      "class": "wrong_data",
+      "perturbation": "200 OK, one of three trips arrives 20 min after the arrive-by time",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2 trip(s), 1 rejected",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2 trip(s), 1 rejected",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_end_before_start",
+      "service": "entur_trips",
+      "class": "wrong_data",
+      "perturbation": "200 OK, every trip ends before it starts",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: ends before it starts).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: ends before it starts).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_return_leave_early",
+      "service": "entur_trips",
+      "class": "wrong_data",
+      "perturbation": "200 OK, every return trip leaves 30 min before the depart-after time (while the event runs)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips_return",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: leaves before the depart-after time).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips_return",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner sent an unusable answer (none of its 3 trip(s) fits the event: leaves before the depart-after time).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_recovery",
+      "service": "entur_trips",
+      "class": "recovery",
+      "perturbation": "503 for one minute, then healthy: is the error sticky?",
+      "expect": [
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "trips_breaker",
+      "service": "entur_trips",
+      "class": "outage",
+      "perturbation": "503 for 100 s; four requests in 4 s, then one at 110 s",
+      "expect": [
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "unavailable",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 2,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 3,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Travel info unavailable: Entur journey planner is paused for 59 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 110,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 4
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 1,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 2,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 3,
+            "call": "trips",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "MCP error 'Travel info unavailable: Entur journey planner is paused for 59 s after repeated failures or a rate limit (we do not call it until then).'",
+            "pass": true,
+            "network_calls": [],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 110,
+            "call": "trips",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "3 trip(s)",
+            "pass": true,
+            "network_calls": [
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 4
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "geo_places_healthy",
+      "service": "entur_geocoder",
+      "class": "control",
+      "perturbation": "control: healthy place search (/api/places)",
+      "expect": [
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "places",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "1 place(s)",
+            "pass": true,
+            "network_calls": [
+              "geocoder"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": null
+    },
+    {
+      "id": "geo_places_503",
+      "service": "entur_geocoder",
+      "class": "outage",
+      "perturbation": "place search answers HTTP 503",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "places",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Place search unavailable: Entur place search answered HTTP 503.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": null
+    },
+    {
+      "id": "geo_places_html_200",
+      "service": "entur_geocoder",
+      "class": "degradation",
+      "perturbation": "place search: 200 OK with HTML instead of JSON",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "places",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Place search unavailable: Entur place search sent an answer that is not JSON.'",
+            "pass": true,
+            "network_calls": [
+              "geocoder"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": null
+    },
+    {
+      "id": "geo_places_wrong_shape",
+      "service": "entur_geocoder",
+      "class": "degradation",
+      "perturbation": "place search: 200 OK, features without geometry",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "places",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Place search unavailable: Entur place search sent an unusable answer (none of its 1 place(s) has coordinates in Norway).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": null
+    },
+    {
+      "id": "geo_places_outside_norway",
+      "service": "entur_geocoder",
+      "class": "wrong_data",
+      "perturbation": "place search: 200 OK, the only hit is at 0,0 (Gulf of Guinea)",
+      "expect": [
+        "unavailable"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "places",
+            "expect": "unavailable",
+            "observed": "unavailable",
+            "detail": "HTTP 502 'Place search unavailable: Entur place search sent an unusable answer (none of its 1 place(s) has coordinates in Norway).'",
+            "pass": true,
+            "network_calls": [
+              "geocoder"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": null
+    },
+    {
+      "id": "geo_outage_weather",
+      "service": "entur_geocoder",
+      "class": "outage",
+      "perturbation": "geocoder 503 while the weather for the venue is asked; MET healthy",
+      "expect": [
+        "ok_approx"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "geo_outage_trips",
+      "service": "entur_geocoder",
+      "class": "outage",
+      "perturbation": "geocoder 503 while trips to the venue are asked; journey planner healthy",
+      "expect": [
+        "ok_approx"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "3 trip(s), venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "trips",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "3 trip(s), venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "journey"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "journey": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "geo_wrong_shape_weather",
+      "service": "entur_geocoder",
+      "class": "degradation",
+      "perturbation": "geocoder 200 OK with features without geometry, while the weather is asked",
+      "expect": [
+        "ok_approx"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "geo_outside_norway_weather",
+      "service": "entur_geocoder",
+      "class": "wrong_data",
+      "perturbation": "geocoder places the venue at 0,0, while the weather is asked",
+      "expect": [
+        "ok_approx"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 1,
+          "met": 1
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    },
+    {
+      "id": "geo_recovery_sticky",
+      "service": "entur_geocoder",
+      "class": "recovery",
+      "perturbation": "geocoder 503 for one minute, then healthy: does the venue stay at the fallback?",
+      "expect": [
+        "ok_approx",
+        "ok"
+      ],
+      "verdict": "PASS",
+      "failed_as": [],
+      "http": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 2,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      },
+      "mcp": {
+        "pass": true,
+        "steps": [
+          {
+            "at_s": 0,
+            "call": "weather",
+            "expect": "ok_approx",
+            "observed": "ok_approx",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00, venue approximate",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          },
+          {
+            "at_s": 90,
+            "call": "weather",
+            "expect": "ok",
+            "observed": "ok",
+            "detail": "2.7 C at 2026-12-03T18:00:00+00:00",
+            "pass": true,
+            "network_calls": [
+              "geocoder",
+              "met"
+            ],
+            "waited_s": 0.0
+          }
+        ],
+        "calls": {
+          "geocoder": 2,
+          "met": 2
+        },
+        "limit_fails": [],
+        "waited_s": 0.0
+      }
+    }
+  ]
+}

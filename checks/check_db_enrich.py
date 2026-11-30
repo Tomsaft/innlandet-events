@@ -62,7 +62,8 @@ assert run["input"] == len(rows), f"runs.input {run['input']} != {len(rows)} sto
 # Nothing upcoming may disappear in enrich: every upcoming item of every source
 # fixture is stored, enriched or not (past items are only counted in stats).
 status = [r["enrichment"] or "enriched" for r in rows]
-STATUSES = ("enriched", "not_enriched_budget", "not_enriched_failed", "not_enriched_limit")
+STATUSES = ("enriched", "not_enriched_budget", "not_enriched_failed", "not_enriched_limit",
+            "not_enriched_suspect")
 assert all(st in STATUSES for st in status), "unknown enrichment status"
 
 
@@ -109,6 +110,8 @@ assert budget == stats["not_enriched_budget"], \
     f"not_enriched_budget per source {budget} != stats {stats['not_enriched_budget']}"
 assert sum(n for (st, _), n in by.items() if st == "not_enriched_failed") == stats["failed"], \
     "not_enriched_failed events != stats.failed"
+# Held back by the prompt-injection guard (stats key present only when > 0).
+assert sum(n for (st, _), n in by.items() if st == "not_enriched_suspect")     == stats.get("suspect", 0), "not_enriched_suspect events != stats.suspect"
 
 def usable_start(e):
     try:

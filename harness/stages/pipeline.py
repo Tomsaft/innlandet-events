@@ -43,7 +43,7 @@ def store_enriched(conn, events: list[dict], meta: dict,
                    not_enriched: list[tuple[dict, str]] | None = None) -> int:
     """One 'enrich' run: every enriched event (all sources), then every
     upcoming item that was not enriched as (event, reason) with reason
-    'budget' / 'failed' / 'limit' (events.enrichment 'not_enriched_<reason>'),
+    'budget' / 'failed' / 'limit' / 'suspect' (events.enrichment 'not_enriched_<reason>'),
     plus the run metadata that out/run.json holds (runs.meta). Caller commits."""
     rest = list(not_enriched or [])
     alls = list(events) + [e for e, _ in rest]

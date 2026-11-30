@@ -367,6 +367,12 @@ body[data-sky="rain"] .sc-cloud, body[data-sky="thunder"] .sc-cloud, body[data-s
 .also { margin-top: .5rem; }
 .msg { display: block; background: var(--surface-2); border-radius: .9rem; padding: .55rem .8rem; }
 .msg .btn { margin-top: .4rem; }
+.msg > p { margin: 0; }
+.msg > p + p { margin-top: .35rem; }
+/* Old forecast (MET down) and trips Entur sent that we left out. */
+.stale-note, .rejected-note { background: var(--sunset-soft); color: var(--ink); border-left: 4px solid var(--sunset-ink); margin: 0 0 .6rem; }
+.stale-note .icon, .rejected-note .icon { flex: none; margin-top: .15em; color: var(--sunset-ink); }
+.err-detail span { overflow-wrap: anywhere; }
 .loading::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .5em; vertical-align: -.1em; border: 3px solid var(--line); border-top-color: var(--forest); border-radius: 50%; }
 
 .wx-main { display: flex; gap: .7rem; align-items: flex-start; }

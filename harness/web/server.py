@@ -8,6 +8,7 @@ database (copied into archive/ first). Event descriptions are not sent to the
 browser, because they can name contact people (CLAUDE.md: no personal data).
 """
 import json
+import math
 import threading
 from http.cookies import CookieError, SimpleCookie
 from datetime import datetime, time as dtime, timedelta, timezone
@@ -20,7 +21,7 @@ import yaml
 from harness import db
 from harness.db import event_id  # noqa: F401  (re-exported: harness.web.server.event_id)
 from harness.web.admin import COOKIE, MAX_BODY, Admin, error_response
-from harness.web.services import Entur, ServiceError, Yr
+from harness.web.services import Entur, ServiceError, Yr, in_norway
 
 STATIC = Path(__file__).parent / "static"
 NO_EVENTS = "No events yet: run `python run.py all --offline --mock` first."
@@ -126,7 +127,10 @@ class App:
         try:
             hits = self.entur.places(text, size=1)
         except ServiceError:
-            hits = []
+            # Geocoder down or garbage: the town centre for this answer only.
+            # Not remembered, or the venue would stay approximate after Entur
+            # recovers (docs/stress-deps.md, geo_recovery_sticky).
+            return {"name": e["venue"], **self.cfg["focus"], "approximate": True}
         if hits:
             place = {"name": e["venue"], "lat": hits[0]["lat"], "lon": hits[0]["lon"],
                      "approximate": False}
@@ -162,23 +166,48 @@ class App:
             raise ValueError(f"bad direction: {direction!r}")
         if not self.cfg["entur"]["enabled"]:
             raise ServiceError("Travel info is switched off (config/web.yaml).")
+        # A bad origin is the user's fault (ValueError -> 400) and is never sent
+        # on: a NaN would fail inside requests, and a point abroad would only
+        # get an error back from Entur.
+        lat, lon = origin.get("lat"), origin.get("lon")
+        if not (isinstance(lat, (int, float)) and isinstance(lon, (int, float))
+                and math.isfinite(lat) and math.isfinite(lon) and in_norway(lat, lon)):
+            raise ValueError("the starting point must be a place in Norway")
         ent = self.cfg["entur"]
         e = self.event(eid)
         start, _ = self.when(e, 10)
         dest = self.venue_place(e)
+        # Trips Entur sent that fail the checks in services.check_trips (arrive
+        # after the start, leave before the end, end before they start): left
+        # out, counted.
+        rejected = []
+
+        def flagged(out: dict) -> dict:
+            if rejected:
+                out["rejected_trips"] = len(rejected)
+            return out
+
         if direction == "out":
             arrive = start - timedelta(minutes=ent["arrive_minutes_before"])
-            patterns = self.entur.trips(origin, dest, arrive, ent["trips"])
-            return {"direction": "out", "arrive_by": arrive.isoformat(),
-                    "time_guessed": not e["time_known"], "venue": dest, "trips": patterns}
+            patterns = self.entur.trips(origin, dest, arrive, ent["trips"], rejected=rejected,
+                                        deadline=start)
+            return flagged({"direction": "out", "arrive_by": arrive.isoformat(),
+                            "time_guessed": not e["time_known"], "venue": dest,
+                            "trips": patterns})
         end = self.same_tz(start, datetime.fromisoformat(e["end"])) if e["end"] else None
         end_known = e["time_known"] and end is not None and end.date() == start.date()
         if not end_known:
             end = start + timedelta(hours=2)
         depart = max(end, start) + timedelta(minutes=ent.get("return_minutes_after", 10))
-        patterns = self.entur.trips(dest, origin, depart, ent["trips"], arrive_by=False)
-        return {"direction": "return", "depart_after": depart.isoformat(),
-                "time_guessed": not end_known, "venue": dest, "trips": patterns}
+        patterns = self.entur.trips(dest, origin, depart, ent["trips"], arrive_by=False,
+                                    rejected=rejected, deadline=max(end, start))
+        return flagged({"direction": "return", "depart_after": depart.isoformat(),
+                        "time_guessed": not end_known, "venue": dest, "trips": patterns})
+
+    def dependency_state(self) -> list[dict]:
+        """Read-only circuit-breaker state per outside endpoint (admin summary)."""
+        return [self.entur.geo_breaker.state(), self.entur.trip_breaker.state(),
+                self.yr.breaker.state()]
 
     def weather(self, eid: str) -> dict:
         if not self.cfg["yr"]["enabled"]:
@@ -331,7 +360,9 @@ def serve(config_path: str, host: str, port: int,
     pcfg = yaml.safe_load(Path(pipeline_config).read_text(encoding="utf-8")) or {}
     # The admin re-run must match like `python run.py match` does.
     admin = Admin(cfg.get("admin"), pcfg.get("match") or {})
-    server = ThreadingHTTPServer((host, port), make_handler(App(cfg), admin))
+    app = App(cfg)
+    admin.dependencies = app.dependency_state      # breaker state in /api/admin/summary
+    server = ThreadingHTTPServer((host, port), make_handler(app, admin))
     print(f"Serving on http://{host}:{port}  (Ctrl+C to stop)")
     try:
         server.serve_forever()

@@ -1,0 +1,297 @@
+Dependency-failure stress test  mode=repair  now=2026-12-02T12:00:00+01:00
+
+PASS      yr_healthy                     control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_connection_error            outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_timeout                     outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=10.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=10.0 s
+PASS      yr_slow_within_timeout         slow        expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'met': 1}  waited=8.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'met': 1}  waited=8.0 s
+PASS      yr_http_500                    outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_http_503                    outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+FAIL      yr_429_retry_after             rate_limit  expect=unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+                4 met calls, at most 2 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+                4 met calls, at most 2 expected (hammering the service)
+PASS      yr_429_absurd_retry_after      rate_limit  expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_403_forbidden               rate_limit  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_html_200                    degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+FAIL      yr_no_properties               degradation expect=unavailable
+          http  observed=bad_request  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: HTTP 400 'bad request'
+          mcp   observed=crash  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_no_timeseries               degradation expect=unavailable
+          http  observed=bad_request  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: HTTP 400 'bad request'
+          mcp   observed=crash  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_empty_timeseries            degradation expect=unavailable
+          http  observed=unknown_event  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: HTTP 404 'unknown event'
+          mcp   observed=crash  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_temp_missing                degradation expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is None
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is None
+FAIL      yr_temp_null_at_event          degradation expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is None
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is None
+FAIL      yr_temp_999_at_event           wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is 999; temperature 999 in the hour strip
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: temperature at the start is 999; temperature 999 in the hour strip
+FAIL      yr_stale_series_soon           wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: forecast slot 2026-12-02T09:00:00+00:00 is 5:00:00 away from the start
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: forecast slot 2026-12-02T09:00:00+00:00 is 5:00:00 away from the start
+FAIL      yr_stale_series_tomorrow       wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: says the forecast is not out yet, but 'forecast until' 2026-12-02T09:00:00+00:00 is in the past
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: says the forecast is not out yet, but 'forecast until' 2026-12-02T09:00:00+00:00 is in the past
+PASS      yr_expires_missing             cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_expires_garbage             cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+FAIL      yr_expires_past                cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+                2 met calls, at most 1 expected (hammering the service)
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+                2 met calls, at most 1 expected (hammering the service)
+FAIL      yr_expires_far_future          cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                1 met calls, at least 2 expected (cache kept too long, or a service paused)
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                1 met calls, at least 2 expected (cache kept too long, or a service paused)
+PASS      yr_recovery                    recovery    expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+FAIL      yr_stale_fallback              recovery    expect=ok/stale
+          http  observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+                t=900 s weather: HTTP 502 'MET Norway: 503 Server Error: Service Unavailable for url: https://api.met.no/weatherapi/locationforecast/2.0/compact'
+          mcp   observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+                t=900 s weather: MCP error 'MET Norway: 503 Server Error: Service Unavailable for url: https://api.met.no/weatherapi/locationforecast/2.0/compact'
+PASS      yr_stale_too_old               recovery    expect=ok/unavailable
+          http  observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+FAIL      yr_breaker                     outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_slow_timeouts_repeat        slow        expect=unavailable/unavailable/unavailable/unavailable/unavailable
+          http  observed=unavailable/unavailable/unavailable/unavailable/unavailable  calls={'geocoder': 1, 'met': 5}  waited=50.0 s
+                5 met calls, at most 3 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/unavailable  calls={'geocoder': 1, 'met': 5}  waited=50.0 s
+                5 met calls, at most 3 expected (hammering the service)
+FAIL      yr_429_retry_after_zero        rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_429_retry_after_past_date   rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_503_retry_after             rate_limit  expect=unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+                4 met calls, at most 2 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+                4 met calls, at most 2 expected (hammering the service)
+FAIL      yr_next_hours_malformed        degradation expect=unavailable
+          http  observed=crash  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: HTTP 500 'internal error (AttributeError)'
+          mcp   observed=crash  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_trial_fails_after_retry_after rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 3 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 5}  waited=0.0 s
+                5 met calls, at most 3 expected (hammering the service)
+PASS      trips_healthy                  control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_return_healthy           control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_empty_patterns           control     expect=no_trips
+          http  observed=no_trips  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=no_trips  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_connection_error         outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_timeout                  outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=20.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=20.0 s
+PASS      trips_http_500                 outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      trips_429_retry_after          rate_limit  expect=unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+                4 journey calls, at most 2 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+                4 journey calls, at most 2 expected (hammering the service)
+PASS      trips_html_200                 degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_graphql_errors           degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      trips_data_null                degradation expect=unavailable
+          http  observed=crash  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: HTTP 500 'internal error (TypeError)'
+          mcp   observed=crash  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: MCP error 'event_trips failed with an internal error.'
+FAIL      trips_trip_null                degradation expect=unavailable
+          http  observed=crash  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: HTTP 500 'internal error (TypeError)'
+          mcp   observed=crash  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: MCP error 'event_trips failed with an internal error.'
+FAIL      trips_patterns_missing         degradation expect=unavailable
+          http  observed=bad_request  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: HTTP 400 'bad request'
+          mcp   observed=crash  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: MCP error 'event_trips failed with an internal error.'
+FAIL      trips_missing_end_time         degradation expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 has no usable start/end time or legs; trip 1 has no usable start/end time or legs; trip 2 has no usable start/end time or legs
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 has no usable start/end time or legs; trip 1 has no usable start/end time or legs; trip 2 has no usable start/end time or legs
+FAIL      trips_all_arrive_late          wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+FAIL      trips_one_arrives_late         wrong_data  expect=ok
+          http  observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00)
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00)
+FAIL      trips_end_before_start         wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 ends (18:05) before it starts (18:45); trip 1 ends (17:50) before it starts (18:30); trip 2 ends (17:35) before it starts (18:15)
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: trip 0 ends (18:05) before it starts (18:45); trip 1 ends (17:50) before it starts (18:30); trip 2 ends (17:35) before it starts (18:15)
+FAIL      trips_return_leave_early       wrong_data  expect=unavailable
+          http  observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips_return: trip 0 leaves 20:40, before the event ends (21:00); trip 1 leaves 20:40, before the event ends (21:00); trip 2 leaves 20:40, before the event ends (21:00)
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips_return: trip 0 leaves 20:40, before the event ends (21:00); trip 1 leaves 20:40, before the event ends (21:00); trip 2 leaves 20:40, before the event ends (21:00)
+PASS      trips_recovery                 recovery    expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+FAIL      trips_breaker                  outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+                5 journey calls, at most 4 expected (hammering the service)
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+                5 journey calls, at most 4 expected (hammering the service)
+FAIL      trips_nan_origin               client_error expect=bad_request/bad_request/bad_request/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: HTTP 502 'Entur journey planner: Out of range float values are not JSON compliant: nan'
+                t=1 s trips: HTTP 502 'Entur journey planner: Out of range float values are not JSON compliant: nan'
+                t=2 s trips: HTTP 502 'Entur journey planner: Out of range float values are not JSON compliant: nan'
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      trips_origin_outside_norway    client_error expect=bad_request
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+                t=0 s trips: 3 trip(s)
+                1 journey calls, at most 0 expected (hammering the service)
+PASS      trips_http_400_not_counted     client_error expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+PASS      trips_graphql_validation_not_counted client_error expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+PASS      trips_delayed_before_start     wrong_data  expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      trips_late_repeat_no_pause     wrong_data  expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=wrong_data/wrong_data/wrong_data/wrong_data/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=1 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=2 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=3 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+          mcp   observed=wrong_data/wrong_data/wrong_data/wrong_data/ok  calls={'geocoder': 1, 'journey': 5}  waited=0.0 s
+                t=0 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=1 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=2 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+                t=3 s trips: trip 0 arrives 19:10, after the event starts (19:00); trip 1 arrives 19:10, after the event starts (19:00); trip 2 arrives 19:10, after the event starts (19:00)
+FAIL      trips_crafted_origin_id        client_error expect=ok/ok/ok/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+                t=0 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+                t=1 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+                t=2 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      trips_crafted_origin_id_unicode client_error expect=ok/ok/ok/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+                t=0 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+                t=1 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+                t=2 s trips: HTTP 502 'Entur journey planner: Internal error while resolving place'
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      geo_places_healthy             control     expect=ok
+          http  observed=ok  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_places_503                 outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1}  waited=0.0 s
+FAIL      geo_places_html_200            degradation expect=unavailable
+          http  observed=bad_request  calls={'geocoder': 1}  waited=0.0 s
+                t=0 s places: HTTP 400 'bad request'
+FAIL      geo_places_wrong_shape         degradation expect=unavailable
+          http  observed=bad_request  calls={'geocoder': 1}  waited=0.0 s
+                t=0 s places: HTTP 400 'bad request'
+FAIL      geo_places_outside_norway      wrong_data  expect=no_places
+          http  observed=wrong_data  calls={'geocoder': 1}  waited=0.0 s
+                t=0 s places: place 0 at 0,0 is outside Norway
+PASS      geo_outage_weather             outage      expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      geo_outage_trips               outage      expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+FAIL      geo_wrong_shape_weather        degradation expect=ok_approx
+          http  observed=bad_request  calls={'geocoder': 1}  waited=0.0 s
+                t=0 s weather: HTTP 400 'bad request'
+          mcp   observed=crash  calls={'geocoder': 1}  waited=0.0 s
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      geo_outside_norway_weather     wrong_data  expect=ok_approx
+          http  observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: venue at 0,0 is outside Norway
+          mcp   observed=wrong_data  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=0 s weather: venue at 0,0 is outside Norway
+FAIL      geo_recovery_sticky            recovery    expect=ok_approx/ok
+          http  observed=ok_approx/ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=90 s weather: 2.7 C at 2026-12-03T18:00:00+00:00, venue approximate
+          mcp   observed=ok_approx/ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+                t=90 s weather: 2.7 C at 2026-12-03T18:00:00+00:00, venue approximate
+FAIL      geo_foreign_typing_no_pause    client_error expect=no_places/no_places/no_places/ok
+          http  observed=wrong_data/wrong_data/wrong_data/ok  calls={'geocoder': 4, 'met': 1}  waited=0.0 s
+                t=0 s places: place 0 at 48.85,2.35 is outside Norway
+                t=1 s places: place 0 at 48.85,2.35 is outside Norway
+                t=2 s places: place 0 at 48.85,2.35 is outside Norway
+          mcp   observed=ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+
+29/70 PASS, 41 FAIL, 0 known gap; failed as {'bad_request': 6, 'call_limit': 12, 'crash': 8, 'ok': 1, 'ok_approx': 1, 'unavailable': 4, 'unknown_event': 1, 'wrong_data': 14}

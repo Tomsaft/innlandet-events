@@ -73,6 +73,28 @@ body.admin .topbar, body.admin main { max-width: 64rem; }
 .a-counts dt { font-size: .85rem; color: var(--ink-2); font-weight: 700; }
 .a-counts dd { margin: 0; font: 800 1.35rem/1.2 var(--font-head); font-variant-numeric: tabular-nums; }
 
+/* external services (circuit breaker); state is in the badge text, colour only adds to it */
+.a-deps { margin: 0 0 .8rem; }
+.a-deps-h { font-size: 1.05rem; margin: 0 0 .3rem; }
+.a-deps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.a-dep {
+  display: flex; align-items: flex-start; gap: .6rem; padding: .4rem .6rem;
+  background: var(--surface); border: 2px solid var(--line); border-radius: .9rem;
+}
+.a-dep-badge {
+  flex: none; min-width: 4.5rem; text-align: center; padding: .1rem .45rem; border-radius: .6rem;
+  font: 800 .85rem/1.4 var(--font-body); border: 2px solid currentColor; color: var(--ink-2);
+}
+.a-dep-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.a-dep-extra { color: var(--ink-2); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.a-dep.is-ok .a-dep-badge { color: var(--forest); background: var(--forest-soft); }
+.a-dep.is-paused { border: 3px solid var(--sunset-ink); border-left-width: 8px; background: var(--sunset-soft); }
+.a-dep.is-paused .a-dep-badge { color: var(--sunset-ink); background: var(--surface); }
+.a-dep.is-paused .a-dep-extra { color: var(--ink); }
+.a-dep.is-testing { border: 3px dashed var(--lake); border-left-width: 8px; background: var(--lake-soft); }
+.a-dep.is-testing .a-dep-badge { color: var(--lake); background: var(--surface); }
+.a-dep.is-testing .a-dep-extra { color: var(--ink); }
+
 /* tabs */
 .a-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .2rem .1rem .5rem; border-bottom: 2px solid var(--line); }
 .a-tabs button {

@@ -126,7 +126,8 @@ def cmd_enrich(args):
     # One call, one Budget: Hamar first, then Ticketmaster, then Kulturradar (the
     # aggregator), so a budget stop costs the least original listings first.
     # out/events.json stays Hamar-only (eval/check_enrich.py traces it to its fixture).
-    # Upcoming items that were not enriched (budget stop, failed, --limit) are
+    # Upcoming items that were not enriched (budget stop, failed, --limit, or
+    # held back as suspected prompt injection) are
     # stored too, marked not enriched; they are not exported or published.
     not_enriched = []
     enriched, stats = enrich(items + tm_items + kr_items, client, llm["model"],
@@ -181,6 +182,8 @@ def cmd_enrich(args):
               "start: kept in the database, left out of out/events.json")
     if stats["not_enriched_budget"]:
         print(f"not enriched (budget stop), per source: {stats['not_enriched_budget']}")
+    if stats.get("suspect"):
+        print(f"held back as suspected prompt injection: {stats['suspect']} (stored, not published)")
     print(f"ticketmaster: {len(tm_events)} events from {len(tm_items)} items")
     print(f"kulturradar: {len(kr_events)} events from {len(kr_items)} items")
 
@@ -302,7 +305,11 @@ def cmd_mcp(args):
 CHECKS = ["eval/check_probe.py", "eval/check_enrich.py", "eval/check_dedupe.py"]
 # SQLite side (out/events.db), independent of eval/ and the JSON exports.
 DB_CHECKS = ["checks/check_db_enrich.py", "checks/check_db_dedupe.py",
-             "checks/check_db_match.py"]
+             "checks/check_db_match.py",
+             # offline prompt-injection regression (scripted mock, writes nothing)
+             "checks/check_stress_injection.py",
+             # offline dependency-failure regression (fake Entur/MET, writes nothing)
+             "checks/check_stress_deps.py"]
 
 
 def cmd_all(args):
@@ -329,20 +336,52 @@ def cmd_all(args):
     sys.exit(1 if failed else 0)
 
 
+def cmd_stress(args):
+    """Prompt-injection stress test (exam 3.3, perturbation class 1). Runs the
+    enrich stage on fixtures/stress/injection.json; never writes out/events.db.
+    With --deps: the dependency-failure stress test (class 2) instead, on
+    fixtures/stress/dependency.json, offline against fake Entur/MET answers."""
+    if args.deps:
+        from harness import stress_deps
+        sys.exit(stress_deps.run(repair=not args.no_repair))
+    from harness import stress
+    sys.exit(stress.run(_load_cfg(args.config), mock=args.mock, guard=not args.no_guard,
+                          detect=not args.no_detector))
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("command", choices=["probe", "enrich", "dedupe", "match", "all", "serve", "mcp"])
+    p.add_argument("command", choices=["probe", "enrich", "dedupe", "match", "all", "serve", "mcp",
+                                        "stress"])
     p.add_argument("--max-pages", type=int, default=30)
     p.add_argument("--offline", action="store_true")
     p.add_argument("--mock", action="store_true")
+    p.add_argument("--no-guard", action="store_true",
+                   help="stress: switch the prompt-injection repair off (baseline)")
+    p.add_argument("--no-detector", action="store_true",
+                   help="stress: keep the repair but skip its input detector (ablation)")
+    p.add_argument("--deps", action="store_true",
+                   help="stress: run the dependency-failure test (Entur/MET faults) instead")
+    p.add_argument("--no-repair", action="store_true",
+                   help="stress --deps: use the code from before the repair (baseline)")
     p.add_argument("--limit", type=int, default=None, help="max events to enrich per source")
     p.add_argument("--config", default="config/pipeline.yaml")
     p.add_argument("--web-config", default="config/web.yaml")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
     args = p.parse_args()
+    if args.command != "stress" and (args.no_guard or args.no_detector):
+        p.error("--no-guard and --no-detector only apply to `stress` "
+                "(the pipeline always runs with the prompt-injection guard)")
+    if args.command != "stress" and (args.deps or args.no_repair):
+        p.error("--deps and --no-repair only apply to `stress`")
+    if args.no_repair and not args.deps:
+        p.error("--no-repair only applies to `stress --deps`")
+    if args.deps and (args.no_guard or args.no_detector or args.mock):
+        p.error("`stress --deps` is always offline; --mock/--no-guard/--no-detector do not apply")
     commands = {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe,
-                "match": cmd_match, "all": cmd_all, "serve": cmd_serve, "mcp": cmd_mcp}
+                "match": cmd_match, "all": cmd_all, "serve": cmd_serve, "mcp": cmd_mcp,
+                "stress": cmd_stress}
     try:
         commands[args.command](args)
     except pipeline.LostEventsError as e:      # no-loss invariant broken: fail loudly

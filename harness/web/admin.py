@@ -33,11 +33,11 @@ DECISION_KINDS = ("merged", "near_miss", "skipped")
 E_DEFAULTS = {"title": "", "start": None, "end": None, "venue": "", "municipality": "",
               "category": "", "cancelled": False, "source_id": "", "source_url": ""}
 DB_BUSY = "database busy, try again"
-NOT_ENRICHED_REASONS = ("budget", "failed", "limit")
+NOT_ENRICHED_REASONS = ("budget", "failed", "limit", "suspect")
 
 
 def not_enriched_reason(row: dict) -> str | None:
-    """'budget' / 'failed' / 'limit' for an events row the LLM did not enrich."""
+    """'budget' / 'failed' / 'limit' / 'suspect' for an events row the LLM did not enrich."""
     if db.is_enriched(row):
         return None
     return row["enrichment"].removeprefix("not_enriched_")
@@ -81,6 +81,8 @@ class Admin:
         self.password = str(cfg.get("password") or "")
         self.match_cfg = match_cfg or {}
         self.db_path = db_path
+        # Set by server.serve: () -> breaker state per outside endpoint.
+        self.dependencies = None
         self._sessions: dict[str, float] = {}       # token -> expiry (time.time())
         self._lock = threading.Lock()
         self._write = threading.Lock()              # one override change at a time
@@ -238,10 +240,16 @@ class Admin:
         return {"run": {"id": run["id"], "stage": run["stage"], "started_at": run["started_at"]},
                 "counts": counts}
 
+    def _with_dependencies(self, summary: dict) -> dict:
+        """Add the breaker state (read-only, in memory, no DB) when serve() set it."""
+        if self.dependencies:
+            summary["dependencies"] = self.dependencies()
+        return summary
+
     def summary(self, query=None) -> dict:
         conn = self._read()
         try:
-            return self._summary(conn)
+            return self._with_dependencies(self._summary(conn))
         finally:
             conn.close()
 
@@ -533,7 +541,7 @@ class Admin:
                     item = self._override_item(db.get_override(conn, oid), current,
                                                self._conflicts(run))
                     summary = self._summary(conn)
-                return {"override": item, "summary": summary}
+                return {"override": item, "summary": self._with_dependencies(summary)}
             finally:
                 conn.close()
 
@@ -569,6 +577,6 @@ class Admin:
                     pipeline.record(conn, "rebuild", res)
                     db.log(conn, "override_revoke", {"id": oid, "kind": o["kind"]})
                     summary = self._summary(conn)
-                return {"ok": True, "summary": summary}
+                return {"ok": True, "summary": self._with_dependencies(summary)}
             finally:
                 conn.close()

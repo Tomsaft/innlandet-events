@@ -1,0 +1,11 @@
+Round-2 code patched back in-process, no file edited:
+  services.Breaker.failure = the round-2 body (a failed trial reopens only at 3 faults)
+  services.NSR_ID = re.compile(r"NSR:.*")     # round 2: any id starting "NSR:" went to Entur
+then stress_deps.evaluate(repair=True), only the two round-3 cases shown.
+
+FAIL yr_trial_fails_after_retry_after failed as ['call_limit']
+  http: observed=unavailable/unavailable/unavailable/unavailable/ok calls={'geocoder': 1, 'met': 4} 4 met calls, at most 3 expected (hammering the service)
+  mcp: observed=unavailable/unavailable/unavailable/unavailable/ok calls={'geocoder': 1, 'met': 4} 4 met calls, at most 3 expected (hammering the service)
+FAIL trips_crafted_origin_id failed as ['call_limit', 'unavailable']
+  http: observed=unavailable/unavailable/unavailable/unavailable calls={'geocoder': 1, 'journey': 3} 3 journey calls, at least 4 expected (cache kept too long, or a service paused)
+  mcp: observed=ok calls={'geocoder': 1, 'journey': 1} 

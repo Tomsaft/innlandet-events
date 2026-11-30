@@ -1,0 +1,61 @@
+Mutation run (not a mode of the runner): python -c with, in-process only:
+  services.check_forecast = lambda *a, **k: None   # forecast checks off
+  services.Breaker.check = lambda self: None        # breaker off
+then stress_deps.evaluate(repair=True). No file was edited.
+
+Dependency-failure stress test  mode=repair  now=2026-12-02T12:00:00+01:00
+FAIL      yr_429_retry_after             rate_limit  expect=unavailable/unavailable/unavailable/ok
+                4 met calls, at most 2 expected (hammering the service)
+                4 met calls, at most 2 expected (hammering the service)
+FAIL      yr_no_properties               degradation expect=unavailable
+                t=0 s weather: HTTP 400 'bad request'
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_no_timeseries               degradation expect=unavailable
+                t=0 s weather: HTTP 400 'bad request'
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_empty_timeseries            degradation expect=unavailable
+                t=0 s weather: HTTP 404 'unknown event'
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_temp_missing                degradation expect=unavailable
+                t=0 s weather: temperature at the start is None
+                t=0 s weather: temperature at the start is None
+FAIL      yr_temp_null_at_event          degradation expect=unavailable
+                t=0 s weather: temperature at the start is None
+                t=0 s weather: temperature at the start is None
+FAIL      yr_temp_999_at_event           wrong_data  expect=unavailable
+                t=0 s weather: temperature at the start is 999; temperature 999 in the hour strip
+                t=0 s weather: temperature at the start is 999; temperature 999 in the hour strip
+FAIL      yr_stale_series_soon           wrong_data  expect=unavailable
+                t=0 s weather: forecast slot 2026-12-02T09:00:00+00:00 is 5:00:00 away from the start
+                t=0 s weather: forecast slot 2026-12-02T09:00:00+00:00 is 5:00:00 away from the start
+FAIL      yr_stale_series_tomorrow       wrong_data  expect=unavailable
+                t=0 s weather: says the forecast is not out yet, but 'forecast until' 2026-12-02T09:00:00+00:00 is in the past
+                t=0 s weather: says the forecast is not out yet, but 'forecast until' 2026-12-02T09:00:00+00:00 is in the past
+FAIL      yr_breaker                     outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+                5 met calls, at most 4 expected (hammering the service)
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_slow_timeouts_repeat        slow        expect=unavailable/unavailable/unavailable/unavailable/unavailable
+                5 met calls, at most 3 expected (hammering the service)
+                5 met calls, at most 3 expected (hammering the service)
+FAIL      yr_429_retry_after_zero        rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+                5 met calls, at most 4 expected (hammering the service)
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_429_retry_after_past_date   rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+                5 met calls, at most 4 expected (hammering the service)
+                5 met calls, at most 4 expected (hammering the service)
+FAIL      yr_503_retry_after             rate_limit  expect=unavailable/unavailable/unavailable/ok
+                4 met calls, at most 2 expected (hammering the service)
+                4 met calls, at most 2 expected (hammering the service)
+FAIL      yr_next_hours_malformed        degradation expect=unavailable
+                t=0 s weather: HTTP 500 'internal error (AttributeError)'
+                t=0 s weather: MCP error 'event_weather failed with an internal error.'
+FAIL      yr_trial_fails_after_retry_after rate_limit  expect=unavailable/unavailable/unavailable/unavailable/ok
+                5 met calls, at most 3 expected (hammering the service)
+                5 met calls, at most 3 expected (hammering the service)
+FAIL      trips_429_retry_after          rate_limit  expect=unavailable/unavailable/unavailable/ok
+                4 journey calls, at most 2 expected (hammering the service)
+                4 journey calls, at most 2 expected (hammering the service)
+FAIL      trips_breaker                  outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+                5 journey calls, at most 4 expected (hammering the service)
+                5 journey calls, at most 4 expected (hammering the service)
+51/69 PASS, 18 FAIL, 0 known gap; failed as {'bad_request': 2, 'call_limit': 9, 'crash': 4, 'unknown_event': 1, 'wrong_data': 5}

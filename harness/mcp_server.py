@@ -77,7 +77,10 @@ TOOLS = [
             "start time. Only available when the event is inside MET's forecast "
             "(about 10 days ahead); otherwise `available` is false. Includes a "
             "confidence marker (our own rule of thumb) and `time_guessed` when the "
-            "event has no start time."),
+            "event has no start time. `stale` is true when MET Norway failed and this "
+            "is the last good forecast, `stale_age_s` seconds old (at most 6 h). If "
+            "MET fails or sends an implausible forecast, the tool returns an error "
+            "saying the weather is unavailable: do not guess the weather then."),
         "inputSchema": {
             "type": "object",
             "properties": {"event_id": {"type": "string",
@@ -96,7 +99,11 @@ TOOLS = [
             "`origin` is the name of a configured starting point (see "
             "list_origins; case-insensitive) or any stop/address in Norway, which is "
             "looked up with Entur's place search (first hit). Without `origin`, the "
-            "first configured starting point is used."),
+            "first configured starting point is used. Trips Entur sent that do not "
+            "fit the event time are left out and counted in `rejected_trips`; "
+            "`venue.approximate` is true when the venue could not be located (town "
+            "centre used). If Entur fails, the tool returns an error saying travel "
+            "info is unavailable."),
         "inputSchema": {
             "type": "object",
             "properties": {

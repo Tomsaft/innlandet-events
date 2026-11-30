@@ -1,0 +1,167 @@
+Dependency-failure stress test  mode=repair  now=2026-12-02T12:00:00+01:00
+
+PASS      yr_healthy                     control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_connection_error            outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_timeout                     outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=10.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=10.0 s
+PASS      yr_slow_within_timeout         slow        expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'met': 1}  waited=8.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'met': 1}  waited=8.0 s
+PASS      yr_http_500                    outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_http_503                    outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_429_retry_after             rate_limit  expect=unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_429_absurd_retry_after      rate_limit  expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_403_forbidden               rate_limit  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_html_200                    degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_no_properties               degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_no_timeseries               degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_empty_timeseries            degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_temp_missing                degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_temp_null_at_event          degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_temp_999_at_event           wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_stale_series_soon           wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_stale_series_tomorrow       wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_expires_missing             cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_expires_garbage             cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_expires_past                cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      yr_expires_far_future          cache       expect=ok/ok
+          http  observed=ok/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=ok/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_recovery                    recovery    expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_stale_fallback              recovery    expect=ok/stale
+          http  observed=ok/stale  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=ok/stale  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_stale_too_old               recovery    expect=ok/unavailable
+          http  observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+          mcp   observed=ok/unavailable  calls={'geocoder': 1, 'met': 2}  waited=0.0 s
+PASS      yr_breaker                     outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'met': 4}  waited=0.0 s
+PASS      yr_slow_timeouts_repeat        slow        expect=unavailable/unavailable/unavailable/unavailable/unavailable
+          http  observed=unavailable/unavailable/unavailable/unavailable/unavailable  calls={'geocoder': 1, 'met': 3}  waited=30.0 s
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/unavailable  calls={'geocoder': 1, 'met': 3}  waited=30.0 s
+PASS      trips_healthy                  control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_return_healthy           control     expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_empty_patterns           control     expect=no_trips
+          http  observed=no_trips  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=no_trips  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_connection_error         outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_timeout                  outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=20.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=20.0 s
+PASS      trips_http_500                 outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_429_retry_after          rate_limit  expect=unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+PASS      trips_html_200                 degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_graphql_errors           degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_data_null                degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_trip_null                degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_patterns_missing         degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_missing_end_time         degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_all_arrive_late          wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_one_arrives_late         wrong_data  expect=ok
+          http  observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_end_before_start         wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_return_leave_early       wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=unavailable  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      trips_recovery                 recovery    expect=unavailable/ok
+          http  observed=unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+          mcp   observed=unavailable/ok  calls={'geocoder': 1, 'journey': 2}  waited=0.0 s
+PASS      trips_breaker                  outage      expect=unavailable/unavailable/unavailable/unavailable/ok
+          http  observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+          mcp   observed=unavailable/unavailable/unavailable/unavailable/ok  calls={'geocoder': 1, 'journey': 4}  waited=0.0 s
+PASS      geo_places_healthy             control     expect=ok
+          http  observed=ok  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_places_503                 outage      expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_places_html_200            degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_places_wrong_shape         degradation expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_places_outside_norway      wrong_data  expect=unavailable
+          http  observed=unavailable  calls={'geocoder': 1}  waited=0.0 s
+PASS      geo_outage_weather             outage      expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      geo_outage_trips               outage      expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'journey': 1}  waited=0.0 s
+PASS      geo_wrong_shape_weather        degradation expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      geo_outside_norway_weather     wrong_data  expect=ok_approx
+          http  observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+          mcp   observed=ok_approx  calls={'geocoder': 1, 'met': 1}  waited=0.0 s
+PASS      geo_recovery_sticky            recovery    expect=ok_approx/ok
+          http  observed=ok_approx/ok  calls={'geocoder': 2, 'met': 2}  waited=0.0 s
+          mcp   observed=ok_approx/ok  calls={'geocoder': 2, 'met': 2}  waited=0.0 s
+
+56/56 PASS, 0 FAIL, 0 known gap; failed as nothing

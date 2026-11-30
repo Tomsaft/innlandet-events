@@ -198,7 +198,7 @@
     ["near_miss", "Near misses"], ["skipped", "Skipped"], ["overrides_active", "Active overrides"],
     ["overrides_conflict", "Override conflicts"], ["not_enriched", "Not enriched"],
   ];
-  const REASON_TEXT = { budget: "AI budget ran out", failed: "AI reply failed", limit: "skipped by --limit" };
+  const REASON_TEXT = { budget: "AI budget ran out", failed: "AI reply failed", limit: "skipped by --limit", suspect: "held back: possible prompt injection" };
 
   async function loadSummary() {
     const errEl = $("summary-error");
@@ -238,7 +238,7 @@
           .map(([r, n]) => `${REASON_TEXT[r] || r}: ${n}`);
         return h("div", { class: "a-count-info" },
           h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }),
-          h("dd", { class: "a-count-hint", text: "stored, but not enriched by the AI (budget ran out, reply failed or --limit), so not published" }),
+          h("dd", { class: "a-count-hint", text: "stored, but not enriched by the AI (budget ran out, reply failed, --limit, or held back as a possible prompt injection), so not published" }),
           parts.length ? h("dd", { class: "a-count-hint a-count-break", text: parts.join(" · ") }) : null);
       }
       return h("div", {}, h("dt", { text: label }), h("dd", { text: c[k] ?? "–" }));
@@ -249,6 +249,48 @@
     box.classList.toggle("ok", lost === 0);
     box.classList.toggle("bad", Number.isFinite(lost) && lost !== 0);
     $("lost-n").textContent = Number.isFinite(lost) ? String(lost) : "–";
+
+    renderDeps(sum.dependencies);
+  }
+
+  // Circuit breaker per outside endpoint (this server process, resets on restart).
+  // Paused/testing get a text badge and a thick border, not colour alone.
+  const DEP_STATE = {
+    closed: { badge: "OK", cls: "is-ok" },
+    open: { badge: "Paused", cls: "is-paused" },
+    half_open: { badge: "Testing", cls: "is-testing" },
+  };
+
+  function renderDeps(deps) {
+    const box = $("deps");
+    const list = $("deps-list");
+    if (!Array.isArray(deps) || !deps.length) {
+      list.replaceChildren();
+      box.hidden = true;
+      return;
+    }
+    list.replaceChildren(...deps.filter((d) => d && typeof d === "object").map((d) => {
+      const st = DEP_STATE[d.state] || { badge: String(d.state ?? "unknown"), cls: "" };
+      const secs = Number(d.open_for_s);
+      let what;
+      if (d.state === "closed") what = null;   // the "OK" badge says it
+      else if (d.state === "open") what = Number.isFinite(secs) ? `paused, calls resume in ${secs} s` : "paused";
+      else if (d.state === "half_open") what = "testing again after a pause";
+      else what = "state unknown";
+      const fails = Number(d.fails_in_a_row);
+      const opened = Number(d.times_opened);
+      const extra = [
+        `failures in a row: ${Number.isFinite(fails) ? fails : "–"}`,
+        `paused ${Number.isFinite(opened) ? opened : "–"} ${opened === 1 ? "time" : "times"} since start`,
+      ].join(" · ");
+      return h("li", { class: "a-dep " + st.cls },
+        h("span", { class: "a-dep-badge", text: st.badge }),
+        h("span", { class: "a-dep-text" },
+          h("strong", { text: String(d.name ?? "Unknown service") }),
+          what ? h("span", { text: what }) : null,
+          h("span", { class: "a-dep-extra", text: extra })));
+    }));
+    box.hidden = false;
   }
 
   // ---------- tabs ----------

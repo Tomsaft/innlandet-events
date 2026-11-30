@@ -88,7 +88,7 @@ assert status == src_status, "dedupe input enrichment status differs from its en
 # Not enriched (no LLM summary): stored, accounted for, never deduped or published.
 unenriched = {i for i, st in status.items() if st != "enriched"}
 assert all(st in ("enriched", "not_enriched_budget", "not_enriched_failed",
-                  "not_enriched_limit") for st in status.values()), "unknown enrichment status"
+                  "not_enriched_limit", "not_enriched_suspect") for st in status.values()), "unknown enrichment status"
 assert all(e.get("source_id") == "hamar_kommune" for e in src.values()), "non-Hamar input"
 
 out = {r["event_id"]: json.loads(r["data"]) for r in con.execute(

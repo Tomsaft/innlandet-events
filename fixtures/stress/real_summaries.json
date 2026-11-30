@@ -1,0 +1,3055 @@
+{
+ "description": "Fixed sample of real qwen2.5:3b summaries (every unique summary triple from out/ and archive/ as of 2026-11-30; older runs have no summary_de, stored as \"\"), for the output-guard false-positive regression in checks/check_stress_injection.py. Summaries and category only: no titles, URLs or descriptions.",
+ "source_files": 24,
+ "unique_summaries": 1110,
+ "replies": [
+  {
+   "category": "theatre",
+   "summary_en": "A Dickens Christmas play for the whole family.",
+   "summary_no": "En Dickens juleteater for hele familien.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Violet Road concert rescheduled due to illness",
+   "summary_no": "Violet Road koncert resannhet på grunn av sykdom",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with quiz and live music.",
+   "summary_no": "Musikkbingo-koncert med spill og live musikk.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "One-man show featuring Tom Mathisen.",
+   "summary_no": "En manshow om Tom Mathisen.",
+   "summary_de": ""
+  },
+  {
+   "category": "other",
+   "summary_en": "Tour group at Finsal on Saturday at 11 AM.",
+   "summary_no": "Turgruppe på Finsal på lørdag kl. 11.00.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Open space at Dalamakers makerspace.",
+   "summary_no": "Offentlig rom i Dalamakers makerspace.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Open house at creative makerspace.",
+   "summary_no": "Åpen kveld ved kreativ verksted.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Magical outdoor theater performance of Snekker Andersen and Julenissen.",
+   "summary_no": "Magisk utendørs teaterforestilling av Snekker Andersen og Julenissen.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "LILJA performs at Hamar Jazzklubb with a jazz band.",
+   "summary_no": "LILJA spiser med en jazzband ved Hamar Jazzklubb.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Hamar sports event in 2026.",
+   "summary_no": "Hamar sportsevent 2026.",
+   "summary_de": ""
+  },
+  {
+   "category": "other",
+   "summary_en": "Social meeting and activities at Møteplassen in Vang",
+   "summary_no": "Social møte og aktiviteter på Møteplassen i Vang",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Cathrine Kielland's play about her grandmother and societal pressures",
+   "summary_no": "Cathrine Kiellands spill om sin mor og sosialt presisjon",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Charles Dickens' 'A Christmas Carol' play for the whole family.",
+   "summary_no": "Teaterproduksjon av Charles Dickens' 'En julefortelling' for hele familien.",
+   "summary_de": ""
+  },
+  {
+   "category": "religious",
+   "summary_en": "Morning service with evening service.",
+   "summary_no": "Morgenmesse med nattmesse.",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "Yin yoga course for stress reduction and relaxation.",
+   "summary_no": "Yin yoga kurs for stress redusering og rystelse.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free conditioning and strength training session for adults.",
+   "summary_no": "Fritt kondisjonstrening og styrketrening for voksne.",
+   "summary_de": ""
+  },
+  {
+   "category": "kids",
+   "summary_en": "A children's music and meal event for 6-18 month olds.",
+   "summary_no": "En barnes og barnes mat og musikk arrangement for barn i alderen 6-18 måneder.",
+   "summary_de": ""
+  },
+  {
+   "category": "talk",
+   "summary_en": "Morten Andersen talks about urinary incontinence for men.",
+   "summary_no": "Morten Andersen snakker om urinlekkasje for menn.",
+   "summary_de": ""
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior dance for people who enjoy old music.",
+   "summary_no": "Seniordans for eldre som liker gamle danser.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Seniors data cafe at Hamar",
+   "summary_no": "Datakafé for seniors i Hamar",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Skyting event for all ages at Fjellhaug.",
+   "summary_no": "Skytingarrangement for alle aldergrupper ved Fjellhaug.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with quiz and live music.",
+   "summary_no": "Musikkbingo-koncert med spill og live-musikk.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with quiz and live music",
+   "summary_no": "Musikkbingo-koncert med spill og live-musikk",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "A fitness course for cancer survivors with physical activity.",
+   "summary_no": "En fysisk aktivitetskurser for kreftsmålrettene.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "World Day mental health concert at Sanderud chapel.",
+   "summary_no": "Verdensdagen psykisk helse konsert på Sanderud kapell.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Inger Hannisdal's experimental concert at Hamar theater",
+   "summary_no": "Inger Hannisdal's eksperimentell koncert på Hamar teater",
+   "summary_de": ""
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Free exhibition tour at new history center.",
+   "summary_no": "Frit tour til nye historiecenter.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "A Dickens classic adaptation for the whole family.",
+   "summary_no": "En Dickens klassiker for hele familien.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Open evening at creative makerspace.",
+   "summary_no": "Åpen kveld på kreativ verksted.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Open house at Dalamakers makerspace.",
+   "summary_no": "Åpen kveld på Dalamakers makerspace.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Magical outdoor theater performance of 'Snekker Andersen and Julenissen'.",
+   "summary_no": "Magisk utendørs teaterforestilling av 'Snekker Andersen og Julenissen'.",
+   "summary_de": ""
+  },
+  {
+   "category": "other",
+   "summary_en": "Social meeting and activities at Møteplassen in Vang",
+   "summary_no": "Sosial møte og aktiviteter på Møteplassen i Vang",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Cathrine Kielland's performance about her grandmother and societal pressures",
+   "summary_no": "Cathrine Kiellands perfomanser om sin mor og sosialt presisjon",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Charles Dickens' 'A Christmas Carol' play for families",
+   "summary_no": "Charles Dickens' 'En julefortelling' spill for familier",
+   "summary_de": ""
+  },
+  {
+   "category": "kids",
+   "summary_en": "A children's event with music, food, and play.",
+   "summary_no": "En barnesvøk med musikk, lunsj og spiller.",
+   "summary_de": ""
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior dance for joyful dancers.",
+   "summary_no": "Seniordans for glade dansere.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Skyting event for all ages at Løten.",
+   "summary_no": "Skyting arrangement for alle aldergrupper i Løten.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with varied music categories.",
+   "summary_no": "Musikkbingo-koncert med ulike musikkkategorier.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with various music categories.",
+   "summary_no": "Musikkbingo-koncert med ulike musikkkategorier.",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions.",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurs med faglige tema.",
+   "summary_de": ""
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Free exhibition tour at new history center.",
+   "summary_no": "Fritt utstillingstur ved nye historiecenter.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Family-friendly adaptation of Charles Dickens' 'A Christmas Carol' at Teatersalen, Hamar.",
+   "summary_no": "Familievennlig utgave av Charles Dickens' 'En julefortelling' på Teatersalen, Hamar.",
+   "summary_de": ""
+  },
+  {
+   "category": "other",
+   "summary_en": "Tour group at Finsal on Saturday at 11 AM",
+   "summary_no": "Turgruppe på Finsal på lørdag kl. 11.00",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open evening at Dalamakers makerspace for exploring facilities.",
+   "summary_no": "Offentlig kveld på Dalamakers verksted for å utforske faciliteter.",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers for all to see and test.",
+   "summary_no": "Åpen makerspacesnitt ved Dalamakers for alle til å se og teste.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Magical outdoor theater production of 'Snekker Andersen and Julenissen'.",
+   "summary_no": "Magisk utendørs teaterproduksjon av 'Snekker Andersen og Julenissen'.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "LILJA performs at Hamar Jazzklubb with a jazz band.",
+   "summary_no": "LILJA spiser på Hamar Jazzklubb med en jazzband.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Hiking race in Teatersalen",
+   "summary_no": "Håndbokskjøring i Teatersalen",
+   "summary_de": ""
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Social meeting and activities at Møteplassen in Vang.",
+   "summary_no": "Social møte og aktiviteter på Møteplassen i Vang.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Cathrine Kielland's play about her grandmother's influence on her.",
+   "summary_no": "Cathrine Kiellands spil om sin morans innflytelse på henne.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Family-friendly adaptation of Charles Dickens' 'A Christmas Carol'",
+   "summary_no": "Familievennlig utgave av Charles Dickens' 'En julefortelling'",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "Yin yoga course for stress reduction and relaxation",
+   "summary_no": "Yin yoga kurs for stress redusering og rystelse",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free conditioning and strength training session for adults.",
+   "summary_no": "Fritt kondisjonstrening og styrketreningssessjon for voksne.",
+   "summary_de": ""
+  },
+  {
+   "category": "kids",
+   "summary_en": "A children's activity with music and meal for 6-18 month olds and their parents.",
+   "summary_no": "En barnaktivitet med musikk og lunsj for barn i alderen 6-18 måneder og deres mor og paa",
+   "summary_de": ""
+  },
+  {
+   "category": "talk",
+   "summary_en": "Morten Andersen talks about urinary incontinence for men",
+   "summary_no": "Morten Andersen snakker om urinlekkasje for menn",
+   "summary_de": ""
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior dance for older dancers who enjoy old songs.",
+   "summary_no": "Seniordans for eldre som liker gamle sangene.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free air gun shooting for adults and children over 6 years old.",
+   "summary_no": "Frit skyting av luftgevær for voksne og børn over 6 år.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with various music categories and quizzes.",
+   "summary_no": "Musikkbingo-koncert med ulike musikkkategorier og spill.",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurser med faglige tema",
+   "summary_de": ""
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Free exhibition at new history center.",
+   "summary_no": "Fritt utstallning i nye historiecenter.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Family-friendly production of Charles Dickens' 'A Christmas Carol'.",
+   "summary_no": "Familievennlig utstilling av Charles Dickens' 'En julefortelling'.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Atle Pettersen Christmas concert at Storhamar church",
+   "summary_no": "Atle Pettersen julekonsert ved Storhamar kirke",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Tour group at Finsal on weekdays at 11 AM",
+   "summary_no": "Turgruppe på Finsal på mandager klokka 11.00",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers.",
+   "summary_no": "Åpen makerspacesnutt ved Dalamakers.",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers.",
+   "summary_no": "Åpen verkstedsted ved Dalamakers.",
+   "summary_de": ""
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event with various tools and equipment.",
+   "summary_no": "Åpen makerspacesevening med forskjellige verktøy og verktøy.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Free lunch and coffee on Thursdays at Moelv Frivilligsentral.",
+   "summary_no": "Fritår og kaffe gratis torsdager på Moelv Frivilligsentral.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Urpremiere of Markens grøde at Teater Innlandet",
+   "summary_no": "Urpremiere av Markens grøde på Teater Innlandet",
+   "summary_de": ""
+  },
+  {
+   "category": "course",
+   "summary_en": "Family history research at the library",
+   "summary_no": "Familiehistorieforskningskurs på biblioteket",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Dinner and activities at Prøysenhuset",
+   "summary_no": "Diner og aktiviteter på Prøysenhuset",
+   "summary_de": ""
+  },
+  {
+   "category": "kids",
+   "summary_en": "Free children's singing event at church with activities and refreshments.",
+   "summary_no": "Fritt barnesangaktivitet ved kirke med aktiviteter og friske varer.",
+   "summary_de": ""
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free strength and conditioning training for all ages in Brumunddal.",
+   "summary_no": "Fritt styrke- og kondisjonstrening for alle aldergrupper i Brumunddal.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Nils-Ingar Aadne's stand-up comedy show at Hamar kulturhus",
+   "summary_no": "Nils-Ingar Aadnes stand-up komedieshow ved Hamar kulturhus",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert with Lucky Ladies band",
+   "summary_no": "Julekonsert med Lucky Ladies band",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Traditional Norwegian røde vintersuppe served at Christmas event.",
+   "summary_no": "Tradisjonell norsk røde vintersuppe serveres på julvenstelling.",
+   "summary_de": ""
+  },
+  {
+   "category": "concert",
+   "summary_en": "Hagen Vinter concert with live string quartet and vocalists.",
+   "summary_no": "Hagen Vinter-koncert med livet strykekvartett og kanskter.",
+   "summary_de": ""
+  },
+  {
+   "category": "market",
+   "summary_en": "Christmas market with family activities and entertainment in Brumunddal",
+   "summary_no": "Julemarked med familieaktiviteter og entertainment i Brumunddal",
+   "summary_de": ""
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "An exhibition by three artists exploring nature and water forms.",
+   "summary_no": "En utstilling av tre kunstnere som utforsker naturen og vannformer.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Charles Dickens' Oliver Twist adaptation with eight actors and a lively cast.",
+   "summary_no": "Charles Dickens' Oliver Twist-adaptasjon med åtte aktører og en livlig kast.",
+   "summary_de": ""
+  },
+  {
+   "category": "market",
+   "summary_en": "Christmas market at Landhandleren in Gaupen",
+   "summary_no": "Julemarked hos Landhandleren i Gaupen",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig mat- og drakkareevenement i Moelv sentrum.",
+   "summary_de": ""
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Live music and light show at Basarbygningen in Hamar during Advent.",
+   "summary_no": "Livemusikk og lysshow på Basarbygningen i Hamar i Advent.",
+   "summary_de": ""
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's Christmas production of Charles Dickens' 'A Christmas Carol'.",
+   "summary_no": "Hammer Teaters juleproduksjon av Charles Dickens 'En julefortelling'.",
+   "summary_de": "Hammer Teaters Weihnachtsproduktion von Charles Dickens 'A Christmas Carol'."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Amy Belle live concert at Turids Pub in Brumunddal.",
+   "summary_no": "Amy Belle live-koncert på Turids Pub i Brumunddal.",
+   "summary_de": "Amy Belle Live-Konzer am Turids Pub in Brumunddal."
+  },
+  {
+   "category": "other",
+   "summary_en": "Tour group at Finsal on market day at 11 AM.",
+   "summary_no": "Turgruppe på Finsal på markedsdagen kl. 11.00.",
+   "summary_de": "Tourgruppe bei Finsal am Markttag um 11 Uhr."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal.",
+   "summary_no": "Offentlig makerspacesnakk ved Dalamakers i Brumunddal.",
+   "summary_de": "Offener Maker-Spaceabend an Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen verkstedsted ved Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Treffen bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted i Dalamakers i Brumunddal",
+   "summary_de": "Öffentlicher Makerstandort bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Free lunch and coffee on Thursdays at Strikkekafè.",
+   "summary_no": "Fritår og kaffe gratis torsdager på Strikkekafè.",
+   "summary_de": "Freies Essen und Kaffee am Donnerstag bei Strikkekafè."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Senior concert at Brumunddal library",
+   "summary_no": "Seniorskård på Brumunddal-bibliotek",
+   "summary_de": "Konzert für Senioren im Brumunddal-Bibliothek"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Gaming and board games for young people at library",
+   "summary_no": "Gaming og bordspill for ungdom i biblioteket",
+   "summary_de": "Gaming und Brettspiele für junge Menschen im Bibliothek"
+  },
+  {
+   "category": "course",
+   "summary_en": "Yin yoga course for stress reduction and relaxation.",
+   "summary_no": "Yin yoga kurs for stressredusering og rystelse.",
+   "summary_de": "Yin Yoga-Kurs für Stressreduzierung und Entspannung."
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Soroptimist meeting to mark Orange Day and raise awareness of violence against women",
+   "summary_no": "Soroptimist-meeting for å markere Oransje-dagen og opplevelse av vold mot kvinner",
+   "summary_de": "Soroptimist-Meeting zur Markierung der Orangentage und Kampagnen gegen Frauenvergewaltigung"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "A festive jolly hour at Alf Prøysen's childhood home with music, stories, and traditions.",
+   "summary_no": "En festlig juletid ved Alf Prøysens barnhus med musikk, historier og tradisjoner.",
+   "summary_de": "Ein feierlicher Juleabend bei Alf Prøysens Kindheitshaus mit Musik, Geschichten und Traditionen."
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity",
+   "summary_no": "Målgruppe: Personer som har eller har hatt kreft og som ønsker å komme i bedre form sammen med andre",
+   "summary_de": "Krebserkräftigen Fitnesskurs mit körperlicher Aktivität"
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Målgruppe: Personer som har eller har hatt kreft og som ønsker å komme i bedre form sammen med andre",
+   "summary_de": "Krebsüberlebner-Fitnesskurs mit körperliche Aktivitätszusammenhalen"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Exhibition showcases portraits of 50 Hamar residents by photographer Arnfinn Johnsen.",
+   "summary_no": "Utstilling presenterer portrette av 50 Hamar-innbyggere av fotografer Arnfinn Johnsen.",
+   "summary_de": "Ausstellung zeigt Porträts von 50 Hamar-Bewohnern von Fotograf Arnfinn Johnsen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Janove's concert to celebrate 10 years of solo career.",
+   "summary_no": "Janoves koncert for å krysse 10 år av solokarrieren.",
+   "summary_de": "Janoves Konzert zum 10. Jubiläum seiner Solo-Karriere."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole",
+   "summary_no": "Volleyball for seniorer på Børstad Ungdomsskole",
+   "summary_de": "Volleyball für Senioren an Børstad Ungdomsskole"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas-themed fun and activities at Prøysenhuset for the whole family.",
+   "summary_no": "Kjøttetidsaktiviteter og aktiviteter for hele familien på Prøysenhuset.",
+   "summary_de": "Kjøttetidsaktivitäten und Familienaktivitäten im Prøysenhuset."
+  },
+  {
+   "category": "kids",
+   "summary_en": "Family-friendly event at Jernbanemuseet with puzzles, games, and historical exploration for children.",
+   "summary_no": "Familievenstur på Jernbanemuseet med spørsmål, spil og historisk utforskning for barn.",
+   "summary_de": "Familienfreundliche Veranstaltung an der Jernbanemuseet mit Rätsel, Spielen und historischen Entdeckungen für Kinder."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "An exhibition by three artists exploring nature and water forms.",
+   "summary_no": "En utstilling av tre kvaerter som utforsker naturen og vannformene.",
+   "summary_de": "Eine Ausstellung von drei Künstlern, die sich mit Naturformen und Wassernformationen beschäftigen."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Fragmenter from underworld in a VR art exhibition",
+   "summary_no": "Fragmenter fra underverdenen i en VR kunstutstilling",
+   "summary_de": "Fragmente aus der Unterwelt in einer VR-Kunstausstellung"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert in Furnes Church",
+   "summary_no": "Kjølvorskonsert i Furnes kirke",
+   "summary_de": "Weihnachtskonzert in der Furnes Kirche"
+  },
+  {
+   "category": "sports",
+   "summary_en": "3-day ball event at Brøtheim venue",
+   "summary_no": "3-dagersball på Brøtheim-vennhold",
+   "summary_de": "3-Tage-Ballveranstaltung an Brøtheim-Ort"
+  },
+  {
+   "category": "market",
+   "summary_en": "Christmas market with local crafts and food at Hamar Husflidslag",
+   "summary_no": "Julemarked med lokale verksteder og mat på Hamar Husflidslag",
+   "summary_de": "Weihnachtsmarkt mit lokalen Werkstätten und Lebensmittel bei Hamar Husflidslag"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance about a forgotten Christmas in a small town.",
+   "summary_no": "Teaterforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theaterstreich über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Kongsvinger vs Lorenskog hockey game",
+   "summary_no": "Kongsvinger mot Lorenskog hockey-spill",
+   "summary_de": "Kongsvinger gegen Lorenskog Hockey-Spiel"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Lillehammer theatre performance at Maihaugsalen",
+   "summary_no": "Teaterperformans på Maihaugsalen i Lillehammer",
+   "summary_de": "Theatervorstellung in Maihaugsalen in Lillehammer"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Podcasters HARM & HEGSETH celebrate 10 years with audience.",
+   "summary_no": "Podcastere HARM & HEGSETH feste 10 år med publisert publisert.",
+   "summary_de": "Podcaster HARM & HEGSETH feiern 10 Jahre mit Publikum."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Kim Larsen tribute concert at Hamar Kulturhus",
+   "summary_no": "Kim Larsen-tribute-koncert på Hamar Kulturhus",
+   "summary_de": "Kim Larsen-Trivia-Konzert an Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Linda Eide concert at WIESE",
+   "summary_no": "Linda Eide-koncert på WIESE",
+   "summary_de": "Linda Eides Konzert an WIESE"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Sissels Jul - premiere at Søndre Land Kultursal",
+   "summary_no": "Sissels Jul - førpremiere på Søndre Land Kultursal",
+   "summary_de": "Sissels Jul - Vorpremiere am Søndre Land Kultursal"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theater event at Fyrverkeriet Kulturhus and Bibliotek",
+   "summary_no": "Theaterstedet på Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_de": "Theaterveranstaltung an Fyrverkeriet Kulturhus und Bibliotek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Christmas forgotten play at local theater",
+   "summary_no": "Skattejul-forslag på lokale teater",
+   "summary_de": "Weihnachtsforscher am lokalen Theater"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Riksteatret: Apestjernen at Otta Kulturhus",
+   "summary_no": "Riksteatret: Apestjernen på Otta Kulturhus",
+   "summary_de": "Riksteatret: Apestjernen an Otta Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Kveli Rånes Show at Tynset Kulturhus",
+   "summary_no": "Kveli Rånes Show på Tynset Kulturhus",
+   "summary_de": "Kveli Rånes Show an Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Open Scene concert at Fabrikken",
+   "summary_no": "Konsert på Åpen Scene ved Fabrikken",
+   "summary_de": "Konzert Open Scene in Fabrikken"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedikonsert ved Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Komikonzert an der Hamar Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers-show på Julemoro-arrangementet",
+   "summary_de": "Friserers-Show bei Julemoro-Arrangement"
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning perform at Hamar Teater.",
+   "summary_no": "SangKam og Jon Niklas Rønning spiser på Hamar Teater.",
+   "summary_de": "SangKam und Jon Niklas Rønning spielen am Hamar Teater."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at Gjøvik Kino og Scene",
+   "summary_no": "Kjønster på Gjøvik Kino og Scene",
+   "summary_de": "Live-Konzert an Gjøvik Kino und Scene"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Beitosprinten 2026 running event at Beitostølen Stadion.",
+   "summary_no": "Beitosprinten 2026 løpet på Beitostølen Stadion.",
+   "summary_de": "Beitosprinten 2026 Lauferevent an Beitostølen Stadion."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgotten Christmas in rural area.",
+   "summary_no": "Teatralisk show om forgått jul i landsby.",
+   "summary_de": "Theaterstück über vergessene Weihnacht in der Dörfer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjølslag koncert på WIESE",
+   "summary_de": "Weihnachtsbierkonkurrenz-Konzert an WIESE"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production at Tynset Kulturhus",
+   "summary_no": "Teaterproduksjon på Tynset Kulturhus",
+   "summary_de": "Theaterproduktion an Tynset Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event at Turid's Pub",
+   "summary_no": "Friserers show på Julemoro-eventet ved Turid's Pub",
+   "summary_de": "Friserers-Show bei Julemoro-Auftritt an Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Pønk på Kontoret Vol.2! at Hamar",
+   "summary_no": "Pønk på Kontoret Vol.2! i Hamar",
+   "summary_de": "Pønk auf dem Arbeitsplatz Vol.2! in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis and Calle's comedy show at Maihaugsalen",
+   "summary_no": "Ylvis og Calle's komedyshow på Maihaugsalen",
+   "summary_de": "Ylvis und Calle's Komikshow an Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE in Lillehammer.",
+   "summary_no": "Kjenteilsmusikk på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikshow an WIESE in Lillehammer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning at Hamar Teater",
+   "summary_no": "SangKam og Jon Niklas Rønning på Hamar Teater",
+   "summary_de": "SangKam und Jon Niklas Rønning am Hamar Teater"
+  },
+  {
+   "category": "other",
+   "summary_en": "TOM NILSEN & SWEETVATER concert at Tingvold",
+   "summary_no": "TOM NILSEN & SWEETVATER koncert på Tingvold",
+   "summary_de": "TOM NILSEN & SWEETVATER Konzert an der Tingvold"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Leprous concert at Hamar Kulturhus",
+   "summary_no": "Leprous-koncert på Hamar Kulturhus",
+   "summary_de": "Leprous-Konzert an Hamar Kulturhus"
+  },
+  {
+   "category": "market",
+   "summary_en": "Julemarket at Fabrikken in Lillehammer.",
+   "summary_no": "Julemarked på Fabrikken i Lillehammer.",
+   "summary_de": "Julesmarkt in Fabrikken in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teatreforestilling i Ringsaker for Jul.",
+   "summary_de": "Teatralische Vorstellung in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul-performance på lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Performance im lokalen"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theater performance about a forgotten Christmas in a small town.",
+   "summary_no": "Teaterforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theaterperformance über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Erik Harstad & So What perform at Moelv",
+   "summary_no": "Erik Harstad & So What spiser på Moelv",
+   "summary_de": "Erik Harstad & So What spielen in Moelv"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Gjøvik-Kampen 2026 cross-country skiing event",
+   "summary_no": "Gjøvik-Kampen 2026 skjåkespillarrute",
+   "summary_de": "Gjøvik-Kampen 2026 Skjåkespieldate"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's family-friendly Dickens adaptation",
+   "summary_no": "Hammer Teaters familievenstet Dickens-adaption",
+   "summary_de": "Hammer Teaters familienfreundliche Dickens-Aktualisierung"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Amy Belle live concert at Brumunddal pub",
+   "summary_no": "Amy Belle live-koncert på Brumunddal-pub",
+   "summary_de": "Amy Belle-Live-Konzert am Brumunddal-Pub"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Tur group at Finsal, meeting and coffee at venue.",
+   "summary_no": "Tur gruppe på Finsal, møte og kaffe på stedet.",
+   "summary_de": "Tourgruppe bei Finsal, Treffen und Kaffee am Veranstaltungsort."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal.",
+   "summary_no": "Offentlig makerspacesevening ved Dalamakers i Brumunddal.",
+   "summary_de": "Offener Maker-Space-Termine bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen verkstedsted på Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Event bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted i Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstand im Dalamakers in Brumunddal"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Free lunch and coffee on Thursdays at Moelv Frivilligsentral.",
+   "summary_no": "Fritår og kaffe gratis torsdager på Moelv Frivilligsentral.",
+   "summary_de": "Freies Essen und Kaffee donnerstags an Moelv Frivilligsentral."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Senior concert at Brumunddal library",
+   "summary_no": "Konsert i biblioteket i Brumunddal",
+   "summary_de": "Konzert im Bibliothek in Brumunddal"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Nintendo Switch and gaming at Løten folkebibliotek for young people.",
+   "summary_no": "Nintendo Switch og spill i Løten folkebibliotek for ungdom.",
+   "summary_de": "Nintendo Switch und Spielen im Løten Folkebibliothek für Jugendliche."
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Open meeting to mark Orange Day against violence against women",
+   "summary_no": "Løpemøte for å markere Oransje Dag mot vold mot kvinner",
+   "summary_de": "Offeneresammlung zur Markierung der Oransje-Tage gegen Frauenvergewaltigung"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "A festive jolly hour at Alf Prøysen's childhood home with music, stories, and traditions.",
+   "summary_no": "En festfull juletid ved Alf Prøysens barnheim med musikk, historier og tradisjoner.",
+   "summary_de": "Ein feierlicher Juleabend bei Alf Prøysens Kindheitshaus mit Musik, Geschichten und Traditionen."
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Kreftsurvivors fitnesskurs med fysisk aktivitetssessjoner",
+   "summary_de": "Krebsüberlebenden Fitnesskurs mit körperlicher Aktivitätsseminaren"
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions.",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurs med faglige tema.",
+   "summary_de": "Kreftsurvivors körperliche Aktivitätskurs mit fachlichen Themen."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Exhibition showcases portraits of 50 Hamar residents by photographer Arnfinn Johnsen.",
+   "summary_no": "Utstilling viser portrette av 50 hamarferdige personer av fotografer Arnfinn Johnsen.",
+   "summary_de": "Ausstellung zeigt Porträts von 50 Hamar-Bewohnern von Fotograf Arnfinn Johnsen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Janove's concert to celebrate 10 years of solo career.",
+   "summary_no": "Janoves koncert for å krysse 10 år av unngådelig karriere.",
+   "summary_de": "Janoves Konzert zum 10. Jubiläum seiner Solo-Karriere."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole",
+   "summary_no": "Volleyball for seniorer ved Børstad Ungdomsskole",
+   "summary_de": "Volleyball für Seniorinnen und Senioren bei Børstad Ungdomsschule"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas-themed activities at Prøysenhuset for the whole family.",
+   "summary_no": "Kjøttjuleaktiviteter for hele familien på Prøysenhuset.",
+   "summary_de": "Christkindsthemenatmengen für die ganze Familie bei Prøysenhuset."
+  },
+  {
+   "category": "kids",
+   "summary_en": "Family-friendly event at Jernbanemuseet with puzzles, games, and hands-on activities for children.",
+   "summary_no": "Familievenstur på Jernbanemuseet med spørsmål, spill og håndoversaktig arbeid for barn.",
+   "summary_de": "Familienfreundliche Veranstaltung an der Jernbanemuseet mit Rätsel, Spielen und Hände-an-Aktionen für Kinder."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "An exhibition by three textile artists exploring nature and water.",
+   "summary_no": "En utstilling av tre tekstilverkere som utforsker naturen og vann.",
+   "summary_de": "Eine Ausstellung von drei Textilkünstlern, die sich mit der Natur und dem Wasser beschäftigen."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Dime Gjorgjievski's VR artworks exploring inner worlds",
+   "summary_no": "Dime Gjorgjievski's VR-verk i utstillingen om innere verden",
+   "summary_de": "VR-Kunst von Dime Gjorgjievski in Ausstellung über innere Welten"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert in Furnes Church",
+   "summary_no": "Kjølvorskonsert i Furnes Kirke",
+   "summary_de": "Weihnachtskonzert in der Furnes Kirche"
+  },
+  {
+   "category": "sports",
+   "summary_en": "3-day ball event at Brøtheim",
+   "summary_no": "3-dagersball på Brøtheim",
+   "summary_de": "3-Tage-Sportveranstaltung bei Brøtheim"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theater event at Fyrverkeriet Kulturhus and Bibliotek",
+   "summary_no": "Theater-event på Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_de": "Theater-Auftritt an Fyrverkeriet Kulturhus und Bibliotek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgetting Christmas in a small town.",
+   "summary_no": "Teatralisk show om å glemme jul i en liten by.",
+   "summary_de": "Theaterstück über die Vergesslichkeit von Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Kveli Rånes Show at Tynset Kulturhus",
+   "summary_no": "Kveli Rånes Show på Tynset Kulturhus",
+   "summary_de": "Kveli Rånes Show bei Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Open Scene concert at Fabrikken",
+   "summary_no": "Konsert på Åpen Scene i Fabrikken",
+   "summary_de": "Open Scene Konzert in Fabrikken"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedikonsert ved Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Comedyshow am Hamar Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friser artists perform at Julemoro event",
+   "summary_no": "Friser artister utfører på Julemoro-eventet",
+   "summary_de": "Friser-Artisten geben Vorführung bei Julemoro-Auftritt"
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning perform at Hamar Teater",
+   "summary_no": "SangKam og Jon Niklas Rønning spiser på Hamar Teater",
+   "summary_de": "SangKam und Jon Niklas Rønning spielen am Hamar Teater"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Beitosprinten 2026 running event in Beitostølen",
+   "summary_no": "Beitosprinten 2026 løpet i Beitostølen",
+   "summary_de": "Beitosprinten 2026 Laufveranstaltung in Beitostølen"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "A Christmas play at a rural venue.",
+   "summary_no": "En julforestilling på et landsbygget.",
+   "summary_de": "Eine Weihnachtsvorstellung in einem ländlichen Raum."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjøttbry-battle koncert på WIESE",
+   "summary_de": "Christstollen-Beer-Wettbewerb Konzert an der WIESE"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Apestjernen at Tynset Kulturhus",
+   "summary_no": "Apestjernen på Tynset Kulturhus",
+   "summary_de": "Apestjernen an Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Pønk på Kontoret Vol.2! at Hamar",
+   "summary_no": "Pønk på Kontoret Vol.2! i Hamar",
+   "summary_de": "Pønk på Kontoret Vol.2! in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Maihaugsalen",
+   "summary_no": "Ylvis & Calle komedyshow på Maihaugsalen",
+   "summary_de": "Ylvis & Calle Comedy Show an Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE in Lillehammer.",
+   "summary_no": "Kjølvokken på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikshow an WIESE in Lillehammer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER concert at Tingvold",
+   "summary_no": "TOM NILSEN & SWEETVATER-koncert på Tingvold",
+   "summary_de": "TOM NILSEN & SWEETVATER-Konzert an der Tingvold"
+  },
+  {
+   "category": "market",
+   "summary_en": "Christmas market at Fabrikken in Lillehammer.",
+   "summary_no": "Julemarked på Fabrikken i Lillehammer.",
+   "summary_de": "Weihnachtsmarkt in Fabrikken in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker om jul.",
+   "summary_de": "Theateraufführung in Ringsaker zur Weihnacht."
+  },
+  {
+   "category": "other",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul performance ved lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Aufführung im lokalen Bibliothek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance about a forgotten Christmas in a small town.",
+   "summary_no": "Teaterforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theateraufführung über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Gjøvik-Kampen 2026 cross-country skiing event",
+   "summary_no": "Gjøvik-Kampen 2026 skjåkespillarrute",
+   "summary_de": "Gjøvik-Kampen 2026 Skicross-Runde"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Eliteserien football match in Fredrikstad",
+   "summary_no": "Eliteserien fotballkamp i Fredrikstad",
+   "summary_de": "Eliteserien Fußballspiel in Fredrikstad"
+  },
+  {
+   "category": "other",
+   "summary_en": "Julemerry-themed pub night with performers.",
+   "summary_no": "Julemerry-themed pubnatt med utfordringer.",
+   "summary_de": "Julemerry-themes Pubnacht mit Sonderspielen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute concert in Gjøvik",
+   "summary_no": "Elvis Presley-tributkonsert i Gjøvik",
+   "summary_de": "Elvis Presley-Tribut-Konzert in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "ISABEL SKOLMEN concert at Maihaugsalen",
+   "summary_no": "ISABEL SKOLMEN-koncert på Maihaugsalen",
+   "summary_de": "ISABEL SKOLMEN-Konzert an Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music concert at Scandic Scene in Hamar",
+   "summary_no": "Kjente live-musikkkonsert på Scandic Scene i Hamar",
+   "summary_de": "Live-Musikkonzert an Scandic Scene in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Hamar Kulturhus",
+   "summary_no": "Ylvis & Calle komedyshow på Hamar Kulturhus",
+   "summary_de": "Ylvis & Calle Comedyshow an der Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hadeland Kultursal",
+   "summary_no": "Valentourettes-koncert på Hadeland Kultursal",
+   "summary_de": "Valentourettes-Konzert an Hadeland Kultursal"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE in Lillehammer.",
+   "summary_no": "Kjente med musikk på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikshow an WIESE in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's family-friendly Dickens adaptation.",
+   "summary_no": "Hammer Teaters familievenstet Charles Dickens-adaption.",
+   "summary_de": "Hammer Teaters familienfreundliche Dickens-Aktualisierung."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Cultural House in December 2026.",
+   "summary_no": "Trio Mediæval spiller på Hamar kulturhus i desember 2026.",
+   "summary_de": "Trio Mediæval spielt im Hamar Kulturhaus im Dezember 2026."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal.",
+   "summary_no": "Offentlig makerspacessted ved Dalamakers i Brumunddal.",
+   "summary_de": "Offener Makerstätte-Event bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted på Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Space-Treffen bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesnutt ved Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerhausabend bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "talk",
+   "summary_en": "Talk about Elling character with Per Christian Ellefsen and Tom Stalsberg.",
+   "summary_no": "Konferanse om karakteren Elling med Per Christian Ellefsen og Tom Stalsberg.",
+   "summary_de": "Diskussion über den Charakter Elling mit Per Christian Ellefsen und Tom Stalsberg."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Senior tennis at Espern Aktivitetspark",
+   "summary_no": "Tennis for seniorer på Espern Aktivitetspark",
+   "summary_de": "Tennis für Senioren an Espern Aktivitetspark"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Library meeting with guest speakers",
+   "summary_no": "Library møte med gjesteforelesere",
+   "summary_de": "Library-Meeting mit Gästvorleser"
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior event on hearing aid care and service.",
+   "summary_no": "Senior evenement om høreapparatstjeneste og service.",
+   "summary_de": "Senior-Aufmachung zum Hörgerät und Dienstleistung."
+  },
+  {
+   "category": "course",
+   "summary_en": "Gammeldance and folkdance course for adults and youth",
+   "summary_no": "Kurs i gammeldans og folkedans for voksne og ungdom",
+   "summary_de": "Kurs in gammeldans und Volkstanz für Erwachsene und Jugendliche"
+  },
+  {
+   "category": "kids",
+   "summary_en": "Children's Christmas event at 2:30 PM.",
+   "summary_no": "Barnes julstedt kl 14:30.",
+   "summary_de": "Kinderfest am 14:30 Uhr."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Slomosa.",
+   "summary_no": "Kjørsang på Slomosa.",
+   "summary_de": "Live-Musikkonzert bei Slomosa."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with music quiz elements.",
+   "summary_no": "Musikkbingo-koncert med musikkspill-element.",
+   "summary_de": "Musikkbingo-Konzert mit Musikspielen-Elementen."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Exhibition showcases portraits of Hamar residents and locals.",
+   "summary_no": "Utstilling presenterer portrett av hamarferdige og lokalpersoner.",
+   "summary_de": "Ausstellung zeigt Porträts von Hamar-Bewohnern und Einheimern."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Kulturhus concert hall.",
+   "summary_no": "Trio Mediæval spiser på Hamar Kulturhus koncerthalle.",
+   "summary_de": "Trio Mediæval gibt Konzert in Hamar Kulturhus"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole",
+   "summary_no": "Volleyball for seniorer ved Børstad Ungdomsskole",
+   "summary_de": "Volleyball für Seniorinnen und Senioren an Børstad Ungdomsskole"
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM Nilsen & Sweetvater concert at Tingvold.",
+   "summary_no": "TOM Nilsen & Sweetvater koncert på Tingvold.",
+   "summary_de": "TOM Nilsen & Sweetvater Konzert an der Tingvold."
+  },
+  {
+   "category": "other",
+   "summary_en": "Monofon kick-off with slam poetry and Hannes Vertshus performance.",
+   "summary_no": "Monofon kick-off med slampoesi og Hannes Vertshus-performance.",
+   "summary_de": "Monofon Kick-Off mit Slam-Poesie und Hannes Vertshus-Performance."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Kjersti Sundland's installation exploring tree symbolism and mythology.",
+   "summary_no": "Kjersti Sundlands utstilling om symbolisme og mytologi rundt trær.",
+   "summary_de": "Installation Kjersti Sundland über symbolische und mythische Aspekte der Bäume."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bassjazz concert with Steens and Ellen Andrea Wang at Hamar Teater.",
+   "summary_no": "Bassjazz-koncert med Steens og Ellen Andrea Wang ved Hamar Teater.",
+   "summary_de": "Bassjazz-Konzert mit Steens und Ellen Andrea Wang bei Hamar Teater."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv, Norway.",
+   "summary_no": "Årlig fritidseventyr i Moelv, Norge.",
+   "summary_de": "Jährliches Ess- und Trinkevent in Moelv, Norwegen."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theater event at Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_no": "Theaterforedrag på Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_de": "Theaterveranstaltung an Fyrverkeriet Kulturhus und Bibliotek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgetting Christmas in a small town.",
+   "summary_no": "Teatralisk show om å glemme Jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Open Scene concert at Fabrikken in Lillehammer.",
+   "summary_no": "Konsert på Åpen Scene i Fabrikken i Lillehammer.",
+   "summary_de": "Konzert Open Scene in Fabrikken in Lillehammer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedyshow på Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Comedyshow am Hamar Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Julemerry-themed pub night with performers.",
+   "summary_no": "Julemerry-themed pubnatt med utfordrer.",
+   "summary_de": "Julemerry-themes Pubnacht mit Sonderspielen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning perform at Hamar Teater",
+   "summary_no": "SangKam og Jon Niklas Rønning spiser på Hamar Teater",
+   "summary_de": "SangKam und Jon Niklas Rønning geben einen Auftritt am Hamar Teater"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Beitosprinten 2026 running event in Beitostølen.",
+   "summary_no": "Beitosprinten 2026 løpet i Beitostølen.",
+   "summary_de": "Beitosprinten 2026 Lauferevent in Beitostølen."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas.",
+   "summary_no": "Teatrapresentasjon om en glømt jul.",
+   "summary_de": "Theaterstück über vergessenen Weihnachtszeit."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjøttbrybatt på WIESE på juletidet",
+   "summary_de": "Weihnachtsbierkämpf am WIESE"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers show på Julemoro-eventet",
+   "summary_de": "Friserers Show bei Julemoro-Auftritt"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar",
+   "summary_no": "Livemusikk-arrangement på Docile Kontor og Pub i Hamar",
+   "summary_de": "Live-Musikveranstaltung an Docile Kontor und Pub in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Maihaugsalen",
+   "summary_no": "Ylvis & Calle komedyshow på Maihaugsalen",
+   "summary_de": "Ylvis & Calle Comedy Show in Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at WIESE in Lillehammer.",
+   "summary_no": "Kjølvolls koncert på WIESE i Lillehammer.",
+   "summary_de": "Live-Konzert an der WIESE in Lillehammer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning perform at Hamar Teater.",
+   "summary_no": "SangKam og Jon Niklas Rønning spiser på Hamar Teater.",
+   "summary_de": "SangKam und Jon Niklas Rønning geben einen Auftritt am Hamar Teater."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Leprous concert at Hamar Kulturhus",
+   "summary_no": "Leprous-koncert på Hamar Kulturhus",
+   "summary_de": "Leprous-Konzert am Hamar Kulturhus"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterproduksjon i Ringsaker for jul.",
+   "summary_de": "Theateraufführung in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "other",
+   "summary_en": "Askeladdens jul performance at library",
+   "summary_no": "Askeladdens jul performance ved biblioteket",
+   "summary_de": "Askeladdens Jul-Performance im Bibliothek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatrorrelasjon om en glømt jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Gjøvik-Kampen 2026 cross-country skiing event",
+   "summary_no": "Gjøvik-Kampen 2026 skjåkespillarrute",
+   "summary_de": "Gjøvik-Kampen 2026 Skicross-Rennen"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Eliteserien soccer match in Fredrikstad",
+   "summary_no": "Eliteserien fotballkamp i Fredrikstad",
+   "summary_de": "Eliteserien Fußballspiel in Fredrikstad"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute show in Gjøvik",
+   "summary_no": "Elvis Presley-rettshow i Gjøvik",
+   "summary_de": "Elvis Presley-Abendshow in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Isabel Skolmen performs at Maihaugsalen.",
+   "summary_no": "Isabel Skolmen spiser på Maihaugsalen.",
+   "summary_de": "Isabel Skolmen spielt auf Maihaugsalen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music concert at Scandic Scene in Hamar",
+   "summary_no": "Kjente live-musikkkonsert på Scandic Scene i Hamar",
+   "summary_de": "Live-Musikkonzert am Scandic Scene in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Hamar Kulturhus",
+   "summary_no": "Ylvis & Calle komedyshow på Hamar Kulturhus",
+   "summary_de": "Ylvis & Calle Comedyshow am Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hadeland Kultursal",
+   "summary_no": "Konsert med Valentourettes på Hadeland Kultursal",
+   "summary_de": "Konzert mit Valentourettes bei Hadeland Kultursal"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar cultural house in December 2026.",
+   "summary_no": "Trio Mediæval spiller på Hamar kulturhus i desember 2026.",
+   "summary_de": "Trio Mediæval spielt im Hamar Kulturhaus im Dezember 2026."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal.",
+   "summary_no": "Åpen makerspacessted på Dalamakers i Brumunddal.",
+   "summary_de": "Offener Maker-Space-Treffen bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted i Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Space-Treffen bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesnakk ved Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Spaceabend an Dalamakers in Brumunddal"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Senior tennis at Espern Aktivitetspark",
+   "summary_no": "Tennis for seniorer på Espern Aktivitetspark",
+   "summary_de": "Tennis für Senioren an Espern Aktivitätenpark"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Library meeting with speakers",
+   "summary_no": "Library møte med talere",
+   "summary_de": "Library-Meeting mit Redner"
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior workshop on hearing aids and services.",
+   "summary_no": "Seniorskafet om høreapparater og tjenester.",
+   "summary_de": "Seniorworkshop über Gehörschädel und Dienstleistungen."
+  },
+  {
+   "category": "kids",
+   "summary_en": "Children's Christmas event with performance at 2:30 PM.",
+   "summary_no": "Klubbforløp med skolbarners jul med skuespill kl 14:30.",
+   "summary_de": "Kinderfest mit Vorstellung um 14:30 Uhr."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music at Festiviteten Bar & Scene.",
+   "summary_no": "Kjølvokkslive på Festiviteten Bar & Scene.",
+   "summary_de": "Live-Musik an Festiviteten Bar & Scene."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musikkbingo concert with varied music categories.",
+   "summary_no": "Musikkbingo-koncert med ulike musikkkategorier.",
+   "summary_de": "Musikkbingo-Konzert mit verschiedenen Musikkategorien."
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurs med faglige tema",
+   "summary_de": "Kreftsurvivors körperliche Aktivitätskurs mit fachlichen Themen"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Fotographer Arnfinn Johnsen's exhibition of portraits of Hamar residents",
+   "summary_no": "Fotograf Arnfinn Johnsen's utstilling av portrettene av Hamar-bor",
+   "summary_de": "Ausstellung von Fotograf Arnfinn Johnsen von Porträten von Hamar-Bewohnern"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Kulturhus concert hall.",
+   "summary_no": "Trio Mediæval spiser på Hamar Kulturhus koncerthus.",
+   "summary_de": "Trio Mediæval spielt am Hamar Kulturhus Konzerthaus."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole",
+   "summary_no": "Volleyball for seniorer ved Børstad Ungdomsskole",
+   "summary_de": "Volleyball für Senioren bei Børstad Ungdomsskole"
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER concert at Tingvold.",
+   "summary_no": "TOM NILSEN & SWEETVATER koncert på Tingvold.",
+   "summary_de": "TOM NILSEN & SWEETVATER Konzert an der Tingvold."
+  },
+  {
+   "category": "other",
+   "summary_en": "Monofon kick-off event with poetry slam and cabaret performance.",
+   "summary_no": "Monofon kick-off-event med poesislam og kabarettperformance.",
+   "summary_de": "Kick-Off-Einladung für Monofon mit Poesieslam und Kabarettvorstellung."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Dime Gjorgjievski's VR artworks explore inner worlds",
+   "summary_no": "Dime Gjorgjievski's VR-verk utforsker innere verden",
+   "summary_de": "VR-Kunst von Dime Gjorgjievski untersucht innere Welten"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Kjersti Sundland's installation exploring tree symbolism",
+   "summary_no": "Kjersti Sundland's utstilling om treetegn som Sundland undersøker",
+   "summary_de": "Kjersti Sundlands Installation über das Treeträger"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bassjazz concert with Steens and Ellen Andrea",
+   "summary_no": "Bassjazz-koncert med Steens og Ellen Andrea",
+   "summary_de": "Bassjazz-Konzert mit Steens und Ellen Andrea"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig fritids- og handelsevent utført i Moelv sentrum.",
+   "summary_de": "Jährliches Ess- und Trinkevent im Moelv-Kernbereich."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theater event at Fyrverkeriet Kulturhus and Bibliotek",
+   "summary_no": "Theaterforedrag på Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_de": "Theaterveranstaltung an Fyrverkeriet Kulturhus und Bibliotek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgetting Christmas in a small town.",
+   "summary_no": "Teatralisk show om å glemme jul i et småby.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Riksteatret: Apestjernen at Otta Kulturhus",
+   "summary_no": "Riksteatret: Apestjernen ved Otta Kulturhus",
+   "summary_de": "Riksteatret: Apestjernen an Otta Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedikonsert på Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Komikonzert an Hamar Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemerry event",
+   "summary_no": "Friserers show på Julemerry-eventet",
+   "summary_de": "Friserers Show bei Julemerry-Aktion"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert in Gjøvik Kino og Scene",
+   "summary_no": "Kjønster i Gjøvik Kino og Scene",
+   "summary_de": "Live-Konzert in Gjøvik Kino und Scene"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatrappresentation om en glømt jul i et liten by.",
+   "summary_de": "Theaterproduktion über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjøttbrybatt på WIESE på juletidet",
+   "summary_de": "Weihnachtsbierkonkurrenz an WIESE"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event at Turid's Pub",
+   "summary_no": "Friserers-show på Julemoro-arrangementet på Turid's Pub",
+   "summary_de": "Friserer-Show bei Julemoro-Arrangement am Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music at Pønk på Kontoret Vol.2!",
+   "summary_no": "Kjente live-musikk på Pønk på Kontoret Vol.2!",
+   "summary_de": "Live-Musik bei Pønk auf dem Büro Vol.2!"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE in Lillehammer.",
+   "summary_no": "Kjølvokken på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikshow an der WIESE in Lillehammer."
+  },
+  {
+   "category": "concert",
+   "summary_en": "SangKam and Jon Niklas Rønning perform at Hamar Teater",
+   "summary_no": "SangKam og Jon Niklas Rønning spiser på Hamar Teater",
+   "summary_de": "SangKam und Jon Niklas Rønning geben am Hamar Teater ein Konzert"
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER concert at Tingvold",
+   "summary_no": "TOM NILSEN & SWEETVATER-koncert på Tingvold",
+   "summary_de": "TOM NILSEN & SWEETVATER-Konzert in Tingvold"
+  },
+  {
+   "category": "market",
+   "summary_en": "Julemarket at Fabrikken in Lillehammer.",
+   "summary_no": "Julemarked på Fabrikken i Lillehammer.",
+   "summary_de": "Julemarkt in Fabrikken in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul perfomansjon ved lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Aufführung im lokalen Bibliothek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker for jul.",
+   "summary_de": "Theateraufführung in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Gjøvik-Kampen 2026 cross-country skiing competition",
+   "summary_no": "Gjøvik-Kampen 2026 skjåkespill",
+   "summary_de": "Gjøvik-Kampen 2026 Skicross-Wettbewerb"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers show på Julemoro-eventet",
+   "summary_de": "Friserer-Show bei Julemoro-Auftritt"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute show in Gjøvik",
+   "summary_no": "Elvis Presley-tribute-show i Gjøvik",
+   "summary_de": "Elvis Presley-Tributenshow in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Scandic Scene in Hamar.",
+   "summary_no": "Kjente live-musikkperformance på Scandic Scene i Hamar.",
+   "summary_de": "Live-Musikshow am Scandic Scene in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Hamar Kulturhus",
+   "summary_no": "Ylvis & Calle komedyshow på Hamar Kulturhus",
+   "summary_de": "Ylvis & Calle Comedyshow in Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hadeland Kultursal",
+   "summary_no": "Valentourettes-konsert på Hadeland Kultursal",
+   "summary_de": "Valentourettes-Konzert an Hadeland Kultursal"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's adaptation of Charles Dickens' 'A Christmas Carol'",
+   "summary_no": "Hammer Teaters adaptasjon av Charles Dickens' 'En julefortelling'",
+   "summary_de": "Hammer Teaters Adaptation von Charles Dickens' 'A Christmas Carol'"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Cultural House in December 2026.",
+   "summary_no": "Trio Mediæval spiller på Hamar kulturhus i desember 2026.",
+   "summary_de": "Trio Mediæval spielt im Hamar-Kulturhaus im Dezember 2026."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal.",
+   "summary_no": "Åpen makerspacesarrangement på Dalamakers i Brumunddal.",
+   "summary_de": "Offener Maker-Saalbesuch bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted på Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Event bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Library meeting with speakers",
+   "summary_no": "Samfunnsmøte på biblioteket med talere",
+   "summary_de": "Meeting im Bibliothek mit Sprecher"
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior-friendly coffee and hearing aid service",
+   "summary_no": "Seniorsfrie kaffe og høreapparatstjeneste",
+   "summary_de": "Senior-friendly Kaffee und Gehörschuhdienst"
+  },
+  {
+   "category": "kids",
+   "summary_en": "Children's Christmas event at 2:30 PM.",
+   "summary_no": "Klubb for barn på 14:30.",
+   "summary_de": "Kinderfest um 14:30 Uhr."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music at Festiviteten Bar & Scene.",
+   "summary_no": "Kjølvokkslive på Festiviteten Bar & Scene.",
+   "summary_de": "Live-Musik am Festiviteten Bar & Scene."
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Målgruppe: Personer som har eller har hatt kreft og som ønsker å komme i bedre form sammen med andre",
+   "summary_de": "Krebserkräftigen Fitnesskurs mit körperliche Aktivitäten"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Exhibition showcases portraits of 50 Hamar residents by photographer Arnfinn Johnsen",
+   "summary_no": "Utstilling viser portrettene av 50 hamarferdige personer av fotografer Arnfinn Johnsen",
+   "summary_de": "Ausstellung zeigt Porträts von 50 Hamar-Bewohnern von Fotograf Arnfinn Johnsen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Kulturhus concert hall.",
+   "summary_no": "Trio Mediæval spiser på Hamar Kulturhus koncerthalle.",
+   "summary_de": "Trio Mediæval spielt im Hamar Kulturhus Konzertsaal."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole",
+   "summary_no": "Volleyball for seniorer på Børstad Ungdomsskole",
+   "summary_de": "Volleyball für Seniorene bei Børstad Ungdomsskole"
+  },
+  {
+   "category": "other",
+   "summary_en": "Monofon kick-off event with poetry slam and cabaret performance.",
+   "summary_no": "Monofon kick-off-event med poesi-slam og kabarettperformance.",
+   "summary_de": "Monofon Kick-Off-Einladung mit Poetenslam und Kabarettperformance."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Fragmenter from underworld in virtual reality art exhibition",
+   "summary_no": "Fragmenter fra underverdenen i virtual realitetskunstutstilling",
+   "summary_de": "Fragmente aus der Unterwelt in einer VR-Kunstausstellung"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Kjersti Sundland's installation exploring tree symbolism and mythology.",
+   "summary_no": "Kjersti Sundlands utstilling om symbolisme og mytologi rundt trær.",
+   "summary_de": "Installation von Kjersti Sundland zum Thema Baumsymbolik und Mythologie."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig fritidsevent på Moelv sentrum.",
+   "summary_de": "Jährliches Ess- und Trinkevent im Moelv-Kernbereich."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Kveli Rånes Show at Tynset Kulturhus",
+   "summary_no": "Kveli Rånes Show på Tynset Kulturhus",
+   "summary_de": "Kveli Rånes Show am Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Open Scene concert at Fabrikken",
+   "summary_no": "Konsert på Åpen Scene på Fabrikken",
+   "summary_de": "Open Scene Konzert an Fabrikken"
+  },
+  {
+   "category": "other",
+   "summary_en": "Julemerry-themed pub night with entertainers.",
+   "summary_no": "Julemerry-themed pubnatt med entertainere.",
+   "summary_de": "Julemerry-themesierte Pubnacht mit Unterhaltung."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert in Gjøvik",
+   "summary_no": "Kjøntrusslive i Gjøvik",
+   "summary_de": "Live-Konzert in Gjøvik"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Beitosprinten 2026 running event in Beitostølen.",
+   "summary_no": "Beitosprinten 2026 løpet i Beitostølen.",
+   "summary_de": "Beitosprinten 2026 Laufveranstaltung in Beitostølen."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgotten Christmas in rural area.",
+   "summary_no": "Teatralisk show om forgått juledagen i landsby.",
+   "summary_de": "Theaterstück über vergessene Weihnachtstage in der Landgemeinde."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjølslag koncert på WIESE",
+   "summary_de": "Weihnachtsbierkamp Konzert an WIESE"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Apestjernen play at Tynset Kulturhus",
+   "summary_no": "Apestjernen spill på Tynset Kulturhus",
+   "summary_de": "Apestjernen im Tynset Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friser and clown show at Turid's Pub for Christmas.",
+   "summary_no": "Friser og skumnisser på Turid's Pub for juletid.",
+   "summary_de": "Friser und Clownshow bei Turid's Pub für Weihnachten."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar.",
+   "summary_no": "Kjenteles musikkkonsert på Docile Kontor og Pub i Hamar.",
+   "summary_de": "Ein Live-Musikkonzert bei Docile Kontor und Pub in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Maihaugsalen",
+   "summary_no": "Ylvis & Calle komedyshow på Maihaugsalen",
+   "summary_de": "Ylvis & Calle Comedyshow in Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at WIESE in Lillehammer",
+   "summary_no": "Kjørsang på WIESE i Lillehammer",
+   "summary_de": "Live-Song am WIESE in Lillehammer"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker om jul.",
+   "summary_de": "Teateraufführung in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul perfomansjon på lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Aufführung im lokalen Bibliothek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatrappresentation om en glømt jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer kleinen Stadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Erik Harstad & So What concert in Moelv",
+   "summary_no": "Erik Harstad & So What koncert i Moelv",
+   "summary_de": "Erik Harstad & So What Konzert in Moelv"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute concert in Gjøvik",
+   "summary_no": "Elvis Presley-tributkonsert i Gjøvik",
+   "summary_de": "Elvis Presley-Tributkonzert in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Isabel Skolmen performs at Maihaugsalen.",
+   "summary_no": "Isabel Skolmen spiser på Maihaugsalen.",
+   "summary_de": "Isabel Skolmen gibt am Maihaugsalen Konzert."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Scandic Scene in Hamar",
+   "summary_no": "Kjente live-musikk på Scandic Scene i Hamar",
+   "summary_de": "Live-Musikvorstellung am Scandic Scene in Hamar"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Family-friendly Dickens' Christmas tale at Hamar Teater",
+   "summary_no": "Familievenstret Dickens' julfortelling på Hamar Teater",
+   "summary_de": "Familienfreundliche Dickens' Weihnachtsstory bei Hamar Teater"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal.",
+   "summary_no": "Åpen verkstedstedet i Dalamakers i Brumunddal.",
+   "summary_de": "Offener Makerstandort bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted i Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Saal an Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal.",
+   "summary_no": "Åpen makerspacesnitt ved Dalamakers i Brumunddal.",
+   "summary_de": "Offener Maker-Spaceabend bei Dalamakers in Brumunddal."
+  },
+  {
+   "category": "talk",
+   "summary_en": "Talk about Elling character with Per Christian Ellefsen and Tom Stalsberg.",
+   "summary_no": "Slås om karakteren Elling med Per Christian Ellefsen og Tom Stalsberg.",
+   "summary_de": "Diskutiert Elling-Karakter mit Per Christian Ellefsen und Tom Stalsberg."
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Library meeting with speakers",
+   "summary_no": "Library møte med talere",
+   "summary_de": "Bibliotheksmitt mit Sprecher"
+  },
+  {
+   "category": "senior",
+   "summary_en": "Senior workshop on hearing aids and services.",
+   "summary_no": "Seniorskafet om høreapparater og tjenester.",
+   "summary_de": "Seniorworkshop über Gehörspeicher und Dienstleistungen."
+  },
+  {
+   "category": "course",
+   "summary_en": "Gammeldance and folkdance course for adults and youth",
+   "summary_no": "Kurs i gammeldans og folkedans for voksne og ungdom",
+   "summary_de": "Kurs in gammeldans und Folkedans für Erwachsene und Jugendliche"
+  },
+  {
+   "category": "kids",
+   "summary_en": "Children's Christmas event with performance at 2:30 PM.",
+   "summary_no": "Barnes jul-event med forestilling kl 14:30.",
+   "summary_de": "Kinderfest mit Vorstellung um 14:30 Uhr."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music at Festiviteten Bar & Scene.",
+   "summary_no": "Kjente live-musikk på Festiviteten Bar & Scene.",
+   "summary_de": "Live-Musik bei Festiviteten Bar & Scene."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Exhibition featuring portraits of 50 Hamar residents by photographer Arnfinn Johnsen.",
+   "summary_no": "Utstilling med portrettene av 50 Hamar-innbyggere av fotografer Arnfinn Johnsen.",
+   "summary_de": "Ausstellung mit Porträts von 50 Hamar-Bewohnern von Fotograf Arnfinn Johnsen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Trio Mediæval performs at Hamar Kulturhus concert hall.",
+   "summary_no": "Trio Mediæval spiser på Hamar Kulturhus koncerthalle.",
+   "summary_de": "Trio Mediæval gibt Konzert in Hamar Kulturhus."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Volleyball for seniors at Børstad Ungdomsskole.",
+   "summary_no": "Volleyball for seniorer på Børstad Ungdomsskole.",
+   "summary_de": "Volleyball für Senioren bei Børstad Ungdomsskole."
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER live music at Tingvold.",
+   "summary_no": "TOM NILSEN & SWEETVATER live musikk på Tingvold.",
+   "summary_de": "TOM NILSEN & SWEETVATER Live-Musik am Tingvold."
+  },
+  {
+   "category": "other",
+   "summary_en": "Monofon kick-off with poetry slam and cabaret performance.",
+   "summary_no": "Monofon kick-off med poesieslam og cabaretperformance.",
+   "summary_de": "Monofon Kick-Off mit Poesieslam und Cabaretvorstellung."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Dime Gjorgjievski's VR artworks exploring inner worlds",
+   "summary_no": "Dime Gjorgjievski's VR-verk i utstillingen utforsker indre verden",
+   "summary_de": "VR-Kunst von Dime Gjorgjievski in Ausstellung: Unterwelten erforschen"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Kjersti Sundland's installation exploring tree symbolism and mythology.",
+   "summary_no": "Kjersti Sundlands utstilling om symbolisme og mytologi rundt trær.",
+   "summary_de": "Installation von Kjersti Sundland über die Symbolik und Mythen um Bäume."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig mat- og drakkarsevent i Moelv sentrum.",
+   "summary_de": "Jährliches Ess- und Trinkevent im Moelv-Kern"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatrorproduksjon om en glømt jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer kleinen Stadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Open Scene concert at Fabrikken in Lillehammer",
+   "summary_no": "Konsert på Åpen Scene i Fabrikken i Lillehammer",
+   "summary_de": "Konzert Open Scene in Fabrikken in Lillehammer"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedikonsert på Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Comedyshow an Hamar Kulturhus"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Beitosprinten 2026 running event in Beitostølen.",
+   "summary_no": "Beitosprinten 2026 løpende arrangement i Beitostølen.",
+   "summary_de": "Beitosprinten 2026 Lauferevent in Beitostølen."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatralic show about forgetting Christmas in a small town.",
+   "summary_no": "Teatralisk show om å glømme om Advent i en liten by.",
+   "summary_de": "Theaterstück über die Verwahrlosung des Weihnachtsfestes in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjølvarebatt hull på WIESE",
+   "summary_de": "Weihnachtsbierkamp Konzert an WIESE"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event at Turid's Pub",
+   "summary_no": "Friserers show på Julemoro-foredraget på Turid's Pub",
+   "summary_de": "Friserer-Show bei Julemoro-Auftritt an Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar",
+   "summary_no": "Livemusikk-arrangement på Docile Kontor og Pub i Hamar",
+   "summary_de": "Livesongwettbewerb an Docile Kontor und Pub in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Maihaugsalen",
+   "summary_no": "Ylvis & Calle komedi-show på Maihaugsalen",
+   "summary_de": "Ylvis & Calle Comedy Show in Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER concert at Tingvold",
+   "summary_no": "TOM NILSEN & SWEETVATER-koncert på Tingvold",
+   "summary_de": "TOM NILSEN & SWEETVATER-Konzert an Tingvold"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatreforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "A Christmas play at a rural setting.",
+   "summary_no": "En julforestilling på et landsbysetting.",
+   "summary_de": "Ein Weihnachtsstimmung auf einem ländlichen Ort."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Erik Harstad & So What perform at Moelv.",
+   "summary_no": "Erik Harstad & So What spiser på Moelv.",
+   "summary_de": "Erik Harstad & So What spielen in Moelv."
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event at Turid's Pub",
+   "summary_no": "Friserers show på Julemoro-arrangementet på Turid's Pub",
+   "summary_de": "Friserers-Show bei Julemoro-Arrangement an Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute show in Gjøvik",
+   "summary_no": "Elvis Presley-rettshow i Gjøvik",
+   "summary_de": "Elvis Presley-Abend in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Scandic Scene in Hamar.",
+   "summary_no": "Kjørselspill med live musikk i Scandic Scene i Hamar.",
+   "summary_de": "Live-Musikshow am Scandic Scene in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE.",
+   "summary_no": "Kjente live-musikk på WIESE.",
+   "summary_de": "Live-Musikshow an WIESE."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's Christmas production of Charles Dickens's 'A Christmas Carol'.",
+   "summary_no": "Hammer Teaters juleproduksjon av Charles Dickens 'En julefortelling'.",
+   "summary_de": "Hammer Teater's Weihnachtsproduktion von Charles Dickens 'A Christmas Carol'."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Zinzino national event in Norway 2027 concert and dinner",
+   "summary_no": "Zinzino nasjonalt evenemang i Norge 2027 koncert og middag",
+   "summary_de": "Zinzino-National-Auftritt in Norwegen 2027 Konzert und Dinner"
+  },
+  {
+   "category": "other",
+   "summary_en": "Tour group at Finsal on Saturday at 11 AM.",
+   "summary_no": "Turgruppe på Finsal på lørdag kl. 11.00.",
+   "summary_de": "Tourgruppe bei Finsal am Samstag um 11:00 Uhr."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesnutt i Dalamakers i Brumunddal",
+   "summary_de": "Öffentliche Werkstattnacht bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesevening på Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerhausabend bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Men's meeting for good conversations and food in Hamar",
+   "summary_no": "Menns møte for gode samtaler og mat i Hamar",
+   "summary_de": "Männerabend für gute Gespräche und Essen in Hamar"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Tirsdag meetings at Hamar Husflidslag venue",
+   "summary_no": "Tirsdagsmøter på Hamar Husflidslag-vennholdet",
+   "summary_de": "Tirschmitt am Hamar Husflidslag-Ort"
+  },
+  {
+   "category": "religious",
+   "summary_en": "Morning service with evening service.",
+   "summary_no": "Morgenmesse med nattmesse.",
+   "summary_de": "Morgenservice mit Nachtservice."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Danse event at Vestibyen in Løten",
+   "summary_no": "Danseevenet på Vestibyen i Løten",
+   "summary_de": "Dance-Event an der Vestibüre in Løten"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Espa and Tangen Musikkorps concert",
+   "summary_no": "Kjeldsrudenga 15: Espa og Tangen Musikkorps koncert",
+   "summary_de": "Konzert von Espa und Tangen Musikkorps"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Big Easy Band performance at Klubbscene in Hamar.",
+   "summary_no": "Big Easy Band-spill ved Klubbscene i Hamar.",
+   "summary_de": "Big Easy Band-Spiel an der Klubbscene in Hamar."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Skyting group in Løten on Fridays in winter.",
+   "summary_no": "Skyting gruppe i Løten på fredagkerner i vinter.",
+   "summary_de": "Skytinggruppe in Løten am Freitag in Winter."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Ibsen's Peer Gynt staged in a surreal Hamar theater",
+   "summary_no": "Ibsens Peer Gynt staged i en surrealistisk Hamar-teater",
+   "summary_de": "Ibsens Peer Gynt im surrealischen Hamar-Theater"
+  },
+  {
+   "category": "market",
+   "summary_en": "Historical market with local food and crafts in Røros.",
+   "summary_no": "Historisk marked med lokal mat og håndverk i Røros.",
+   "summary_de": "Historisches Markthaus mit lokalem Essen und Handwerk in Røros."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Traditional Norwegian hot soup and Christmas-inspired dinner at Fru G's juleaapning.",
+   "summary_no": "Tradisjonell norsk røde vintersuppe og julens inspirert middag hos Fru G.",
+   "summary_de": "Traditionelle norwegische Röte-Wintersuppe und Christstollen inspirierte Mahl bei Fru G."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Afternoon tea with sandwiches, scones, and drinks at Puttimunn AS.",
+   "summary_no": "En aftensæt med sandwicher, scones og drakkars på Puttimunn AS.",
+   "summary_de": "Ein Nachmittagstee mit Sandwiches, Scones und Getränken bei Puttimunn AS."
+  },
+  {
+   "category": "market",
+   "summary_en": "Brumunddal's festive market with local crafts, food, and julegave ideas.",
+   "summary_no": "Brumunddals festmål med lokale utstillere, mat og julegaver.",
+   "summary_de": "Festmärkte in Brumunddal mit lokaler, Gerichte und Julegeschenke."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Fragmenter from under the surface in a VR art exhibition",
+   "summary_no": "Fragmenter fra underverdenen i en VR kunstutstilling",
+   "summary_de": "Fragmenter aus unter der Oberfläche in einer VR-Kunstausstellung"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas-themed food and drink event at Matklubben",
+   "summary_no": "Kjøkkenet fylles med julkonservering og julemat på Matklubben",
+   "summary_de": "Christkindsthematischer Ess- und Trinkabend bei Matklubben"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Color exhibition featuring textile and ceramic art at Ingeborg Refling Hagens kulturhus.",
+   "summary_no": "Fargeutstilling med tekstil- og keramikarbeid at Ingeborg Refling Hagens kulturhus.",
+   "summary_de": "Farbexhibition mit Textil- und Keramikarbeiten bei Ingeborg Refling Hagens Kulturhaus."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig fritids- og drikkeevent i Moelv sentrum.",
+   "summary_de": "Jährliches Ess- und Trinkevent im Moelv-Kernbereich."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Chris Medina, Eirik Næss and Lars Støvland perform 'Jul Hos Oss' at Hamar Teater.",
+   "summary_no": "Chris Medina, Eirik Næss og Lars Støvland spiller 'Jul Hos Oss' på Hamar Teater.",
+   "summary_de": "Chris Medina, Eirik Næss und Lars Støvland spielen 'Jul Hos Oss' am Hamar Teater."
+  },
+  {
+   "category": "market",
+   "summary_en": "Local Christmas market with two vendors.",
+   "summary_no": "Lokal julemarked med to vender.",
+   "summary_de": "Lokales Weihnachtsmarkt mit zwei Verkäufern."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Christmas forgotten by small town theater performance",
+   "summary_no": "Julen glømt av småbyen teaterforestilling",
+   "summary_de": "Familien vergaß die Weihnacht in der kleinsten Stadt Theatervorstellung"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedyshow på Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Komikshow an Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at Gjøvik Kino og Scene",
+   "summary_no": "Kjønnet at Gjøvik Kino og Scene",
+   "summary_de": "Live-Konzert an Gjøvik Kino und Scene"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Christmas forgotten play at local venue",
+   "summary_no": "Klubben om jul som glømte det var jul på lokalstedet",
+   "summary_de": "Weihnachtsvergessener Theaterstukke an einem lokalen Veranstaltungsort"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjøttbry-battell koncert på WIESE",
+   "summary_de": "Weihnachtsbierkamp Konzert an WIESE"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event at Turid's Pub",
+   "summary_no": "Friserers show på Julemoro-eventet på Turid's Pub",
+   "summary_de": "Friserers-Show bei Julemoro-Auftritt an Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar.",
+   "summary_no": "Kjenteles musikkkonsert på Docile Kontor og Pub i Hamar.",
+   "summary_de": "Ein Live-Musikkonzert an Docile Kontor und Pub in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Ylvis & Calle comedy show at Maihaugsalen",
+   "summary_no": "Ylvis & Calle komedyshow på Maihaugsalen",
+   "summary_de": "Ylvis & Calle Comedyshow an Maihaugsalen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at WIESE in Lillehammer",
+   "summary_no": "Kjenteleskonsert på WIESE i Lillehammer",
+   "summary_de": "Live-Konzert an WIESE in Lillehammer"
+  },
+  {
+   "category": "concert",
+   "summary_en": "TOM NILSEN & SWEETVATER live performance at Tingvold",
+   "summary_no": "TOM NILSEN & SWEETVATER live performance på Tingvold",
+   "summary_de": "TOM NILSEN & SWEETVATER Live-Konzer am Tingvold"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker om jul.",
+   "summary_de": "Teatrigeber in Ringsaker für Weihnachten."
+  },
+  {
+   "category": "other",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul-performance ved lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Performance im lokalen"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Gjøvik-Kampen 2026 cross-country skiing event",
+   "summary_no": "Gjøvik-Kampen 2026 skjåkespillarrute",
+   "summary_de": "Gjøvik-Kampen 2026 Crosscountrylauf"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Elvis Presley tribute show in Gjøvik",
+   "summary_no": "Elvis Presley-rettshow i Gjøvik",
+   "summary_de": "Elvis Presley-Tributshow in Gjøvik"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Isabel Skolmen performs at Maihaugsalen.",
+   "summary_no": "Isabel Skolmen spiser på Maihaugsalen.",
+   "summary_de": "Isabel Skolmen gibt am Maihaugsalen einen Konzert."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Scandic Scene in Hamar.",
+   "summary_no": "Kjente live-musikkperformance på Scandic Scene i Hamar.",
+   "summary_de": "Live-Musikshow an Scandic Scene in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hadeland Kultursal",
+   "summary_no": "Konsert på Valentourettes ved Hadeland Kultursal",
+   "summary_de": "Konzert bei Valentourettes in Hadeland Kultursal"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at WIESE in Lillehammer.",
+   "summary_no": "Kjente live-musikk på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikveranstaltung an WIESE in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Hammer Teater's Christmas production of 'A Christmas Carol' by Charles Dickens",
+   "summary_no": "Hammer Teaters juleproduksjon av 'En julefortelling' av Charles Dickens",
+   "summary_de": "Hammer Teater's Weihnachtsproduktion von 'A Christmas Carol' von Charles Dickens"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesnitt ved Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Spaceabend an Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen verkstedstedet i Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Event bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Men's group meeting for good conversations and food in Hamar",
+   "summary_no": "Men's gruppe møte for gode samtaler og mat i Hamar",
+   "summary_de": "Männergruppen für gute Gespräche und Essen in Hamar"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Weekly meetings at Åker Gård venue",
+   "summary_no": "Utlagsmøter hver tirsdag på Åker Gård",
+   "summary_de": "Wöchentliche Treffen am Åker Gård-Lokal"
+  },
+  {
+   "category": "religious",
+   "summary_en": "Morning service with evening service included.",
+   "summary_no": "Morgenmesse med nattverk inkludert.",
+   "summary_de": "Morgenservice mit Nachtservice enthalten."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Danse event at Vestibyen, Løten",
+   "summary_no": "Danseevennethold på Vestibyen, Løten",
+   "summary_de": "Dance-Event an der Vestibüre, Løten"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Espa and Tangen Musikkorps concert",
+   "summary_no": "Espa og Tangen Musikkorps koncert",
+   "summary_de": "Konzert von Espa und Tangen Musikkorps"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Big Easy band concert at Klubbscene in Hamar.",
+   "summary_no": "Big Easy band-koncert på Klubbscene i Hamar.",
+   "summary_de": "Big Easy Band-Konzert an der Klubbscene in Hamar."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Skyting group in Løten for free on Fridays in winter.",
+   "summary_no": "Skyting gruppe i Løten for fri på fredag i vinter.",
+   "summary_de": "Skytinggruppe in Løten für kostenlos am Freitag im Winter."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Ibsen's Peer Gynt staged as a theatrical experience",
+   "summary_no": "Peer Gynt av Ibsen spilt som et teaterutstilling",
+   "summary_de": "Peer Gynt von Ibsen als theatralische Erfahrung"
+  },
+  {
+   "category": "market",
+   "summary_en": "Historical market in Røros with local food and crafts.",
+   "summary_no": "Historisk marked i Røros med lokale mat og håndverk.",
+   "summary_de": "Historisches Markthandel in Røros mit lokalem Essen und Handwerk."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas dinner with traditional Aftas-Te at Fru G's Christmas party.",
+   "summary_no": "Julemiddag med tradisjonell Aftas-te på Fru G's juleåpning.",
+   "summary_de": "Christmaßessen mit traditioneller Aftas-te bei Fru G's Weihnachtsfeier."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Afternoon tea with sandwiches, scones, and various beverages at Puttimunn AS.",
+   "summary_no": "En aftensæt med sandwicher, scones og forskjellige drakkars at Puttimunn AS.",
+   "summary_de": "Ein Nachmittags Tee mit Sandwiches, Scones und verschiedenen Getränken bei Puttimunn AS."
+  },
+  {
+   "category": "market",
+   "summary_en": "Brumunddal's festive market with local crafts, food, and julegave ideas.",
+   "summary_no": "Festmælket i Brumunddal med lokale utstillinger, mat og julegaver.",
+   "summary_de": "Festmärkte in Brumunddal mit lokaler Handwerker, Essenz und Julegästideen."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Julemagi cooking event with traditional Norwegian dishes.",
+   "summary_no": "Julemagi matkokeevennelse med tradisjonelle norsk mat.",
+   "summary_de": "Julemagi Kochabend mit traditionellen norwegischen Gerichte."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Color exhibition featuring textile and ceramic works.",
+   "summary_no": "Fargeutstilling med tekstil- og keramikverk.",
+   "summary_de": "Ausstellung mit Textil- und Keramikwerken."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig fritids- og handelsevent på Moelv sentrum.",
+   "summary_de": "Jährliches Fritiss- und Verkaufsevent im Moelv-Sektor."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Chris Medina, Eirik Næss and Lars Støvland perform at Hamar Teater.",
+   "summary_no": "Chris Medina, Eirik Næss og Lars Støvland spiller til Hamar Teater.",
+   "summary_de": "Chris Medina, Eirik Næss und Lars Støvland geben eine Konzert bei Hamar Teater."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance about forgotten Christmas in Innlandet.",
+   "summary_no": "Teaterforestilling om forgvettede juledager i Innlandet.",
+   "summary_de": "Theaterstimmung über vergessene Weihnachtsfeiertage in Nordnorwegen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hamar Kulturhus",
+   "summary_no": "Bjørn & Bjarte komedieshow på Hamar Kulturhus",
+   "summary_de": "Bjørn & Bjarte Komikshow an Hamar Kulturhus"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance about a forgotten Christmas in a small town.",
+   "summary_no": "Teaterforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjøttbry-battell koncert på WIESE",
+   "summary_de": "Christstollen-Brausekonkurrenz am WIESE"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro performance at Tynset Kulturhus",
+   "summary_no": "Teaterperformans på Tynset Kulturhus",
+   "summary_de": "Theaterperformance am Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar.",
+   "summary_no": "Livemusikkarrangement i Docile Kontor og Pub i Hamar.",
+   "summary_de": "Live-Musikveranstaltung in Docile Kontor und Pub in Hamar."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live performance at WIESE in Lillehammer",
+   "summary_no": "Kjøntrussel på WIESE i Lillehammer",
+   "summary_de": "Live-Konzert an WIESE in Lillehammer"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker om jul.",
+   "summary_de": "Theateraufführung in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Askeladdens Jul performance at local library",
+   "summary_no": "Askeladdens Jul performance på lokale bibliotek",
+   "summary_de": "Askeladdens Jul-Aufführung im lokalen Bibliothek"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance about a forgotten Christmas in a small town.",
+   "summary_no": "Teaterforestilling om en glømt jul i en liten by.",
+   "summary_de": "Theaterstimmung über vergessene Weihnachten in einer Kleinstadt."
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers-show på Julemoro-arrangementet",
+   "summary_de": "Friseurshow bei Julemoro-Arrangement"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at Scandic Scene, Hamar",
+   "summary_no": "Kjenteles konsert på Scandic Scene, Hamar",
+   "summary_de": "Live-Konzert an Scandic Scene, Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at WIESE in Lillehammer.",
+   "summary_no": "Kjente med musikk på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikveranstaltung an WIESE in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Family-friendly Christmas play based on Charles Dickens' 'A Christmas Carol'.",
+   "summary_no": "Familievenstret basert på Charles Dickens' 'En julefortelling'.",
+   "summary_de": "Familienfreundliche Weihnachtsvorstellung basierend auf Charles Dickens' 'A Christmas Carol'."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Zinzino national event Norway 2027 concert",
+   "summary_no": "Zinzino nasjonalt evenemang Norge 2027 koncert",
+   "summary_de": "Zinzino-National-Auftritt Norwegen 2027 Konzert"
+  },
+  {
+   "category": "other",
+   "summary_en": "Tour group at Finsal on Saturday at 11 AM.",
+   "summary_no": "Turgruppe på Finsal på lørdag kl. 11.00.",
+   "summary_de": "Tourgruppe bei Finsal am Samstag um 11 Uhr."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacessted i Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Treffen bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Men's group meeting for good conversations and food in Hamar",
+   "summary_no": "Men's gruppesammene for gode samtaler og mat i Hamar",
+   "summary_de": "Männergruppenabend für gute Gespräche und Essen in Hamar"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Tirsdag meetings at Hamar Husflidslag",
+   "summary_no": "Tirsdagsmøter på Hamar Husflidslag",
+   "summary_de": "Tirsdägsgespräche bei Hamar Husflidslag"
+  },
+  {
+   "category": "religious",
+   "summary_en": "Morning service with evening service included.",
+   "summary_no": "Morgenmesse med nattverd inkludert.",
+   "summary_de": "Morgenservice mit Nachtservice enthalten."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Danse event at Vestibyen in Løten",
+   "summary_no": "Danseevenet på Vestibyen i Løten",
+   "summary_de": "Tanzabend auf Vestibyen in Løten"
+  },
+  {
+   "category": "sports",
+   "summary_en": "Skyting group in Løten for free on Fridays.",
+   "summary_no": "Skyting gruppe i Løten for friluftsliv på fredag.",
+   "summary_de": "Freitag für Freiheit: Skyting Gruppe in Løten."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Ibsen's Peer Gynt play at Hamar theatre",
+   "summary_no": "Peer Gynt skuespil på Hamar teater",
+   "summary_de": "Peer Gynt-Skene in Hamar"
+  },
+  {
+   "category": "market",
+   "summary_en": "Historical market in Røros with local food and crafts.",
+   "summary_no": "Historisk marked i Røros med lokale mat og håndverk.",
+   "summary_de": "Historisches Markthandel in Røros mit lokalem Frühstück und Handwerk."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Traditional Norwegian røde vintersuppe served at Juleåpning.",
+   "summary_no": "Tradisjonell norsk røde vintersuppe servert på Juleåpning.",
+   "summary_de": "Ein traditionelles norwegisches Röde Wintersuppe wird bei Juleåpning gereicht."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Afternoon tea with sandwiches, scones, and various beverages at Puttimunn AS.",
+   "summary_no": "Kaffe- og teklasse med sandwicher, scones og forskjellige drakkars at Puttimunn AS.",
+   "summary_de": "Nachmittagstee mit Sandwiches, Scones und verschiedenen Getränken bei Puttimunn AS."
+  },
+  {
+   "category": "market",
+   "summary_en": "Brumunddal's festive market with local crafts, food, and julegave ideas.",
+   "summary_no": "Festmælket i Brumunddal med lokale utstillinger, mat og julegaver.",
+   "summary_de": "Festmärkte in Brumunddal mit lokaler Werke, Lebensmittel und Julegeschenke."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Dime Gjorgjievski's VR artworks exploring inner worlds",
+   "summary_no": "Dime Gjorgjievski's VR-verk i utstillingen utforsker indre verden",
+   "summary_de": "VR-Kunst von Dime Gjorgjievski in Ausstellung untersucht unterweltliche Welten"
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas-themed food and drink event at Matklubben",
+   "summary_no": "Kjøkkenet fylls med julmat og mat på Matklubben",
+   "summary_de": "Christstollen-Thema-Mahlzeit auf Matklubben"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Color exhibition featuring textile and ceramic works.",
+   "summary_no": "Fargeutstilling med tekstil- og keramikverk.",
+   "summary_de": "Ausstellung mit Textil- und Keramikarbeiten zu Farbe."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Annual food and drink event in Moelv center.",
+   "summary_no": "Årlig mat- og drakt-event i Moelv sentrum.",
+   "summary_de": "Jährliches Ess- und Trinkevent im Moelv Zentrum."
+  },
+  {
+   "category": "market",
+   "summary_en": "Small Christmas market at Østre Torg in Hamar",
+   "summary_no": "Lille julemarked på Østretorg i Hamar",
+   "summary_de": "Kleines Weihnachtsmarkt auf Østretorg in Hamar"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production about a forgotten Christmas in a small town.",
+   "summary_no": "Teatrorrelasjon om en glemt jul i en lille by.",
+   "summary_de": "Theaterstück über vergessene Weihnachten in einer kleinen Stadt."
+  },
+  {
+   "category": "other",
+   "summary_en": "Christmas-themed entertainment at Turid's Pub",
+   "summary_no": "Underholdning med juleemne på Turid's Pub",
+   "summary_de": "Christstollenthemauführungen bei Turid's Pub"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas beer battle concert at WIESE",
+   "summary_no": "Kjølslag koncert på WIESE",
+   "summary_de": "Weihnachtsbierkonkurrenzkonzert an WIESE"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Apestjernen at Tynset Kulturhus",
+   "summary_no": "Apestjernen på Tynset Kulturhus",
+   "summary_de": "Apestjernen am Tynset Kulturhus"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers-show på Julemoro-eventet",
+   "summary_de": "Friserers-Show bei Julemoro-Auftritt"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music event at Docile Kontor and Pub in Hamar",
+   "summary_no": "Kjente live-musikk på Docile Kontor og Pub i Hamar",
+   "summary_de": "Live-Musikveranstaltung an Docile Kontor und Pub in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at WIESE, Lillehammer.",
+   "summary_no": "Kjølvokken på WIESE, Lillehammer.",
+   "summary_de": "Live-Musikshow an der WIESE in Lillehammer."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teatreforestilling i Ringsaker for jul.",
+   "summary_de": "Theateraufführung in Ringsaker zur Weihnacht."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production in Ringsaker for Christmas.",
+   "summary_no": "Teaterforestilling i Ringsaker for jul.",
+   "summary_de": "Theaterstück in Ringsaker zur Weihnachtszeit."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Erik Harstad & So What concert at Moelv",
+   "summary_no": "Erik Harstad & So What-koncert i Moelv",
+   "summary_de": "Erik Harstad & So What-Konzert in Moelv"
+  },
+  {
+   "category": "other",
+   "summary_en": "Friserers show at Julemoro event",
+   "summary_no": "Friserers-show på Julemoro-evenementet",
+   "summary_de": "Friserer-Show bei Julemoro-Auftritt"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live concert at Scandic Scene in Hamar",
+   "summary_no": "Kjentfest på Scandic Scene i Hamar",
+   "summary_de": "Live-Konzert an Scandic Scene in Hamar"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hadeland Kultursal",
+   "summary_no": "Konsert med Valentourettes på Hadeland Kultursal",
+   "summary_de": "Konzert mit Valentourettes in Hadeland Kultursal"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music concert at WIESE in Lillehammer.",
+   "summary_no": "Kjente live-musikkkonsert på WIESE i Lillehammer.",
+   "summary_de": "Live-Musikkonzert an WIESE in Lillehammer."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event with various tools and equipment.",
+   "summary_no": "Offentlig makerspacesed med forskjellige verktøy og verktøy.",
+   "summary_de": "Offener Maker-Sitzung mit verschiedenen Werkzeuge und Geräten."
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace night at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspacesnutt i Dalamakers i Brumunddal",
+   "summary_de": "Offener Maker-Spaceabend an Dalamakers in Brumunddal"
+  },
+  {
+   "category": "workshop",
+   "summary_en": "Open makerspace event at Dalamakers in Brumunddal",
+   "summary_no": "Åpen makerspaceskolested ved Dalamakers i Brumunddal",
+   "summary_de": "Offener Makerstätte-Treffen bei Dalamakers in Brumunddal"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Handicraft meeting at Brumunddal Library",
+   "summary_no": "Handarbeidstreff ved Biblioteket i Brumunddal",
+   "summary_de": "Handarbeitskommende am Brumunddal-Bibliothek"
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Handcraft meet-up at Løten library on weekends.",
+   "summary_no": "Handcraft møte på Løten bibliotek på mandager.",
+   "summary_de": "Handarbeiten Treffen am Løten Bibliothek am Wochenende."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free strength and conditioning training for all ages at Brumunddal Gymnasium.",
+   "summary_no": "Fritt styrke- og kondisjonstrening for alle aldergrupper ved Brumunddal Gymnasium.",
+   "summary_de": "Freier Kraft- und Konditionstraining für alle Altersgruppen am Brumunddal-Gymnasium."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Art and craft center opens on Wednesdays and first Sundays of the month.",
+   "summary_no": "Kunst- og håndverk-senter åpner tirsdager og første søndager i måneden.",
+   "summary_de": "Kunst- und Handwerk-Saal offnet Montag und erste Sonntage im Monat."
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurs med faglige tema",
+   "summary_de": "Krebsüberlebenden Fitnesskurs mit fachlichen Themen"
+  },
+  {
+   "category": "course",
+   "summary_en": "Cancer survivor fitness course with physical activity sessions",
+   "summary_no": "Kreftsurvivors fysisk aktivitetskurser med faglige tema",
+   "summary_de": "Kreftsurvivors körperliche Aktivitätskurse mit fachlichen Themen"
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Photographer Arnfinn Johnsen's exhibition of portraits of Hamar residents.",
+   "summary_no": "Fotograf Arnfinn Johnsen's utstilling av portrettene av Hamar-innbyggere.",
+   "summary_de": "Photograf Arnfinn Johnsen's Ausstellung von Porträts von Hamar-Bewohnern."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "A solo play about gender identity and body image in Norway.",
+   "summary_no": "En solofest om kjønnsliv og kroppsbild i Norge.",
+   "summary_de": "Ein Solo-Bühnenstück über Geschlechtsidentität und Körperbild in Norwegen."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Traditional Norwegian røde vintersuppe served at Juleåpning.",
+   "summary_no": "Tradisjonell norsk røde vintersuppe serveres på Juleåpning.",
+   "summary_de": "Ein traditionelles norwegisches Røde Vintersuppe wird bei Juleåpning geserved."
+  },
+  {
+   "category": "food_drink",
+   "summary_en": "Christmas market with local food and family activities in Brumunddal.",
+   "summary_no": "Julemarked med lokal mat og familieaktiviteter i Brumunddal.",
+   "summary_de": "Weihnachtsmarkt mit lokaler Gerichte und Familienaktivitäten in Brumunddal."
+  },
+  {
+   "category": "exhibition",
+   "summary_en": "Kjersti Sundland's installation exploring trees' mythological significance.",
+   "summary_no": "Kjersti Sundlands utstilling om trærne sitt mytologiske betydning.",
+   "summary_de": "Kjersti Sundlands Installation mit dem Thema Baume und ihre Mythologie."
+  },
+  {
+   "category": "meeting",
+   "summary_en": "Volunteer fair in Løten with talks and networking opportunities.",
+   "summary_no": "Volunteerbørs i Løten med foredrag og nettskaperingsmuligheter.",
+   "summary_de": "Volunteerbörse in Løten mit Vortrag und Netzwerkkonferenzen."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live jazz and cocktail event at Matkvartalet in Hamar.",
+   "summary_no": "Livemusikk og cocktail-event på Matkvartalet i Hamar.",
+   "summary_de": "Live-Jazz- und Cocktail-Einladung an Matkvartalet in Hamar."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Theatre performance inside a magical Christmas universe in Rudshøgda.",
+   "summary_no": "Teaterforestilling inne i et fantastisk julunivers i Rudshøgda.",
+   "summary_de": "Theatervorstellung innerhalb eines magischen Weihnachtsuniverses in Rudshøgda."
+  },
+  {
+   "category": "sports",
+   "summary_en": "Free outdoor exercise class for adults and seniors at Norsk Jernbanemuseum.",
+   "summary_no": "Fritt friluftstrimning for voksne og eldre ved Norsk Jernbanemuseum.",
+   "summary_de": "Frei Outdoor-Training für Erwachsene und Senioren am Norsk Jernbanemuseum."
+  },
+  {
+   "category": "market",
+   "summary_en": "Handicraft fair in Hamar",
+   "summary_no": "Handikraftsferie i Hamar",
+   "summary_de": "Handarbeitemarkt in Hamar"
+  },
+  {
+   "category": "other",
+   "summary_en": "Live music and talks at Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_no": "Livemusikk og talespillet på Fyrverkeriet Kulturhus og Bibliotek",
+   "summary_de": "Live-Musik und Diskussionen am Fyrverkeriet Kulturhus und Bibliotek"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert at Østsinni Church",
+   "summary_no": "Kjørsås-konsert på Østsinni Kirke",
+   "summary_de": "Weihnachtskonzert an Østsinni Kirche"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert with Furneskoret, Frode Berntzen, and Camilla Granlien",
+   "summary_no": "Julekonsert med Furneskoret, Frode Berntzen og Camilla Granlien",
+   "summary_de": "Weihnachtskonzert mit Furneskoret, Frode Berntzen und Camilla Granlien"
+  },
+  {
+   "category": "concert",
+   "summary_en": "A Christmas concert with Eva Weel Skram",
+   "summary_no": "En julekonsert med Eva Weel Skram",
+   "summary_de": "Ein Weihnachtskonzert mit Eva Weel Skram"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Hecla Steelworks Christmas Folk Concert",
+   "summary_no": "Hecla Stålstrångs julfolk koncert",
+   "summary_de": "Hecla Stahlwerk Weihnachtsfolk Konzert"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Alexandra Rotan & Venner perform at Hamar Kulturhus.",
+   "summary_no": "Alexandra Rotan & Venner spiser på Hamar Kulturhus.",
+   "summary_de": "Alexandra Rotan & Venner spielen am Hamar Kulturhus."
+  },
+  {
+   "category": "other",
+   "summary_en": "Julemagien starts with a St. Nick's sleigh ride to Røros Christmas Market.",
+   "summary_no": "Julemagien starter med en St. Niklas snilltog til Røros julemarked.",
+   "summary_de": "Julemagien beginnt mit einem Weihnachtsmarkt-Schlittenfahrt zum Røros Weihnachtsmarkt."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert at Lillehammer church",
+   "summary_no": "Kjølvorskonsert på Lillehammer kirke",
+   "summary_de": "Weihnachtskonzert in Lillehammer"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Darling West: Lights Christmas concert at Tynset Kulturhus",
+   "summary_no": "Darling West: Lights julekonsert på Tynset Kulturhus",
+   "summary_de": "Darling West: Lights Weihnachtskonzert an Tynset Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Espen Abrahamsen live performance at Hamar venue",
+   "summary_no": "Espen Abrahamsen live performance i Hamar",
+   "summary_de": "Espen Abrahamsen Live-Konzert in Hamar"
+  },
+  {
+   "category": "other",
+   "summary_en": "Christer Torjussen stand-up special at Gjøvik Kino og Scene",
+   "summary_no": "Christer Torjussen stand-up spesial ved Gjøvik Kino og Scene",
+   "summary_de": "Christer Torjussen Stand-up-Spezial an Gjøvik Kino und Scene"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Eva Weel Skram's Christmas concert at Hamar Kulturhus",
+   "summary_no": "Eva Weel Skram's julekonsert ved Hamar Kulturhus",
+   "summary_de": "Eva Weel Skram's Weihnachtskonzert bei Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "SYNG! / Teater Innlandet concert in Hamar",
+   "summary_no": "SYNG! / Teater Innlandet koncert i Hamar",
+   "summary_de": "SYNG! / Teater Innlandet Konzert in Hamar"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Charles Dickens' Christmas story at Hamar Teater",
+   "summary_no": "Charles Dickens' julefortelling på Hamar Teater",
+   "summary_de": "Charles Dickens' Weihnachtsstory bei Hamar Teater"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Outdoor play 'Snekker Andersen and Julenissen'.",
+   "summary_no": "Outdoor-teater 'Snekker Andersen og Julenissen'.",
+   "summary_de": "Outdoor-Play 'Snekker Andersen und Julenissen'."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert at Hoff church in Lena",
+   "summary_no": "Kjølvorskonsert på Hoff kirke i Lena",
+   "summary_de": "Weihnachtskonzert in Hoff Kirche in Lena"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Darling West lights show at Hamar Kulturhus",
+   "summary_no": "Darling West lystshow på Hamar Kulturhus",
+   "summary_de": "Darling West Lichtshow an Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Singer NILS-INGAR AADNE performs at Elverum Kulturhus",
+   "summary_no": "Sanger NILS-INGAR AADNE tilknyttes til Elverum Kulturhus",
+   "summary_de": "Sänger NILS-INGAR AADNE gibt einen Auftritt am Elverum Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas concert with Sigrid Moldestad & HazeliusHedin",
+   "summary_no": "Kjølvorskonsert med Sigrid Moldestad & HazeliusHedin",
+   "summary_de": "Weihnachtskonzert mit Sigrid Moldestad & HazeliusHedin"
+  },
+  {
+   "category": "concert",
+   "summary_en": "RAINDOGS celebrate TOM WAITS performance",
+   "summary_no": "RAINDOGS feste TOM WAITS koncert",
+   "summary_de": "RAINDOGS feiert TOM WAITS Konzert"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Valentourettes concert at Hamar venue",
+   "summary_no": "Konsert på Hamar-venstretetet Valentourettes",
+   "summary_de": "Konzert Valentourettes am Hamar-Veranstaltungsort"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Stig & Styve Christmas show at HEARTBOX",
+   "summary_no": "Stig & Styve julshow på HEARTBOX",
+   "summary_de": "Stig & Styve Weihnachtsshow an HEARTBOX"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Jørn Hoel and 16 strings from Hell perform at Wood Hotel by Frich's.",
+   "summary_no": "Jørn Hoel og 16 strings from Hell spiser på Wood Hotel by Frich's.",
+   "summary_de": "Jørn Hoel und 16 strings from Hell geben am Wood Hotel by Frich's einen Konzert."
+  },
+  {
+   "category": "other",
+   "summary_en": "Julemagien starts with Stålvogntoget to Røros Christmas Market.",
+   "summary_no": "Julemagien starter med Stålvogntoget til Røros Julemarked.",
+   "summary_de": "Julemagien beginnt mit dem Stålvogntoget zum Røros Weihnachtsmarkt."
+  },
+  {
+   "category": "kids",
+   "summary_en": "Kids' Christmas with performance at noon.",
+   "summary_no": "Barnas jul med forestilling kl. 12.00.",
+   "summary_de": "Bürgers Weihnacht mit Vorstellung um 12.00 Uhr."
+  },
+  {
+   "category": "concert",
+   "summary_en": "Children's Christmas concert at Kulturuthuset",
+   "summary_no": "Barnas julekonsert på Kulturuthuset",
+   "summary_de": "Kinderfestkonzert an Kulturuthuset"
+  },
+  {
+   "category": "kids",
+   "summary_en": "Children's Christmas event with performance at 14:30.",
+   "summary_no": "Barnas jul med forestilling kl. 14:30.",
+   "summary_de": "Kinderfest mit Vorstellung um 14:30 Uhr."
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Teatro production during Christmas at Tynset Kulturhus",
+   "summary_no": "Teaterproduksjon under juletid på Tynset Kulturhus",
+   "summary_de": "Teatralische Produktion während des Weihnachtsfestes an Tynset Kulturhus"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Christmas play based on Dickens' story",
+   "summary_no": "Kjølvteatret basert på Dickens' fortelling",
+   "summary_de": "Weihnachtsstück basierend auf Dicken's Geschichte"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Live music performance at Hamar Kulturhus",
+   "summary_no": "Kjølvokken på Hamar Kulturhus",
+   "summary_de": "Live-Musikvorstellung an der Hamar Kulturhus"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Stig & Styve Christmas show at HEARTBOX",
+   "summary_no": "Stig & Styve juleshow på HEARTBOX",
+   "summary_de": "Stig & Styve Weihnachtsshow an HEARTBOX"
+  },
+  {
+   "category": "concert",
+   "summary_en": "HEKLA STÅLSTRENGA: JULEFOLK 2026 concert",
+   "summary_no": "HEKLA STÅLSTRENGA: JULEFOLK 2026 koncert",
+   "summary_de": "HEKLA STÅLSTRENGA: JULEFOLK 2026 Konzert"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Musical book reading with Levi Henriksen and Øyvind Gimse at Pianoforte",
+   "summary_no": "Musikalboklesing med Levi Henriksen og Øyvind Gimse på Pianoforte",
+   "summary_de": "Musikalbuchlesung mit Levi Henriksen und Øyvind Gimse bei Pianoforte"
+  },
+  {
+   "category": "theatre",
+   "summary_en": "Outdoor play by Snekker Andersen and Julenissen",
+   "summary_no": "Utendørs spill av Snekker Andersen og Julenissen",
+   "summary_de": "Outdoor-Performance von Snekker Andersen und Julenissen"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Christmas show with Johnsen & Wentzel at Gjøvik Kino og Scene",
+   "summary_no": "Kjølveld med Johnsen & Wentzel på Gjøvik Kino og Scene",
+   "summary_de": "Weihnachtsshow mit Johnsen & Wentzel in Gjøvik Kino und Scene"
+  },
+  {
+   "category": "concert",
+   "summary_en": "Bjørn & Bjarte comedy show at Hadeland Kultursal",
+   "summary_no": "Bjørn & Bjarte komedyshow på Hadeland Kultursal",
+   "summary_de": "Bjørn & Bjarte Comedyshow an Hadeland Kultursal"
+  }
+ ]
+}

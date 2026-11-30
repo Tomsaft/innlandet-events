@@ -70,9 +70,36 @@ const NB = (text) => ({ text, lang: "no" });
 async function api(path) {
   const r = await fetch(path);
   const data = await r.json().catch(() => ({ error: r.statusText }));
-  if (!r.ok) throw new Error(data.error || r.statusText);
+  if (!r.ok) {
+    const err = new Error(data.error || r.statusText);
+    err.status = r.status;
+    throw err;
+  }
   return data;
 }
+// A 502 carries a message written for users (why MET/Entur failed): show it.
+// Other errors (bad request, unknown event) only get our own generic text.
+const serviceMsg = (err) => (err?.status === 502 && typeof err.message === "string" && err.message.trim()) || null;
+// The box text for a failed Yr/Entur call. The server writes English, so the
+// Norwegian page shows its own line and the server's words as a detail.
+function failText(msg, genericKey, unavailKey) {
+  if (!msg) return t(genericKey);
+  return S.lang === "en" ? msg : `${t(unavailKey)} ${t("err_detail")} ${msg}`;
+}
+function failMsg(msg, genericKey, unavailKey) {
+  if (!msg) return [h("p", {}, t(genericKey))];
+  if (S.lang === "en") return [h("p", {}, msg)];
+  return [h("p", {}, t(unavailKey)),
+    h("p", { class: "muted small err-detail" }, `${t("err_detail")} `, h("span", { lang: "en" }, msg))];
+}
+// Seconds as "N min", or whole hours above 90 minutes.
+function ageText(s) {
+  const m = Math.max(1, Math.round((Number(s) || 0) / 60));
+  return m > 90 ? t("age_h", Math.round(m / 60)) : t("age_min", m);
+}
+const staleNote = (w) => (w?.stale
+  ? h("p", { class: "note stale-note" }, icon("clock"), h("span", {}, t("wx_stale", ageText(w.stale_age_s))))
+  : null);
 
 let liveTimer = 0;
 function announce(msg) {
@@ -698,20 +725,21 @@ async function renderWeather(e, box0, band0) {
     if (!box || S.weather !== W) return;
     const retry = () => { W.state = "idle"; renderWeather(e); };
     if (W.state === "off") return wxMsg(box, t("wx_off"));
-    if (W.state === "error") return put(box, h("p", { class: "msg" }, t("wx_error")),
+    if (W.state === "error") return put(box, h("div", { class: "msg" }, ...failMsg(W.err, "wx_error", "wx_unavail")),
       h("button", { class: "btn btn-secondary", type: "button", onclick: retry }, icon("refresh"), t("retry")));
     if (W.state === "loading") return wxMsg(box, t("wx_loading"), "msg loading");
     const w = W.data;
     if (!w.available) {
       W.sentence = t("wx_later", w.days_until, longDay(w.forecast_until));
-      return put(box, h("p", { class: "msg" }, icon("hourglass"), " ", W.sentence));
+      return put(box, h("p", { class: "msg" }, icon("hourglass"), " ", W.sentence), staleNote(w));
     }
     const { s, kind, temp, tips, sentence } = wxInfo(w);
     document.body.dataset.sky = kind;
     if (band) put(band.firstChild, ...scene(kind));
     W.sentence = sentence;
     const conf = w.confidence;
-    put(box, 
+    put(box,
+      staleNote(w),
       h("div", { class: "wx-main" },
         h("span", { class: `wx-icon wx-${kind}` }, icon(WX_ICON[kind] || "cloud", "icon icon-xxl")),
         h("div", {},
@@ -733,15 +761,16 @@ async function renderWeather(e, box0, band0) {
   if (W.state !== "idle") return paint(box0, band0);
   if (!S.config.yr) { W.state = "off"; return paint(box0, band0); }
   W.state = "loading";
+  W.err = null;
   paint(box0 || undefined, band0 || undefined);
   try {
     W.data = await api(`/api/event/${e.id}/weather`);
     W.state = "done";
-  } catch { W.state = "error"; }
+  } catch (err) { W.state = "error"; W.err = serviceMsg(err); }
   if (S.weather !== W) return;
   paint();
   if (S.route?.name === "confirm" && S.route.parts[1] === e.id) paintConfirm(e);
-  if (S.route?.name === "ticket") announce(W.state === "done" ? t("wx_ready") : t("wx_error"));
+  if (S.route?.name === "ticket") announce(W.state === "done" ? t("wx_ready") : failText(W.err, "wx_error", "wx_unavail"));
 }
 
 // ----- travel: outbound and return, only what Entur gives -----
@@ -854,6 +883,7 @@ async function loadTrips(e, dir = "out") {
   if (!T?.origin) return;
   const D = T[dir], o = T.origin;
   D.state = "loading";
+  D.err = null;
   repaintTrips(e);
   const qs = new URLSearchParams({ id: o.id || "", name: o.name, lat: o.lat, lon: o.lon, dir: dir === "ret" ? "return" : "out" });
   try {
@@ -862,11 +892,11 @@ async function loadTrips(e, dir = "out") {
     D.data = data;
     D.state = "done";
     if (D.pick !== null && !(D.pick < data.trips.length)) D.pick = dir === "out" ? 0 : null;
-  } catch { D.state = "error"; }
+  } catch (err) { D.state = "error"; D.err = serviceMsg(err); }
   if (S.trip !== T || T.origin !== o) return;
   repaintTrips(e);
   if (["ticket", "confirm"].includes(S.route?.name)) {
-    announce(D.state === "error" ? t(dir === "ret" ? "ret_error" : "trip_error")
+    announce(D.state === "error" ? failText(D.err, dir === "ret" ? "ret_error" : "trip_error", "trip_unavail")
       : D.data.trips.length ? t("trip_ready", D.data.trips.length) : t("no_trips"));
   }
 }
@@ -899,8 +929,10 @@ function dirBody(e, T, dir) {
   const D = T[dir];
   const retry = h("button", { class: "btn btn-secondary", type: "button", onclick: () => { D.state = "idle"; loadTrips(e, dir); } }, icon("refresh"), t("retry"));
   if (D.state === "idle" || D.state === "loading") return h("p", { class: "msg loading" }, t("trip_loading"));
-  if (D.state === "error") return h("div", { class: "msg" }, h("p", {}, t(dir === "ret" ? "ret_error" : "trip_error")), retry);
-  if (!D.data.trips.length) return h("p", { class: "msg" }, t("no_trips"));
+  if (D.state === "error") return h("div", { class: "msg" }, ...failMsg(D.err, dir === "ret" ? "ret_error" : "trip_error", "trip_unavail"), retry);
+  const nRej = Number(D.data.rejected_trips) || 0;
+  const rejNote = nRej > 0 ? h("p", { class: "note rejected-note" }, icon("clock"), h("span", {}, t("trips_rejected", nRej))) : null;
+  if (!D.data.trips.length) return h("div", {}, h("p", { class: "msg" }, t("no_trips")), rejNote);
   const p = D.pick !== null ? D.data.trips[D.pick] : null;
   const ends = endsOf(e, T, dir);
   const pickIt = (i) => {
@@ -910,6 +942,7 @@ function dirBody(e, T, dir) {
     else $("#trip-result-h")?.focus();
   };
   return h("div", { class: "dir-body" },
+    rejNote,
     p ? stepsList(p, ends.end, ends.start) : h("p", { class: "lead-s" }, t("pick_return")),
     (D.data.trips.length > 1 || !p) ? h("div", { class: "alts" },
       p ? h("p", {}, t("other_trips")) : null,
@@ -1108,7 +1141,8 @@ function wxLine(e) {
   if (W?.id !== e.id || W.state !== "done" || !W.data?.available) return null;
   const info = wxInfo(W.data);
   return h("p", { class: "wx-line" }, icon(WX_ICON[info.kind] || "cloud"),
-    h("span", {}, h("strong", {}, t("sum_wx")), " ", info.sentence, info.tips.length ? ` ${info.tips.join(" ")}` : ""));
+    h("span", {}, h("strong", {}, t("sum_wx")), " ", info.sentence, info.tips.length ? ` ${info.tips.join(" ")}` : "",
+      W.data.stale ? h("span", { class: "muted small" }, ` ${t("wx_stale", ageText(W.data.stale_age_s))}`) : null));
 }
 
 function demoHref(e) {

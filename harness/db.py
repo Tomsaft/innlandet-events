@@ -21,7 +21,8 @@ Schema (see SCHEMA below):
   events     every event that enters a stage, per run (run_id, id) with the
              full event as JSON in data. Never deleted. enrichment says
              whether the LLM enriched it: 'enriched', 'not_enriched_budget',
-             'not_enriched_failed' or 'not_enriched_limit' (NULL in rows
+             'not_enriched_failed', 'not_enriched_limit' or
+             'not_enriched_suspect' (prompt injection suspected) (NULL in rows
              written before the column existed = enriched).
   decisions  per run and stage: merged / near_miss / skipped, with kept_id,
              dropped_id, rule ('exact_key', 'admin_merge', match rules) and

@@ -36,8 +36,13 @@ for e in events:
     end = datetime.fromisoformat(e["end"] or e["start"])
     assert end >= now, f"past event kept: {u} ({e['start']})"
 
-    assert e["cancelled"] == bool(CANCELLED.search(e["title"])), f"cancelled flag wrong: {u}"
-
+    # Title says cancelled -> must be flagged. Flagged -> the word must be in
+    # the title or the source description (enrich also reads the description).
+    if CANCELLED.search(e["title"]):
+        assert e["cancelled"], f"cancelled in title but not flagged: {u}"
+    if e["cancelled"]:
+        text = e["title"] + " " + raw[u]["description"]
+        assert CANCELLED.search(text), f"cancelled flag without evidence: {u}"
     # Faithfulness: a year in a summary must appear in the source text.
     r = raw[u]
     source = " ".join([r["title"], r["start"], r["description"], *r["schedule"]])

@@ -438,7 +438,7 @@ fails exactly that defect's cases ("RESULT: 4/4 reverted repairs are caught by t
   positives); the real fixtures are rescanned and any newly cancelled item is printed for a hand
   check (round 3: still 0). Reverted:
   `s_cancelled_in_description` fails again.
-- **Known conflict with the course check, the user decides:** `eval/check_enrich.py` (course code,
+- **Known conflict with the course check (now resolved, see below):** `eval/check_enrich.py` (course code,
   not ours to edit) asserts, for every event in `out/events.json`, `e["cancelled"] ==
   bool(CANCELLED.search(e["title"]))` with its own copy of the title regex
   (`avlyst|avlyses|cancelled|canceled`). `out/events.json` holds the upcoming, enriched Hamar
@@ -447,8 +447,17 @@ fails exactly that defect's cases ("RESULT: 4/4 reverted repairs are caught by t
   cancelled (e.g. title "Julemarked på Stortorget", description "Julemarkedet er dessverre
   avlyst."). It does not happen with today's fixtures (no description mentions a cancellation) and
   cannot happen through the Kulturradar or Ticketmaster sources (not in `out/events.json`). The
-  options are to edit `eval/check_enrich.py` or to keep description-only cancellations out of that
-  export; both are the user's decision.
+  options were to edit `eval/check_enrich.py` or to keep description-only cancellations out of that
+  export.
+- **Resolved by the user (human decision, course code edited by hand):** the user replaced the
+  equality on line 39 of `eval/check_enrich.py` with two one-way checks, still using only the
+  check's own regex and the fixture, so the check still does not import what it checks: (1) a
+  title that matches the regex must be flagged `cancelled` (no missed title cancellation), and
+  (2) a flagged event must have a regex match in its title or its source description (no
+  cancellation without evidence). The spec moved (description cancellations are now in scope),
+  so the acceptance check was changed to match it instead of narrowing the feature to fit the
+  old check. After the edit, `eval/check_enrich.py` passes and `python run.py all --offline
+  --mock` gives 10/10 checks passed.
 
 ## LLM-as-judge: NO-vs-EN summary agreement
 

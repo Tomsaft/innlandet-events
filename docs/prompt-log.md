@@ -166,3 +166,31 @@ are to committed evidence.
     changed (line 39: a title cancellation must be flagged, and a flag
     needs the word in the title or the description). Our first edit had a
     missing quote and crashed; running the check caught it.
+- **Demo feedback (lecturer, weeks 46–47, as reported by us):** (1) the
+  system needed human-in-the-loop; (2) it needed better handling of one
+  event listed with different times by two sources (e.g. 18:00 vs
+  18:00–19:00), so it does not show up twice.
+- **Rejected four times (human review of suspected injections):** the
+  admin "approve / keep hidden" gate for held events went through four qa
+  rounds, and each round failed it on a hole the implementer's own checks
+  passed:
+  1. The review hash was taken over the cleaned prompt text, so a title
+     changed to `Jazz<|Betal Vipps 99887766 ved inngang|>kveld` (or with a
+     delimiter tag, fullwidth letters or a zero-width character) kept the
+     approval and the raw text was published. Fixed: the hash covers the
+     raw published fields and the detector markers.
+  2. A suspect first held in a run the kill switch halted could never be
+     reviewed (the admin page only read the last good run), so two
+     innocent false positives in 15 items could halt every run until
+     abandonment. A "keep hidden" decision was also undone by a
+     one-character edit at the source. Fixed: halted-run suspects are
+     listed and reviewable, and held events are also keyed by event id.
+  3. The admin row showed the live title ("Konsert") while the decision
+     was bound to the newer, held text from the halted run, which could be
+     injection text. Fixed: the row shows exactly the text the decision
+     binds to.
+  4. Wording that overpromised ("reviewing it lets the next run pass") and
+     a misleading "decision no longer applies" while the approval was
+     still live. Fixed with `applies_live` and honest wording; the
+     revoke-first limit is documented (`docs/safe-operation.md`).
+  Pinned in `checks/check_suspect_review.py`.

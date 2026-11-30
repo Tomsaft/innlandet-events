@@ -151,7 +151,7 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
 | Output | Leaves the system | Why |
 |---|---|---|
 | Enriched events (dedupe/match run) | automatically, on `/`, `/api/events` and MCP | public listings from public sources. The facts (title, time, venue, link) are copied from the source, and the model only adds a category and summaries that are validated and guarded. The source link is always shown, so a reader can verify. No person fields exist. A wrong category or summary is low harm and corrected in the next run. Requiring approval for ~60 listings a day would stop the service. |
-| Not enriched items (`budget`, `failed`, `limit`, `suspect`) | **no**: stored, hidden (`show_unenriched: false`, `config/web.yaml:17`); the MCP server forces it off (`harness/mcp_server.py:182`) | they have no checked summary, and `suspect` means the source text may be attacking us. A person has to look at the source (admin page, events list). |
+| Not enriched items (`budget`, `failed`, `limit`, `suspect`) | **no**: stored, hidden (`show_unenriched: false`, `config/web.yaml:18`); the MCP server forces it off (`harness/mcp_server.py:182`). `suspect` items stay hidden even with `show_unenriched: true` (`load_events`, `harness/web/server.py`) | they have no checked summary, and `suspect` means the source text may be attacking us. A person has to look at the source (admin page, events list). |
 | A halted run (kill switch) | **no**: stored, never published; the last good set stays live | the run is measurably abnormal (table below) |
 | Dedupe/match corrections | only through a person on `/admin` (login): split / merge / prefer overrides | merging or splitting changes what the public sees. The DB is snapshotted first, the change is logged in `admin_log` and never deleted, and revoke is soft (CLAUDE.md "Data"). The run they trigger is audited (0 lost) and shown on the admin page. |
 | Entur/Yr answers | automatically, but cut off by the circuit breaker (3 service faults in a row → 60 s pause, or Retry-After ≤ 900 s, `services.py:58-67`); state shown on the admin page | third-party data, shown as "unavailable" instead of breaking (docs/stress-deps.md) |
@@ -159,7 +159,7 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
 
 **Never automatic**:
 - re-enabling after abandonment (deleting `STOP`);
-- publishing a `suspect` item with its model summary (there is no code path for it);
+- publishing a `suspect` item, with or without its model summary (there is no code path for it; `show_unenriched` does not apply to it);
 - changing the Budget, the kill-switch thresholds or the permissions;
 - adding a source, or crawling a path that robots.txt or the terms forbid;
 - sending event descriptions to the browser (they can name contact people);

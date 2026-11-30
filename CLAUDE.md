@@ -16,7 +16,7 @@ them with an LLM, and produces an EN/NO digest for everyone in Innlandet and vis
 - No event may disappear: every upcoming event is stored, and every input of
   a publishing run (dedupe/match/rebuild) is published, merged into a
   published one, or marked not enriched (budget/failed/limit/suspect; hidden
-  publicly unless `show_unenriched`). An enrich run halted by the kill switch
+  publicly unless `show_unenriched`, and suspect always hidden). An enrich run halted by the kill switch
   is stored in full but never published; the last good published set stays
   live (docs/safe-operation.md). The per-run audit must report 0 lost.
 - Admin corrections (overrides) and admin_log are never deleted; revoke is soft.

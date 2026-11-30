@@ -13,7 +13,8 @@ yr:
 
 # Events the LLM did not enrich (budget stop, failed reply, --limit) are stored
 # but have no summaries or category. false = the public page leaves them out
-# (the MCP server always does).
+# (the MCP server always does). Suspected prompt injections are never shown,
+# whatever this says.
 show_unenriched: false
 
 # Fixed starting points offered as one-click buttons (docs/plan.md, Travel).

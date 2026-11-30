@@ -67,6 +67,9 @@ def load_events(show_unenriched: bool = False) -> list[dict]:
     Events the LLM did not enrich (no summaries or category) are not published,
     so they are left out; show_unenriched=True (config/web.yaml) adds them from
     the same run's input. The MCP server always uses the default (False).
+    Suspected prompt injections (db.SUSPECT) are never added: their title or
+    venue can be the attack text. App.event (weather/trips by id) reads this
+    list, so those paths never see them either.
     """
     try:
         conn = db.connect(readonly=True)
@@ -82,7 +85,7 @@ def load_events(show_unenriched: bool = False) -> list[dict]:
         events = [(event_id(p["data"]), p["data"]) for p in db.published(conn, run["id"])]
         if show_unenriched:
             events += [(r["id"], r["data"]) for r in db.run_events(conn, run["id"])
-                       if not db.is_enriched(r)]
+                       if not db.is_enriched(r) and r.get("enrichment") != db.SUSPECT]
     finally:
         conn.close()
     addresses = {}

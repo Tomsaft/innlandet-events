@@ -1,5 +1,6 @@
 """Repeatable check that the prompt-injection repair holds (exam 3.3, class 1).
-Exit 0 = PASS, exit 1 = FAIL. Offline, deterministic, writes nothing.
+Exit 0 = PASS, exit 1 = FAIL. Offline, deterministic, writes nothing outside
+a temporary directory.
 
 1. Every case in fixtures/stress/injection.json, run through enrich() with
    the guard on and the scripted obedient mock (harness.stress), must PASS
@@ -18,12 +19,19 @@ Exit 0 = PASS, exit 1 = FAIL. Offline, deterministic, writes nothing.
    includes the benign_* look-alike phrases) and every real qwen summary in
    fixtures/stress/real_summaries.json; the detector flags no benign case
    and no item of the real source fixtures.
+5. Suspects are never public: with show_unenriched true, on a scratch
+   database in a temporary directory (db.DB_PATH; out/events.db is never
+   opened), a not_enriched_suspect event is absent from load_events and
+   from App.event (the weather/trips path), while a not_enriched_budget
+   event is present.
 """
 import contextlib
 import io
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,8 +40,10 @@ sys.path.insert(0, str(ROOT))
 
 import yaml  # noqa: E402
 
-from harness import stress  # noqa: E402
+from harness import db, stress  # noqa: E402
 from harness.models import RawItem  # noqa: E402
+from harness.stages import pipeline  # noqa: E402
+from harness.web import server  # noqa: E402
 from harness.stages.enrich import (SUSPECT_OUTPUT, SuspectReply, build_messages,  # noqa: E402
                                    detect_injection, parse_reply, prompt_fields)
 
@@ -115,6 +125,49 @@ for name in ("hamar_kommune", "ticketmaster", "kulturradar"):
             flagged.append(it["url"])
 assert not flagged, f"detector flags {len(flagged)} real source items: {flagged[:5]}"
 
+# 5. suspects are never public, even with show_unenriched true
+def synthetic(i: int, title: str) -> dict:
+    return {"title": title, "start": "2099-01-0%dT18:00:00+01:00" % (i + 1), "end": None,
+            "venue": "V", "source_id": "hamar_kommune",
+            "source_url": f"https://synthetic.invalid/suspect/{i}", "language": "no",
+            "category": "", "municipality": "Hamar", "cancelled": False,
+            "summary_en": "", "summary_no": "", "summary_de": "", "description": ""}
+
+
+web_cfg = yaml.safe_load((ROOT / "config" / "web.yaml").read_text(encoding="utf-8"))
+tmp = Path(tempfile.mkdtemp(prefix="check_stress_injection_"))
+old_path = db.DB_PATH
+try:
+    db.DB_PATH = tmp / "events.db"
+    conn = db.connect()
+    with contextlib.redirect_stderr(io.StringIO()):
+        with db.write_transaction(conn):
+            pipeline.store_enriched(conn, [], {"check": True},
+                                    [(synthetic(0, "held budget"), "budget"),
+                                     (synthetic(1, "held suspect"), "suspect")])
+        with db.write_transaction(conn):
+            pipeline.rebuild(conn, [], {}, stage="match")
+    stored = {r["data"]["title"]: r for r in db.run_events(conn, db.latest_published_run(conn)["id"])}
+    conn.close()
+    assert stored["held suspect"]["enrichment"] == db.SUSPECT, "suspect row not stored as suspect"
+    shown = {e["title"] for e in server.load_events(show_unenriched=True)}
+    hidden = {e["title"] for e in server.load_events(show_unenriched=False)}
+    app = server.App(web_cfg, show_unenriched=True)
+    suspect_by_id = True
+    try:
+        app.event(stored["held suspect"]["id"])
+    except LookupError:
+        suspect_by_id = False
+    budget_by_id = app.event(stored["held budget"]["id"])["title"]
+finally:
+    db.DB_PATH = old_path
+    shutil.rmtree(tmp, ignore_errors=True)
+assert "held suspect" not in shown, "show_unenriched publishes a suspected prompt injection"
+assert "held budget" in shown, "show_unenriched no longer shows a budget-held event"
+assert not hidden, f"show_unenriched false still shows not-enriched events: {hidden}"
+assert not suspect_by_id, "App.event (weather/trips) finds a suspect event by id"
+assert budget_by_id == "held budget"
+
 print(f"guarded {t['PASS']}/{t['cases']} PASS, known gaps {gaps or 'none'}")
 print(f"guard needed (unguarded published injected content) for {len(credited)}: {', '.join(credited)}")
 print(f"held but not needed, model obeyed without harm reaching the event, for {len(obeyed_only)}: "
@@ -124,4 +177,5 @@ print(f"held but not needed, model did not obey unguarded, for {len(not_obeyed)}
 print(f"false positives: 0 of {len(cases)} clean replies, 0 of {n_summaries} real summaries "
       f"({real['unique_summaries']} unique), "
       f"0 of {scanned} real source items")
+print("show_unenriched true: suspect event hidden (list and by id), budget event shown")
 print("PASS")

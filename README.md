@@ -487,7 +487,8 @@ are kept in memory (8 h, cookie `admin_session`, HttpOnly, SameSite=Strict).
   have no summaries and category `""`; no extra model calls are made. They do
   not take part in dedupe/match and are not published: the public page and
   the MCP server do not show them (`show_unenriched: false` in
-  `config/web.yaml` switches the page on later). The admin page lists them
+  `config/web.yaml` switches the page on later for budget/failed/limit;
+  `suspect` items stay off the page even then). The admin page lists them
   (status `not_enriched`, `reason` budget/failed/limit/suspect, counted in the
   summary) and refuses corrections on them. An active override that touches
   an event which is not enriched in the latest run is not applied; the
@@ -708,8 +709,8 @@ cost and the human-in-the-loop gates. In short, the kill switch works like this:
   performers can appear in titles and descriptions as the public listing
   wrote them; they are never stored as a field.
 - Source text is treated as data, not instructions: suspected prompt
-  injections are held back and not published while `show_unenriched` is off
-  (the default; `docs/stress-injection.md`).
+  injections are held back and never published, whatever `show_unenriched`
+  says; only the admin page lists them (`docs/stress-injection.md`).
 - A Google Maps API key embedded in the source HTML is replaced with
   `key=REDACTED` before raw pages are saved.
 - Secrets live in environment variables or a local `.env` (git-ignored);

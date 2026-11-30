@@ -110,6 +110,9 @@ SCHEMA = [
 # ALTER TABLE ... ADD COLUMN, so old databases keep working.
 MIGRATIONS = [("events", "enrichment", "VARCHAR(32)")]
 ENRICHED = "enriched"
+# Prompt injection suspected: never public, whatever show_unenriched says
+# (its title or venue can be the attack text). The admin page still lists it.
+SUSPECT = "not_enriched_suspect"
 
 
 def is_enriched(row: dict) -> bool:

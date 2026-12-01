@@ -140,9 +140,12 @@ if it has none, the first copy (kept one first) whose end is after the
 published start (an end before that start is dropped); an end equal to the
 start counts as none, and a date-only
 copy's 23:59:59 counts only when it is on a later day (a multi-day
-listing). A span never shrinks: if any copy ends on a later day than the
-start, the latest such end is published (a one-day and a three-day listing
-of a fair show all three days). Where two known values disagree (another
+listing). An event lasting several days is never shortened: if any copy
+ends on a later day than the start, the latest such end is published (a
+one-day and a three-day listing of a fair show all three days). A same-day
+span can shrink: when copies end at different times on the start day, the
+start copy's end (or, if it has none, the first copy's with an end after
+the start) is kept, even if another copy ends later that day. Where two known values disagree (another
 start, e.g. doors vs show, or another end), the merge entry in
 `out/match.json` and in the admin decisions gets `time_conflict`, e.g.
 `{"start": ["2026-12-18T19:00:00+01:00", "2026-12-18T17:30:00+01:00"]}`
@@ -209,7 +212,7 @@ Expected (numbers depend on today's date): enrich prints
 60 turns reaches Hamar and the first Kulturradar items; the rest are stored
 as not enriched), then `N in, N out, 0 removed` from dedupe, `N in, M out,
 K merged` from match (on 2026-11-30: 60 in, 59 out, 1 merged), `PASS` for
-each check and `11/11 checks passed`. Note that this publishes the mock run as the live
+each check and `13/13 checks passed`. Note that this publishes the mock run as the live
 list for the web page.
 
 The same steps one at a time:
@@ -600,8 +603,9 @@ names, never arguments) and never returns descriptions or person fields.
 
 `eval/` holds the course acceptance checks; they read the JSON exports in
 `out/` and are left unchanged. `checks/` holds our own checks: the database side
-(below), plus the evaluation, stress-test and safe-operation checks, run after them by `python run.py all` (11 checks in total: the 3
-in `eval/` and the 8 in `run.py`'s `DB_CHECKS`; the database ones are below):
+(below), plus the evaluation, stress-test and safe-operation checks, run after them by `python run.py all` (13 checks in total: the 3
+in `eval/` and the 10 in `run.py`'s `DB_CHECKS`; the 3 database ones first,
+the other 7 in the second table below):
 
 | Check | What it asserts |
 |---|---|
@@ -626,6 +630,20 @@ into them. To check another
 copy: `python checks/check_db_match.py path/to/copy.db` (or set
 `EVENTS_DB`). The PII search ignores URLs (an id in a link path can look like
 a phone number).
+
+The other 7 checks in `DB_CHECKS` are offline and deterministic (mock model
+or no model) and never open `out/events.db` (scratch or in-memory databases,
+temporary directories, or no database at all):
+
+| Check | What it asserts |
+|---|---|
+| `checks/check_stress_injection.py` | every case of `fixtures/stress/injection.json` passes with the guard on (0 lost); the guard is credited only where, unguarded, injected content was published; mock triggers survive input cleaning; no false positives on benign cases, real summaries or the source fixtures; suspects are never public, even with `show_unenriched` |
+| `checks/check_suspect_review.py` | human review of suspected prompt injections: enrich stores suspects with origin, markers and text hash and holds reviewed/known texts without a model call; admin approve/hold/revoke on a scratch database (stale hash 409, approval inactive after the source text changes, audit 0 lost, the database checks pass, overrides and admin_log never deleted) |
+| `checks/check_stress_deps.py` | every case of `fixtures/stress/dependency.json` passes with the repair through HTTP and MCP with the same answers; "unavailable" answers are clear and hold no URL; the `--no-repair` baseline still reproduces the original code; the Breaker's half-open and Retry-After behaviour; only valid NSR ids are sent to Entur |
+| `checks/check_eval.py` | the labelled set `fixtures/eval/cases.json` is well formed and keeps its teeth; the real stages on it with the mock give 0 mechanical failures, 0 lost, pair precision and recall 1.0; mutated events fail the matching field; two runs give the same result |
+| `checks/check_eval_fixes.py` | the four defects the evaluation found stay fixed: naive/date-only times (Oslo offsets, no crash), PII redaction (MUST_REDACT / MUST_KEEP), municipality mapping, cancellation phrases (strong count, benign ticket terms do not) |
+| `checks/check_dupes_time.py` | duplicates with differing times on pure `match()` calls: `doors_vs_show` needs a stated doors time equal (±5 min) to the earlier start, and its near misses stay apart; the published start/end rules of `_resolve_time` (see "Match stage" above); the 3 h and next-day controls stay apart |
+| `checks/check_safe_ops.py` | kill switch through `run.main()` on a scratch database: each halt condition exits 4, stores every input, writes nothing to `out/` and leaves the published set unchanged; abandonment and the stop file; `source_drop` edge cases; the manual switch refuses gated commands (exit 5); secrets hygiene (`.env` untracked, no key-like value in tracked files, `out/` or `archive/`) |
 
 ## Command reference
 

@@ -18,8 +18,8 @@ this pins the edges, including the QA findings on the first doors rule.
    directions of the lecturer's 18:00 vs 18:00-19:00, no conflict); a
    date-only same-day 23:59:59 is no end; an end equal to the start is none;
    an end before the published start is dropped (published end None);
-   different same-day ends keep the kept copy's (time_conflict end); a span
-   never shrinks: a multi-day end wins over a one-day end (time_conflict end),
+   different same-day ends keep the kept copy's (time_conflict end); a
+   multi-day span is never shortened: a multi-day end wins over a one-day end (time_conflict end),
    also when a date-only multi-day kept copy takes a timed start.
 3. The controls stay apart: 3 h apart the same day, consecutive days.
 """
@@ -190,13 +190,13 @@ e, m = one("date-only multi-day kept copy: timed start, own multi-day end",
            dict(multi, source_id="hamar_kommune"), dict(timed, source_id="kulturradar"))
 assert e["start"] == timed["start"] and e["end"] == multi["end"] and e["time_known"], e
 assert m[0].get("time_taken_from_dropped") and "time_conflict" not in m[0], m
-e, m = one("QA: never shrink: date-only 13-15 Dec kept, timed 16:00-18:00",
+e, m = one("QA: never shorten a multi-day span: date-only 13-15 Dec kept, timed 16:00-18:00",
            dict(multi, source_id="hamar_kommune"),
            dict(timed, source_id="kulturradar", end="2026-12-13T18:00:00+01:00"))
 assert e["start"] == timed["start"] and e["end"] == multi["end"], e
 assert m[0]["time_conflict"] == {"end": [multi["end"], "2026-12-13T18:00:00+01:00"]}, m
 MES = dict(title="Julemesse på Hamar", venue="Hamar Olympiahall")
-e, m = one("never shrink: one day kept, three days dropped",
+e, m = one("never shorten a multi-day span: one day kept, three days dropped",
            H("m1", "2026-12-11T10:00:00+01:00", "2026-12-11T16:00:00+01:00", **MES),
            K("m3", "2026-12-11T10:00:00+01:00", "2026-12-13T16:00:00+01:00", **MES))
 assert e["end"] == "2026-12-13T16:00:00+01:00" and m[0].get("end_taken_from_dropped"), (e, m)

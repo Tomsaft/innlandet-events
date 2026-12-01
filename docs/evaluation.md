@@ -636,8 +636,10 @@ now compares the published event).
    - end: the start copy's; if it has none, the first copy (kept one first) whose end is after
      the start. A same-day date-only 23:59:59 and an end equal to the start are no end, and an
      end before the published start is dropped;
-   - a span never shrinks: if any copy ends on a later day than the start (multi-day), the
-     latest such end is published;
+   - an event lasting several days is never shortened: if any copy ends on a later day than
+     the start (multi-day), the latest such end is published. A same-day span can shrink:
+     different ends on the start day keep the start copy's end (or, if it has none, the first
+     copy's with an end after the start; recorded as `time_conflict`);
    - on a real disagreement between known values the merge entry gets `time_conflict:
      {"start"/"end": [published, other]}` (other = the dropped copy's value, or the kept
      copy's own value on the entry of the copy that replaced it), like `cancelled_conflict`. It
@@ -657,7 +659,7 @@ doors copy stating only its own time, no time, a non-matching time, "innslipp", 
 pair both ways, a plain 90-min second showing, 91 min, one source, a missing or other venue, a
 looser title, another day; QA's two input orders (19+19 and 20:30+20:30 by `base`); a copy with
 a `base` match never taken; a kept doors listing publishing the show time; the published-time
-rules including both never-shrink cases; the 3 h and next-day controls. `checks/check_eval.py`
+rules including both multi-day-end cases; the 3 h and next-day controls. `checks/check_eval.py`
 keeps precision and recall 1.0 on all 69 cases.
 
 ## Known limits

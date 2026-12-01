@@ -61,7 +61,7 @@ else input order). Empty fields of the kept copy are filled from the dropped
 one; nothing it already has is overwritten. Start and end are decided
 together (_resolve_time): the most specific consistent information wins (a
 timed start over a date-only one, the show time over the doors time, a
-known end over none, a span never shrinks), otherwise the kept copy's, and
+known end over none, a multi-day span never shortened), otherwise the kept copy's, and
 where known values disagree the merge entry gets `time_conflict`
 {"start"/"end": [published, other]}. Every output event gets
 `also_listed_at`: all source URLs of its cluster, its own first. The report
@@ -554,7 +554,11 @@ def _resolve_time(head: dict, head_info: _Info, others: list[_Info],
 
     The most specific consistent information wins; on a real disagreement
     the kept copy (most original source) wins, except that the doors time
-    never wins over the show time and an event's span never shrinks.
+    never wins over the show time and an event lasting several days is
+    never shortened. A same-day span CAN shrink: if the copies end at
+    different times on the start day, the start copy's end (or, if it
+    has none, the first copy's with an end after the start) is kept even
+    when another copy ends later that day (recorded as time_conflict).
     `others` is in priority order; `show` is the show copy of a doors_vs_show
     merge (None otherwise).
       start: the kept copy's, except (1) a doors_vs_show merge whose kept copy
@@ -562,11 +566,14 @@ def _resolve_time(head: dict, head_info: _Info, others: list[_Info],
              date-only kept copy: the first timed copy's start (and end).
       end:   the copy that gave the start; if it has none, the first copy
              (kept one first) whose end is after the published start (see
-             _end_of). Then never shrink: if any copy ends on a later day
-             than the published start (a multi-day listing) and later than
-             that end, its end (the latest one) is published. If no copy has
-             an end, the start copy's end stays as it is (None, or a
-             date-only 23:59:59 that the web reads as unknown).
+             _end_of: an end equal to the start, or a date-only 23:59:59 on
+             the start day, is no end). An end before the published start
+             is never published (it is set to None; an unparsable end is
+             left as the source gave it). Then multi-day: if
+             any copy ends on a later day than the published start and
+             later than that end, the latest such end is published. If no
+             copy has a usable end, the start copy's end stays as it is
+             (None, or a date-only 23:59:59 that the web reads as unknown).
     Changes `head` in place. Returns {"time_from", "end_from"} (source URLs
     of dropped copies or None) and "conflicts": {dropped source_url:
     {"start"/"end": [published, other]}}, only where two copies with a known
@@ -600,7 +607,7 @@ def _resolve_time(head: dict, head_info: _Info, others: list[_Info],
     first_day = oslo_local(start).date()
     multi = [(x, m) for m in [head_info] + others
              if (x := _end_of(m)) is not None and oslo_local(x).date() > first_day]
-    if multi:                                # never shrink a multi-day span
+    if multi:                                # never shorten a multi-day span
         x, m = max(multi, key=lambda xm: xm[0])
         if end is None or x > end:
             head["end"], end, end_src = m.e["end"], x, m

@@ -10,7 +10,7 @@
       "Bash(gh pr create *)", "Bash(gh pr edit *)", "Bash(gh pr comment *)"
     ],
     "deny": [
-      "Read(./.env)", "Read(./.env.local)", "Edit(/eval/**)",
+      "Read(./.env)", "Read(./.env.local)", "Edit(/eval/**)", "Edit(/harness/budget.py)",
       "Bash(gh pr merge *)", "Bash(gh pr review *)",
       "Bash(gh repo edit *)", "Bash(gh repo delete *)",
       "Bash(gh api *)", "Bash(gh auth *)", "Bash(gh secret *)"

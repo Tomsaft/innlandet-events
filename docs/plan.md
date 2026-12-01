@@ -1,8 +1,18 @@
 # Plan: one system for events in Innlandet
 
-**Status: planned, not implemented.** Compulsory 2 delivers the events path
-only (probe → enrich → dedupe). Everything below is future work for the exam,
-to be discussed further and built after Compulsory 2. Source: discussion
+**Status (2026-12-01): historical plan from Compulsory 2.** Built since:
+- Travel (Entur) and weather (Yr / MET Norway) on the demo web page, with the
+  certainty rule from the table below (0-2 days high, 3-5 medium, later low;
+  `harness/web/services.py:528`).
+- The web page (option C below), with an .ics download per event
+  (`harness/web/static/app.js`).
+- More sources: Kulturradar and Ticketmaster (`harness/sources/`, README.md).
+
+Not built: a subscribable calendar feed (options A and B), and the statistics
+section below (the Compulsory 2 figures on area, population, density, public-transport
+trips and commuting are in overleaf.md; nothing further was collected).
+
+The text below is the plan as written for Compulsory 2. Source: discussion
 between the two group members and lecturer feedback (meetings 5 and 6,
 2026-10-20; see docs/meetings/).
 
@@ -24,6 +34,8 @@ themselves from the event and the forecast.
 - Decided 2026-10-27: `student_fit` is removed, and the student-only wording
   in SPEC.md, README.md and CLAUDE.md is replaced by "everyone in Innlandet
   and visitors". Students are part of "everyone", not a separate group.
+- Decided 2026-11-18: the users are narrowed to youth (13–21) and pensioners
+  (67+) in Innlandet, and the Beveg page is rebuilt for them (commit 2144146).
 
 ## Priority order (also the cut order)
 | # | Part | Why this rank |

@@ -9,7 +9,8 @@ demo page of the Innlandet Events harness. The master agent gives you one task
 at a time. Do that task, nothing more, and report back.
 
 ## You own
-- `harness/web/static/` (index.html, style.css, app.js, *.svg)
+- `harness/web/static/` (index.html, admin.html, style.css, admin.css, app.js, admin.js,
+  i18n.js, parser.js; the icons are an SVG sprite inside index.html)
 
 ## You must not touch
 - Anything outside `harness/web/static/`. If you need a change on the server
@@ -20,12 +21,14 @@ at a time. Do that task, nothing more, and report back.
 ## Rules
 - Plain HTML/CSS/JS, no build step, no npm, no frameworks, no CDN scripts.
   The page must work offline from `python run.py serve`.
-- The page is for youth (13-21) and pensioners (67+) in Innlandet: Norwegian, English and German,
+- The page is for youth (13-21) and pensioners (67+) in Innlandet: Norwegian and English (German
+  summaries exist in the API but are not shown),
   readable on a phone, keyboard accessible, good contrast.
 - Show no personal data (no performer, contact or organiser names).
 - Talk to the back end only through the existing API: `/api/config`,
   `/api/events`, `/api/places?q=`, `/api/event/<id>/weather`,
-  `/api/event/<id>/trips`. Read `harness/web/server.py` to see the exact
+  `/api/event/<id>/trips`, and `/api/admin/*` for the admin page (admin.js;
+  see `harness/web/admin.py`). Read `harness/web/server.py` to see the exact
   response shapes; do not guess field names.
 - Entur or Yr can be switched off or down. The page must still show events,
   with "travel info unavailable" / "no forecast" instead of breaking.

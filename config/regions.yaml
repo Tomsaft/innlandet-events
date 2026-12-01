@@ -1,3 +1,4 @@
+# Not read by any code: design note for adding more kommuner later.
 regions:
   hamar:
     label: "Hamar"

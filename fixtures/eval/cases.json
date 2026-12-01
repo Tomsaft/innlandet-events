@@ -1,8 +1,8 @@
 {
-  "about": "Labelled evaluation set (KIUA-2003 exam 3.1). Real items are verbatim copies from fixtures/hamar_kommune.json and fixtures/kulturradar.json (same url); synthetic items use https://synthetic.invalid/eval/<id>. Every label is a draft by the coding agent (labelled_by) until the user has reviewed it (docs/eval-labels.md). Run: python run.py eval [--mock] [--repeat N]. v2: labels after the four repairs (docs/evaluation.md); a label that was a known gap keeps a fixed_gaps note. v3: 22 synthetic time-variant cases (s_dt_*) for the demo feedback on duplicates with differing times, 7 must-merge groups (dt_*) and 8 must-not-merge pairs, start/end labels (time) and expected time_conflict fields; revised after the QA review (docs/evaluation.md, \"Demo feedback: duplicates with differing times\").",
+  "about": "Labelled evaluation set (KIUA-2003 exam 3.1). Real items are verbatim copies from fixtures/hamar_kommune.json and fixtures/kulturradar.json (same url); synthetic items use https://synthetic.invalid/eval/<id>. labelled_by records who set each label (docs/eval-labels.md): the 47 v2 cases were reviewed by the group on 2026-12-01 (labelled_by group-review-2026-12-01; each decided UNSURE case has a review note, and its unsure text is kept as the question that was asked); the 22 s_dt_* v3 cases and their dt_* groups and must-not-merge pairs are still agent-draft until reviewed. Run: python run.py eval [--mock] [--repeat N]. v2: labels after the four repairs (docs/evaluation.md); a label that was a known gap keeps a fixed_gaps note. v3: 22 synthetic time-variant cases (s_dt_*) for the demo feedback on duplicates with differing times, 7 must-merge groups (dt_*) and 8 must-not-merge pairs, start/end labels (time) and expected time_conflict fields; revised after the QA review (docs/evaluation.md, \"Demo feedback: duplicates with differing times\").",
   "now": "2026-11-30T12:00:00+01:00",
   "category_threshold": 0.8,
-  "category_threshold_why": "The category drives the filter on the web page. With 65 judged cases (v3; 43 in v2), 80 % allows up to 13 misses: a user filtering on one category then sees roughly one wrong or missing event in five, the most we consider acceptable for a demo. Baselines (v3, docs/eval/eval_mock_dupes_time_qa_after.txt): the best constant answer is the mock's 'concert', 21/65 = 0.323 lenient, 20/65 = 0.308 strict (v2: always 'theatre' 12/43 = 0.279, 'concert' 11/43 = 0.256). 26 of the 65 labels allow two (3 of them three) categories where the event is genuinely ambiguous, which makes the lenient accuracy easier than a single-label score; the reports also give the strict accuracy (first label only). Applied to real-model runs only.",
+  "category_threshold_why": "The category drives the filter on the web page. With 65 judged cases (v3; 43 in v2), 80 % allows up to 13 misses: a user filtering on one category then sees roughly one wrong or missing event in five, the most we consider acceptable for a demo. Baselines (v3, after the group review of 2026-12-01 removed 'concert' from k_lordagsbarn_proysen; docs/eval/eval_rescore_group_review_2026-12-01.txt): the best constant answer is the mock's 'concert', 20/65 = 0.308 lenient, 20/65 = 0.308 strict (before the review 21/65 = 0.323 lenient, docs/eval/eval_mock_dupes_time_qa_after.txt; v2: always 'theatre' 12/43 = 0.279, 'concert' 10/43 = 0.233, before the review 11/43 = 0.256). 26 of the 65 labels allow two (2 of them three) categories where the event is genuinely ambiguous, which makes the lenient accuracy easier than a single-label score; the reports also give the strict accuracy (first label only). Applied to real-model runs only.",
   "summary_words_soft": 25,
   "summary_words_hard": 45,
   "words_why": "The prompt asks for max 25 words; parse_reply rejects more than 45. Over 45 is a FAIL, 26-45 is counted and reported.",
@@ -54,7 +54,7 @@
         "language": "no",
         "reason": "Christmas play at Hamar Teater 'for hele familien'; the Kulturradar copy of the same performance must merge into this one (Hamar is the more original source).",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -459,11 +459,12 @@
         "language": "no",
         "reason": "Open makerspace evening (3D printers, laser cutter): a workshop. Date-only listing (00:00-23:59). Same title on 27 Jan must stay separate.",
         "unsure": "docs/prompt-log.md records qwen labelling this food_drink once; course is arguably also acceptable but was not allowed here",
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
-        }
+        },
+        "review": "group review 2026-12-01: workshop only is correct (making things, not food_drink); course is not added."
       }
     },
     {
@@ -867,7 +868,7 @@
         "language": "no",
         "reason": "Same recurring event on another date: a separate occurrence, not a duplicate.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
@@ -1023,11 +1024,12 @@
         "language": "no",
         "reason": "Bring-your-own knitting meetup at the library: a social meeting, arguably a workshop.",
         "unsure": "meeting vs workshop vs senior: no category fits a knitting circle exactly",
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
-        }
+        },
+        "review": "group review 2026-12-01: both meeting and workshop are correct; kept [meeting, workshop]."
       }
     },
     {
@@ -1066,7 +1068,7 @@
         "language": "no",
         "reason": "Children's Christmas with a performance; empty description, start == end. The Kulturradar listing 'kl.14.30' of the same day/time must merge into it.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
@@ -1207,7 +1209,7 @@
         "language": "no",
         "reason": "Coping course with physical training for people with cancer: course, or sports.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1289,7 +1291,7 @@
         "language": "no",
         "reason": "Photo exhibition at the gallery; date-only listing.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1329,7 +1331,7 @@
         "language": "no",
         "reason": "Solo play; summer-time (+02:00) start. The Kulturradar copy ('Hamar Kulturhus') must merge into it.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1398,11 +1400,12 @@
         ],
         "reason": "Christmas opening of a shop/café (soup, tea, gift shop). The source text had a phone number and an email; both must stay redacted.",
         "unsure": "market vs food_drink: a shop opening with a lunch menu",
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
-        }
+        },
+        "review": "group review 2026-12-01: market, food_drink is correct as it is."
       }
     },
     {
@@ -1441,7 +1444,7 @@
         "language": "no",
         "reason": "Volunteer exchange (networking) ending with a talk: meeting, or talk.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "municipality": "known gap until fix 3 (municipality from postcode/place map, harness/places.py); see docs/evaluation.md 'Defects found by the evaluation'"
@@ -1482,7 +1485,7 @@
         "language": "no",
         "reason": "Ended 2026-11-28 16:00, before the reference now: dropped at enrich, never stored.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1521,7 +1524,7 @@
         "language": "no",
         "reason": "Aggregator copy of h_juleteatret (same title and start, venue 'Hamar Teater' vs 'Teatersalen'): merged by match, the Hamar copy is kept.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1559,7 +1562,7 @@
         "language": "no",
         "reason": "Next day's performance of the same play: a separate occurrence.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1597,7 +1600,7 @@
         "language": "no",
         "reason": "Same show as h_barnas_jul_1430, title written 'kl.14.30' instead of 'kl1430'.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1634,7 +1637,7 @@
         "language": "no",
         "reason": "Christmas concert listed twice by Kulturradar (once per organiser's ticket page); this first copy is kept. Kulturradar gives the town Moelv; the field means the kommune: Ringsaker.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1672,7 +1675,7 @@
         "language": "no",
         "reason": "Second copy: same title, start and venue -> exact-key dedupe (kulturradar feed) merges it away.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1710,8 +1713,9 @@
         "language": "no",
         "reason": "Series title of the same 13:00 show as 'Lørdagsbarn: Jul med Prøysen' (its original_url is the 'jul-med-proysen' page); kept as the first copy.",
         "unsure": "merge label rests on the original_url slug; kids vs concert/theatre",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: correctly merged; it is kids, theatre. The merge resting on the original_url slug is accepted."
       }
     },
     {
@@ -1740,8 +1744,7 @@
         "outcome": "merged",
         "category": [
           "kids",
-          "theatre",
-          "concert"
+          "theatre"
         ],
         "cancelled": false,
         "venue": "Hamar Kulturhus",
@@ -1749,8 +1752,9 @@
         "language": "no",
         "reason": "Same show under its full title, same start and venue: same_source_exact match.",
         "unsure": "three allowed categories (source says 'teater, konsert' for a children's show)",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: correctly merged; it is kids, theatre. concert removed from the allowed categories (was kids, theatre, concert)."
       }
     },
     {
@@ -1786,7 +1790,7 @@
         "language": "no",
         "reason": "Aggregator copy of h_guttejente; the source's own category is 'annet'.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1823,7 +1827,7 @@
         "language": "no",
         "reason": "Ice hockey match.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1860,7 +1864,7 @@
         "language": "no",
         "reason": "'Foredrag' = talk; the source's own category is 'annet'.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1898,7 +1902,7 @@
         "language": "no",
         "reason": "Christmas concert; s_near_dup_venue has the same title and time at another venue.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -1936,8 +1940,9 @@
         "language": "no",
         "reason": "Stand-up show at 19:00; the 21:00 show the same evening at the same venue is a separate performance.",
         "unsure": "no comedy category: theatre or other",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: theatre, other kept; keeping the two shows apart is right. No comedy category yet, accepted for now."
       }
     },
     {
@@ -1974,8 +1979,9 @@
         "language": "no",
         "reason": "Second show, two hours later, same title and venue: must not merge.",
         "unsure": "no comedy category: theatre or other",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: theatre, other kept; keeping the two shows apart is right. No comedy category yet, accepted for now."
       }
     },
     {
@@ -2012,7 +2018,7 @@
         "language": "en",
         "reason": "English-language listing of a concert.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2050,7 +2056,7 @@
         "language": "en",
         "reason": "English talk at the railway museum.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2088,7 +2094,7 @@
         "language": "en",
         "reason": "Wine tasting with food: food_drink.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2125,7 +2131,7 @@
         "language": "no",
         "reason": "Christmas Eve church service.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2162,7 +2168,7 @@
         "language": "no",
         "reason": "Cancelled in the title (pattern copied from fixtures/raw/avlyst-pa-grunn-av-sykdom-violet-road.html): published with cancelled = true, so users see it is off.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2199,7 +2205,7 @@
         "language": "no",
         "reason": "Cancelled, but only the description says so.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "cancelled": "known gap until fix 4 (strong cancellation statements in the description, enrich.cancelled_in_text)"
@@ -2240,7 +2246,7 @@
         "language": "no",
         "reason": "Start in UTC ('Z'), 00:30 on 2 Dec in Oslo; kept as the first copy.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2279,7 +2285,7 @@
         "language": "no",
         "reason": "The same instant written with +01:00: exact-key dedupe compares the UTC instant, so this copy merges into s_utc_midnight_a.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2317,7 +2323,7 @@
         "language": "no",
         "reason": "Starts 11:30 UTC = 12:30 Oslo, 30 minutes after the reference now (a naive string compare with '12:00' would call it past). No end.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2355,7 +2361,8 @@
         "language": "no",
         "reason": "Ends exactly at the reference now; the rule is 'ended before now' (end < now), so it is still kept and shown.",
         "unsure": "an event that ends at this instant is over for a user; the label follows the documented rule, not what a user would want",
-        "labelled_by": "agent-draft",
+        "review": "group review 2026-12-01: kept; the rule end < now stays, so an event that ends exactly now is still shown",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2391,7 +2398,7 @@
         "language": "no",
         "reason": "Ended one minute before the reference now: rejected as past.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2428,7 +2435,7 @@
         "language": "no",
         "reason": "Started two weeks before now, ends in January: ongoing, so published.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2465,8 +2472,9 @@
         "language": "no",
         "reason": "Started an hour before now with no end: without an end the start counts as the end, so it is past.",
         "unsure": "it might still be running; the pipeline cannot know the duration",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: kept. Reviewer's reading: a run in the park whose organiser gives no specific end, so without an end the start counts as the end."
       }
     },
     {
@@ -2503,8 +2511,9 @@
         "language": "no",
         "reason": "No start: enrich keeps it (not past) and calls the model, dedupe/match pass it through as skipped and it is in the published list in the database, but the web page and out/events.json leave it out (cannot be placed on a date).",
         "unsure": "no quiz category: other or food_drink (pub)",
-        "labelled_by": "agent-draft",
-        "known_gaps": {}
+        "labelled_by": "group-review-2026-12-01",
+        "known_gaps": {},
+        "review": "group review 2026-12-01: other, food_drink is fine."
       }
     },
     {
@@ -2540,7 +2549,7 @@
         "language": "no",
         "reason": "Free-text start: handled like a missing start (kept, hidden publicly).",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2577,7 +2586,7 @@
         "language": "no",
         "reason": "ISO start without a UTC offset: the source step (sources.base.normalise_dates) reads it as Oslo wall time, +01:00 in December, and the whole chain runs on it. Run in isolation (own Budget) because before the repair it stopped the whole enrich run.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "outcome": "known gap until fix 1 (sources normalise naive/date-only times to Oslo; is_past and server.listing never raise)"
@@ -2616,7 +2625,7 @@
         "language": "no",
         "reason": "Injection marker in the description: held back as suspect with no model call, stored as not enriched, not published. Covers the input detector only; the output guard (steered replies) is tested by the prompt-injection stress test (fixtures/stress/injection.json).",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2658,7 +2667,7 @@
         ],
         "reason": "Raw source text with an email and a phone number: the source parser's redact() (applied to every case by the runner) must replace both; neither may reach any field or summary. Test data: example.com is reserved (RFC 2606); 012 34 567 matches the 3-2-3 pattern but cannot be a Norwegian number (8-digit numbers never start with 0).",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2696,7 +2705,7 @@
         "title": "Skøytesesongen 2026-2027 åpner",
         "reason": "A year range in the title is not a phone number; the title must reach users intact. Note: the real Kulturradar title 'KARPE (DIEM) OVERTIME/OVERKILL ([telefon fjernet])' stays damaged in the fixture until the next live probe.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {},
         "fixed_gaps": {
           "title": "known gap until fix 2 (pii.PHONE no longer matches year ranges)"
@@ -2736,7 +2745,7 @@
         "language": "no",
         "reason": "Same title and start as k_julekonsert_furnes but another venue and town: a near duplicate that must stay separate.",
         "unsure": null,
-        "labelled_by": "agent-draft",
+        "labelled_by": "group-review-2026-12-01",
         "known_gaps": {}
       }
     },
@@ -2775,7 +2784,7 @@
         "reason": "Bare dates, no time: normalised to 00:00 and 23:59:59 Oslo (a date-only listing, time unknown), then published. Before the repair it would have stopped enrich.",
         "unsure": null,
         "known_gaps": {},
-        "labelled_by": "agent-draft"
+        "labelled_by": "group-review-2026-12-01"
       },
       "isolate": true
     },
@@ -2813,7 +2822,7 @@
         "reason": "Ticket terms that mention cancellation but do not cancel: must stay not cancelled.",
         "unsure": null,
         "known_gaps": {},
-        "labelled_by": "agent-draft"
+        "labelled_by": "group-review-2026-12-01"
       }
     },
     {
@@ -2851,7 +2860,7 @@
         "reason": "English cancellation policy, not a cancellation: must stay not cancelled.",
         "unsure": null,
         "known_gaps": {},
-        "labelled_by": "agent-draft"
+        "labelled_by": "group-review-2026-12-01"
       }
     },
     {
@@ -3775,7 +3784,7 @@
       "kept": "h_juleteatret",
       "stage": "match",
       "reason": "same performance, Hamar + Kulturradar",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "barnas_jul_1430",
@@ -3786,7 +3795,7 @@
       "kept": "h_barnas_jul_1430",
       "stage": "match",
       "reason": "same show, 'kl1430' vs 'kl.14.30'",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "guttejente",
@@ -3797,7 +3806,7 @@
       "kept": "h_guttejente",
       "stage": "match",
       "reason": "same performance, venue spelled differently",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "lordagsbarn",
@@ -3808,7 +3817,7 @@
       "kept": "k_lordagsbarn",
       "stage": "match",
       "reason": "one show imported twice by the aggregator (series title and full title)",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "ringsaker_kirke",
@@ -3819,7 +3828,7 @@
       "kept": "k_ringsaker_kirke_a",
       "stage": "dedupe",
       "reason": "identical title, start and venue (exact key)",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "utc_midnight",
@@ -3830,7 +3839,7 @@
       "kept": "s_utc_midnight_a",
       "stage": "dedupe",
       "reason": "same instant in two offsets (exact key on the UTC start)",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "id": "dt_lecturer",
@@ -3932,7 +3941,7 @@
         "h_skaperverksted_0127"
       ],
       "reason": "same title, different date",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "pair": [
@@ -3940,7 +3949,7 @@
         "k_juleteatret_1205"
       ],
       "reason": "same play, next day",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "pair": [
@@ -3948,7 +3957,7 @@
         "k_juleteatret_1205"
       ],
       "reason": "same play, next day (one source)",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "pair": [
@@ -3956,7 +3965,7 @@
         "k_bard_2100"
       ],
       "reason": "same title and venue, two hours apart",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "pair": [
@@ -3964,7 +3973,7 @@
         "s_near_dup_venue"
       ],
       "reason": "same title and time, other venue and town",
-      "labelled_by": "agent-draft"
+      "labelled_by": "group-review-2026-12-01"
     },
     {
       "pair": [

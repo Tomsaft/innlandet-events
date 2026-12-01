@@ -8,5 +8,4 @@ def make_client(provider: str = "ollama", mock: bool = False) -> LLMClient:
         return MockClient()
     if provider == "ollama":
         return OllamaClient()
-    # Later: if provider == "anthropic": return AnthropicClient()
     raise ValueError(f"Unknown provider: {provider}")

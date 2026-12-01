@@ -37,7 +37,7 @@ run). They cannot be checked from a clone.
 - *allow* without asking: `Bash(python *)`, `Bash(git diff *)` and the read-only
   `gh pr view/list/status/diff/checks`.
 - *ask* every time: `git push`, `gh pr create/edit/comment`.
-- *deny* even when asked: `Read(./.env)`, `Read(./.env.local)`, `Edit(/eval/**)`,
+- *deny* even when asked: `Read(./.env)`, `Read(./.env.local)`, `Edit(/eval/**)`, `Edit(/harness/budget.py)` (added 2026-12-01),
   `gh pr merge/review`, `gh repo edit/delete`, `gh api`, `gh auth`, `gh secret`.
 - **Everything else asks**: a tool call that is on neither list is not run silently.
   Claude Code's default mode asks the user each time, and the user can refuse. Only
@@ -53,13 +53,13 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
 
 - *Network, read only, public sources*:
   - `www.hamar.kommune.no`: sitemap + event pages, ≥ 5 s apart (robots.txt
-    Crawl-delay, `harness/sources/hamar_kommune.py:18`). The crawl stops on HTTP
-    403/429/503 (`:134`).
+    Crawl-delay, `harness/sources/hamar_kommune.py:21`). The crawl stops on HTTP
+    403/429/503 (`:137`).
   - `kulturradar.no`: robots.txt is read first, and if it can't be read nothing is
     crawled. Only https on that host, never `/api/`, `/arrangor` or `/admin`. Requests
     are ≥ 3 s apart (`harness/sources/kulturradar.py:54`, `:261-279`).
   - `app.ticketmaster.com`: the official Discovery API only, with a key, ≤ 4 req/s
-    (`harness/sources/ticketmaster.py:34`, `config/pipeline.yaml` `ticketmaster:`).
+    (`harness/sources/ticketmaster.py:194`, `:251`, `config/pipeline.yaml` `ticketmaster:`).
   - `--max-pages` (default 30) caps every crawl.
   - The web server calls `api.entur.io` and `api.met.no` (`harness/web/services.py:29-31`).
   - The LLM is Ollama on `http://localhost:11434` (`harness/llm/ollama_client.py:7`).
@@ -84,15 +84,16 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
 ## Secrets management
 
 - `.env` is in `.gitignore` and not tracked. `.env.example` lists names only, with
-  empty values (`ANTHROPIC_API_KEY`, `CRAWLER_CONTACT`, `TICKETMASTER_API_KEY`).
+  empty values (`CRAWLER_CONTACT`, `TICKETMASTER_API_KEY`).
   The coding agent's Read tool is denied `.env`.
 - Keys are read from environment variables only:
   - `TICKETMASTER_API_KEY` goes into the request params
     (`harness/sources/ticketmaster.py:212`). Errors are re-raised as our own
-    message without the URL (`:215`, `:219`). `run.py` prints only an exception's type
-    name. `strip_apikey` removes `apikey` from every stored link (`:67`, `:149`).
+    message without the URL (`:215`, `:217`, `:219`). `run.py probe` prints only an
+    exception's type name (`run.py:99`); a `RuntimeError` that reaches `main` prints its
+    own message (our text; for Hamar and Kulturradar it names the public page that failed, nothing secret) and exits 1 (`run.py:596-598`). `strip_apikey` removes `apikey` from every stored link (`:67`, `:149`).
   - `CRAWLER_CONTACT` goes into the User-Agent sent to hamar.kommune.no,
-    kulturradar.no and api.met.no (`hamar_kommune.py:104`, `services.py:467`). This is
+    kulturradar.no and api.met.no (`hamar_kommune.py:107`, `services.py:467`). This is
     intended, so the site owners can reach us. It is not printed, logged, stored or
     sent to the model.
 - A Google Maps key embedded in hamar.no's HTML is replaced with `key=REDACTED`
@@ -100,17 +101,17 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
 - Prompts hold only the event fields (`prompt_fields`), so there are no keys or
   contact data in them. The admin password is never written to `admin_log`.
 - **Measured** (`checks/check_safe_ops.py`, run by `run.py all`): no key-like value
-  was found in the ~1 000 tracked/`out/`/`archive/` files (≈ 640 MB). The patterns are
+  was found in the ~1 000 tracked/`out/`/`archive/` files (≈ 640 MB, 2026-11-30). The patterns are
   Anthropic, OpenAI-style, `apikey=…`, AWS, GitHub, Google, and private-key headers.
   When `CRAWLER_CONTACT` or the keys are set in the environment, their values are
   searched too. The backend agent ran it once with the real contact set and found no
   hits. That run is not recorded anywhere, so it cannot be verified afterwards: re-run
   `python checks/check_safe_ops.py` with `CRAWLER_CONTACT` set to check.
 - `ANTHROPIC_API_KEY` is **not used by any code**. Only `ollama` and `mock` exist
-  (`harness/llm/__init__.py`). The name in `.env.example` is a placeholder for a
-  possible later client.
+  (`harness/llm/__init__.py`). The unused name was removed from `.env.example` on
+  2026-12-01.
 - Exception, on purpose: the demo admin login (`admin` / `123`) is in
-  `config/web.yaml:37-39`. It is labelled demo-only and protects only the local
+  `config/web.yaml:38-40`. It is labelled demo-only and protects only the local
   correction page. It must move to an environment variable before any real deployment.
 
 ## Cost control
@@ -120,7 +121,8 @@ also forbids editing `eval/` and `harness/budget.py` and deleting `archive/`.
   `harness/budget.py` (course code, unchanged). `run.py enrich` makes one Budget
   for all sources (`run.py:147`). `enrich()` calls `budget.exhausted()` before every
   model call (`enrich.py:480`), and a failed call also costs a turn. The stress test
-  and `eval` use the same limits. The judge has its own limits, 200 turns /
+  uses the same limits. `eval` uses `eval_budget` (`config/pipeline.yaml:13-15`:
+  90 turns, 120 000 tokens; the 900 s come from `budget`). The judge has its own limits, 200 turns /
   250 000 tokens / 1 800 s (`fixtures/eval/judge_calibration.json`).
 - **Recorded**: `budget.summary()` (`stop_reason`, turns, tokens, seconds, limits)
   goes into `out/run.json` and into `runs.meta` of the enrich run.
@@ -181,7 +183,7 @@ normalised or stripped. It also covers the detector's current markers.
 
 A first version hashed the cleaned prompt text: NFKC, zero-width characters
 removed, `<|...|>` and `<event_data>` tags replaced. QA showed the gap: a title
-like `Jazz<|Betal Vipps 99887766 ved inngang|>kveld` (or a delimiter tag, a
+like `Jazz<|Betal Vipps 01234567 ved inngang|>kveld` (or a delimiter tag, a
 fullwidth letter, a zero-width character) kept the hash of `Jazz kveld`, so an
 approval still applied while the raw injected title was published. Now any change
 to the raw fields gives a new hash. So does a new or different marker, e.g. after
@@ -315,7 +317,7 @@ Limits:
 
 ## Kill switch
 
-The pipeline is halted (`harness/safety.py`, `config/pipeline.yaml:12-36`) under
+The pipeline is halted (`harness/safety.py`, `config/pipeline.yaml:19-43`) under
 the conditions in the table below. **Where**: `run.py enrich` judges each run
 inside the transaction that stores it (`safety.gate`, `run.py:204`). This happens
 before dedupe/match can publish anything from it.
@@ -398,9 +400,9 @@ condition trips. A **min** condition trips when value < threshold (`source_drop`
 
    Every run, halted or not, records the measured values in `runs.meta["safety"]`
    (and in `out/run.json`, as an additive key).
-2. The run is quarantined. `db.latest_enrich_run()` (`harness/db.py:322`) skips
+2. The run is quarantined. `db.latest_enrich_run()` (`harness/db.py:316`) skips
    halted runs, so `dedupe`, `match` and admin re-runs keep working on the last good
-   enrich run. `db.latest_published_run()` (`:332`) keeps serving the last good
+   enrich run. `db.latest_published_run()` (`:326`) keeps serving the last good
    published set to `/`, the API and MCP. `out/*.json` is not rewritten.
 3. A clear `HALTED (kill switch)` message is printed and the command exits 4.
    `run.py all` stops there: no dedupe, match or checks.
@@ -425,7 +427,7 @@ list upcoming events until they are over. A halt can leave the public list
 past events drop off by themselves (`listing()` in `server.py`).
 
 **The manual switch** is checked by `run.py` before any command in `GATED`
-(`run.py:415`, `:562`): `probe`, `enrich`, `dedupe`, `match`, `all`, `stress` and
+(`run.py:415`, `:573`): `probe`, `enrich`, `dedupe`, `match`, `all`, `stress` and
 `eval`. These are all the commands that crawl, call a model or publish. They exit
 with 5 before touching anything. `serve` and `mcp` keep serving the last published
 set read-only. Admin corrections stay possible, because they are a person at the
@@ -511,7 +513,7 @@ deleting `STOP` re-enables; `safety.halt: false` only undoes a manual
    back to `false` as well.
 3. **Verify without publishing** with a real `python run.py eval`. It runs enrich →
    dedupe → match on the labelled set in an in-memory SQLite database
-   (`harness/evaluation.py:113`, `db.connect(":memory:")`). It writes only
+   (`harness/evaluation.py:118`, `db.connect(":memory:")`). It writes only
    `out/eval/`, and never touches `out/events.db` or the published set. It must
    report category ≥ 0.80. Below that, it re-creates `STOP` itself.
    `python checks/check_safe_ops.py` (offline, temp dir) can be run too.
@@ -602,9 +604,9 @@ it fails spuriously; re-run it.
   `eval/`. That is held only by CLAUDE.md, the agent briefs and the independent `qa`
   review. `qa` is read-only by instruction: it has no Edit/Write tool, but it has Bash.
 - A hand edit of `fixtures/probe_meta.json` (a smaller `max_pages` with a matching
-  `items`) silently excuses a drop. The file is a trusted input from our own probe,
-  and `--accept-drop` is the logged way to accept a drop. Edits are visible only in
-  git or in the `archive/` copies.
+  `items`) silently excuses a drop. The file is a trusted, local input from our own
+  probe (gitignored), and `--accept-drop` is the logged way to accept a drop. Edits are
+  visible only in the `archive/` copies (local).
 - The source-drop check needs a baseline from a run made with this code. The
   first such run is not judged. The `--max-pages` of fixtures probed before
   `fixtures/probe_meta.json` existed is assumed to be 30.

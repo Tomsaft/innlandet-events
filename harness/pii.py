@@ -2,9 +2,9 @@ import re
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Norwegian phone numbers: 8 digits, optional +47/0047, or a bare 47 right in
-# front of the 8 digits ("47 91 23 45 67", "4791234567"; also glued to a word:
-# "tlf+4791234567"), written as one block, 2-2-2-2 or 3-2-3 with a space or
-# hyphen between groups, or with dots only ("91.23.45.67", "912.34.567"). Only
+# front of the 8 digits ("47 01 23 45 67", "4701234567"; also glued to a word:
+# "tlf+4701234567"), written as one block, 2-2-2-2 or 3-2-3 with a space or
+# hyphen between groups, or with dots only ("01.23.45.67", "012.34.567"). Only
 # the number (with its prefix) is replaced: the text around it is kept
 # ("tlf 012 34 567 eller" -> "tlf [telefon fjernet] eller").
 # Not phone numbers (lookarounds): ISO dates, also a number that would start

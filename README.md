@@ -2,8 +2,9 @@
 
 A small agentic harness that collects public event listings in Innlandet
 (starting with Hamar), normalises them with an LLM, removes duplicates, and
-produces short English/Norwegian summaries for everyone in Innlandet and
-visitors. Course project for KIUA-2003, University of Inland Norway.
+produces short English/Norwegian summaries for youth (13–21) and pensioners
+(67+) in Innlandet. (The model also writes a German summary, `summary_de`; `/api/events`
+returns it, the page shows NO/EN only.) Course project for KIUA-2003, University of Inland Norway.
 
 Each stage writes a file and has an independent check that exits 0 (PASS)
 or 1 (FAIL): the course checks in `eval/` read the JSON exports, and our own
@@ -211,7 +212,7 @@ Expected (numbers depend on today's date): enrich prints
 `not enriched (budget stop), per source: {'kulturradar': ...}` (the Budget of
 60 turns reaches Hamar and the first Kulturradar items; the rest are stored
 as not enriched), then `N in, N out, 0 removed` from dedupe, `N in, M out,
-K merged` from match (on 2026-11-30: 60 in, 59 out, 1 merged), `PASS` for
+K merged` from match (on 2026-11-30, local run, not committed: 60 in, 59 out, 1 merged), `PASS` for
 each check and `13/13 checks passed`. Note that this publishes the mock run as the live
 list for the web page.
 
@@ -258,7 +259,7 @@ every model call is under `Budget` (the `--deps` test calls no model). Results g
 the committed evidence is in `docs/eval/` and `docs/stress/`.
 
 ```powershell
-# Evaluation harness: 47 labelled cases (typical, boundary, must-reject)
+# Evaluation harness: 69 labelled cases (47 + 22 time-variant duplicates)
 python run.py eval --mock            # deterministic, seconds
 python run.py eval                   # real model (Ollama); add --repeat 3 for model variance
 python run.py eval --judge           # LLM-as-judge on the latest real run (--judge-model NAME)
@@ -287,6 +288,15 @@ accuracy below 0.80 switches autonomous operation off (see
 Only needed if you want fresh data. The crawler identifies itself with a
 contact address, waits at least 5 s between requests (robots.txt
 `Crawl-delay`), and stops on HTTP 403/429/503.
+
+**Terms (hamar.kommune.no):** we found no stated reuse terms for the
+calendar, and no lecturer answered our question about it, so this is our own
+judgement. robots.txt sets `Crawl-delay: 5`, disallows `/sok/` and blocks
+the AI crawler ClaudeBot. Our crawler is not ClaudeBot: it has
+its own User-Agent with a contact address, keeps the delay and never requests
+`/sok/`. It does feed a language model, so we treat this as a borderline case
+and publish only event facts, our own short summaries and a link to the
+original listing, never the page text.
 
 ```powershell
 $env:CRAWLER_CONTACT = "your.name@example.com"
@@ -658,8 +668,8 @@ temporary directories, or no database at all):
 | `--repeat N` | eval | Repeat the real eval N times (model variance) |
 | `--judge`, `--judge-model NAME` | eval | LLM-as-judge for NO/EN summary agreement (default `llama3.2:3b`) |
 | `--accept-drop SOURCE` + `--accept-reason TEXT` | enrich, all | A person accepts a real drop in a source's item count (kill switch `source_drop`); logged in the run |
-| `--config PATH` | probe, enrich, all, stress, eval | Pipeline config (default `config/pipeline.yaml`); also read by the manual kill-switch check |
-| `--web-config PATH` | serve | Demo page config (default `config/web.yaml`) |
+| `--config PATH` | probe, enrich, match, all, stress, eval, serve | Pipeline config (default `config/pipeline.yaml`); dedupe reads only its kill-switch settings; not used by mcp |
+| `--web-config PATH` | serve, mcp | Demo page config (default `config/web.yaml`) |
 | `--host`, `--port` | serve | Address to serve on (default `127.0.0.1:8000`) |
 
 ## Earlier runs are never overwritten
@@ -697,9 +707,9 @@ the submission.
 
 ```
 run.py                  CLI entry point (probe, enrich, dedupe, match, all, serve, mcp, stress, eval)
-config/pipeline.yaml    model, temperature, budget, kill-switch thresholds (safety:), match, source settings, audience, languages
+config/pipeline.yaml    model, temperature, budget, kill-switch thresholds (safety:), match, source settings, audience, languages (informational, not read by code)
 config/municipalities.yaml  postcodes and place names -> kommune
-config/regions.yaml     regions and their sources (Hamar now, more towns later)
+config/regions.yaml     regions and their sources (design note, not read by any code)
 config/web.yaml         demo page: Entur/Yr on/off, fixed starting points, demo admin login
 harness/db.py           SQLite store (out/events.db); the only module with SQL
 harness/sources/        one adapter per calendar (hamar_kommune.py, sitemap.py, ticketmaster.py, kulturradar.py), date normalising
@@ -732,13 +742,16 @@ it works from:
 - `SPEC.md`: problem, users and the checkable definition of success
 - `tasks/NNN-*.md`: one specification per task: goal, context, constraints,
   acceptance check, and what is out of scope
-- `.claude/settings.json`: agent permissions (for example, `eval/` cannot be
-  edited, `.env` cannot be read, `git push` asks first)
+- `.claude/settings.json`: agent permissions. For example, the edit tool cannot
+  change `eval/` or `harness/budget.py` (a shell command still can, see
+  docs/prompt-log.md, 2026-10-27), `.env` cannot be read, and `git push` asks first.
 - `.claude/agents/`: the subagents the main session delegates to (`backend`,
   `frontend`, and a read-only `qa` that reviews every change independently)
 
-Each task follows the same loop: write the spec and a failing check in
-`eval/` first (red), then implement until the check passes (green).
+Tasks 001-003 followed this loop: write the spec and a failing check in
+`eval/` first (red), then implement until the check passes (green). Later work
+(match, more sources, the exam work) was briefed in the main session, with its
+checks in checks/.
 
 ## Safe operation
 

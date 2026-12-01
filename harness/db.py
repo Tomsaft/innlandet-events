@@ -300,12 +300,6 @@ def get_run(conn, run_id: int) -> dict | None:
     return _run(conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone())
 
 
-def latest_run(conn, stages) -> dict | None:
-    marks = ", ".join("?" for _ in stages)
-    return _run(conn.execute(f"SELECT * FROM runs WHERE stage IN ({marks}) "
-                             "ORDER BY id DESC LIMIT 1", tuple(stages)).fetchone())
-
-
 def is_halted(run: dict | None) -> bool:
     """An enrich run the kill switch quarantined (harness/safety.py): its
     inputs are stored, but nothing is ever published from it."""

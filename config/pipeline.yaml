@@ -41,8 +41,10 @@ safety:
   min_budget_coverage: 0.5
   # Abandonment: this many halted enrich runs in a row write the stop file.
   abandon_after_halts: 3
-audience: everyone in Innlandet and visitors
-languages: [en, no]
+# Informational only: no code reads audience or languages (the summary
+# languages are fixed in harness/stages/enrich.py: EN, NO, DE).
+audience: youth (13-21) and pensioners (67+) in Innlandet
+languages: [en, no, de]
 match:
   # source_ids, most original first; the kept copy of a fuzzy duplicate comes
   # from the earliest listed source. Empty = input order.

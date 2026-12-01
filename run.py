@@ -329,8 +329,8 @@ def cmd_dedupe(args):
         conn.close()
     # Exports for eval/check_dedupe.py: the plain exact-key dedupe of the same
     # input (admin overrides only change the database, see README).
-    # (Events with an unparsable start are not in out/events.json either.)
-    # (Not-enriched events are not in out/events.json either.)
+    # (Not-enriched events and events with an unparsable start are not in
+    # out/events.json either.)
     kept, report = dedupe([r["data"] for r in res["inputs"]
                            if db.is_enriched(r) and pipeline.usable_start(r["data"])])
     moved = keep(["out/events_deduped.json", "out/dedupe.json",
@@ -454,7 +454,8 @@ def cmd_all(args):
         ok = res.returncode == 0
         print(f"== {check}: {'PASS' if ok else 'FAIL'}")
         if not ok:
-            print((res.stdout + res.stderr).strip().splitlines()[-1])
+            lines = (res.stdout + res.stderr).strip().splitlines()
+            print(lines[-1] if lines else f"exit code {res.returncode}")
             failed.append(check)
     print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
     sys.exit(1 if failed else 0)
@@ -497,14 +498,19 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("command", choices=["probe", "enrich", "dedupe", "match", "all", "serve", "mcp",
                                         "stress", "eval"])
-    p.add_argument("--max-pages", type=int, default=safety.DEFAULT_MAX_PAGES)
+    p.add_argument("--max-pages", type=int, default=safety.DEFAULT_MAX_PAGES,
+                   help="probe/all: max pages to fetch per source (default "
+                        f"{safety.DEFAULT_MAX_PAGES}): Hamar event pages, Kulturradar "
+                        "sitemap + city pages, Ticketmaster API pages per town")
     p.add_argument("--accept-drop", action="append", metavar="SOURCE",
                    help="enrich/all: a person accepts a drop in this source's item count "
                         "(kill switch source_drop); needs --accept-reason")
     p.add_argument("--accept-reason", default=None,
                    help="why the drop given with --accept-drop is real (logged in the run)")
-    p.add_argument("--offline", action="store_true")
-    p.add_argument("--mock", action="store_true")
+    p.add_argument("--offline", action="store_true",
+                   help="probe/all: read the saved fixtures instead of crawling")
+    p.add_argument("--mock", action="store_true",
+                   help="enrich/all/stress/eval: use the mock LLM instead of Ollama")
     p.add_argument("--no-guard", action="store_true",
                    help="stress: switch the prompt-injection repair off (baseline)")
     p.add_argument("--no-detector", action="store_true",
@@ -520,10 +526,13 @@ def main():
     p.add_argument("--judge-model", default=None,
                    help="eval --judge: the Ollama model that judges")
     p.add_argument("--limit", type=int, default=None, help="max events to enrich per source")
-    p.add_argument("--config", default="config/pipeline.yaml")
-    p.add_argument("--web-config", default="config/web.yaml")
-    p.add_argument("--host", default="127.0.0.1")
-    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--config", default="config/pipeline.yaml",
+                   help="pipeline config (all commands except mcp; dedupe reads only "
+                        "its kill-switch settings)")
+    p.add_argument("--web-config", default="config/web.yaml",
+                   help="serve/mcp: web config")
+    p.add_argument("--host", default="127.0.0.1", help="serve: address to listen on")
+    p.add_argument("--port", type=int, default=8000, help="serve: port to listen on")
     args = p.parse_args()
     if args.command != "stress" and (args.no_guard or args.no_detector):
         p.error("--no-guard and --no-detector only apply to `stress` "
@@ -554,6 +563,8 @@ def main():
             p.error(f"--accept-drop: unknown source {bad}; one of {sorted(known)}")
     if args.repeat < 1:
         p.error("--repeat must be at least 1")
+    if args.limit is not None and args.limit < 1:
+        p.error("--limit must be at least 1")
     if args.judge and args.repeat != 1:
         p.error("--judge reads the latest real eval; it takes no --repeat")
     commands = {"probe": cmd_probe, "enrich": cmd_enrich, "dedupe": cmd_dedupe,
@@ -579,9 +590,12 @@ def main():
         print(e, file=sys.stderr)
         sys.exit(1)
     except db.DatabaseError as e:
-        print(f"database is busy (another run or the admin page is writing); try again "
-              f"({e}). Nothing was stored and out/ was left as it was.", file=sys.stderr)
+        print(f"database error ({e}); if another run or the admin page is writing, try "
+              "again. Nothing was stored and out/ was left as it was.", file=sys.stderr)
         sys.exit(3)
+    except RuntimeError as e:                  # our own stop messages (e.g. HTTP 403/429)
+        print(e, file=sys.stderr)
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

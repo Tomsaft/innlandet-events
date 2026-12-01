@@ -17,7 +17,6 @@ class OllamaClient(LLMClient):
             resp = requests.post(f"{self.host}/api/chat", json=payload, timeout=120)
         except requests.ConnectionError:
             raise RuntimeError("Cannot connect to Ollama. Is it running?") from None
-        # resten som før (404-sjekk, raise_for_status, ChatResponse)
         if resp.status_code == 404:
             raise RuntimeError(f"Model '{model}' not found. Run: ollama pull {model}")
         resp.raise_for_status()

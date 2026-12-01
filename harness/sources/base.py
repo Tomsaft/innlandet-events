@@ -66,12 +66,3 @@ class EventSource(ABC):
             encoding="utf-8",
         )
         return items
-
-
-class Enricher(ABC):
-    """Later: Yr weather and Entur transport attach extra info to events."""
-    id: str = "unnamed"
-
-    @abstractmethod
-    def enrich(self, events: list) -> list:
-        ...

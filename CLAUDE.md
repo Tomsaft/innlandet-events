@@ -1,6 +1,6 @@
 # Innlandet Events Harness
 Aggregates public event calendars for Innlandet (start: Hamar), normalises
-them with an LLM, and produces an EN/NO digest for everyone in Innlandet and visitors.
+them with an LLM, and publishes them (NO/EN summaries on the page; DE is also generated) on a web page and an MCP server for youth (13–21) and pensioners (67+) in Innlandet.
 
 ## Run (Python 3.14, venv at .venv)
 - Probe: `$env:CRAWLER_CONTACT = "<contact>"; python run.py probe` (required)

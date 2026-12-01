@@ -1,6 +1,11 @@
 .venv/
 .env
+.env.*
+!.env.example
 .claude/settings.local.json
+.claude/*.lock
+# written by live probes (run.py _record_probe), optional
+fixtures/probe_meta.json
 out/
 __pycache__/
 .idea/

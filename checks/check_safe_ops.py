@@ -34,8 +34,8 @@ can write nothing (and `all` cannot recurse into this check).
    gated command refuses with exit 5 and its command function never runs;
    serve and mcp are not gated.
 5. Secrets hygiene: .env is gitignored and untracked, .env.example holds
-   names only, settings.json still denies Read .env and Edit eval/**, and no
-   key-like value (nor the CRAWLER_CONTACT / API key values, when set in the
+   names only, settings.json still denies Read .env, Edit eval/** and Edit
+   harness/budget.py (and allows none of them), and no key-like value (nor the CRAWLER_CONTACT / API key values, when set in the
    environment) is in a tracked file, out/ or archive/.
 
 Note: the check compares size and mtime of out/events.db and its WAL before
@@ -522,9 +522,9 @@ for line in (ROOT / ".env.example").read_text(encoding="utf-8").splitlines():
         assert not value.strip(), f".env.example has a value for {name}"
 perms = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
 deny = perms["permissions"]["deny"]
-for rule in ("Read(./.env)", "Edit(/eval/**)"):
+for rule in ("Read(./.env)", "Edit(/eval/**)", "Edit(/harness/budget.py)"):
     assert rule in deny, f"settings.json no longer denies {rule}"
-assert not any(r.startswith("Read(./.env") or r.startswith("Edit(/eval")
+assert not any(r.startswith(("Read(./.env", "Edit(/eval", "Edit(/harness/budget.py"))
                for r in perms["permissions"].get("allow", [])), "settings.json allows a denied path"
 
 # One pattern per key format, each starting with a literal (fast to search:

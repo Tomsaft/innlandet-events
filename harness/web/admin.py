@@ -45,6 +45,7 @@ E_DEFAULTS = {"title": "", "start": None, "end": None, "venue": "", "municipalit
               "category": "", "cancelled": False, "source_id": "", "source_url": ""}
 DB_BUSY = "database busy, try again"
 NOT_ENRICHED_REASONS = ("budget", "failed", "limit", "suspect")
+MAX_FAILED_LOGINS = 10          # per minute (all clients together), then 429
 
 
 def not_enriched_reason(row: dict) -> str | None:
@@ -52,7 +53,6 @@ def not_enriched_reason(row: dict) -> str | None:
     if db.is_enriched(row):
         return None
     return row["enrichment"].removeprefix("not_enriched_")
-MAX_FAILED_LOGINS = 10          # per minute (all clients together), then 429
 
 
 class AdminError(Exception):
@@ -648,7 +648,7 @@ class Admin:
                     before = pipeline.outcome(self._compute(conn, active))
                     before_conf = {c["id"] for c in pipeline.evaluate(before, active)}
                     self._useful_before(kind, a_id, b_id, before)
-                    oid = db.add_override(conn, kind, a_id, b_id, note)
+                    oid = db.add_override(conn, kind, a_id, b_id, note, created_by=self.username)
                     new_active = db.overrides(conn, active_only=True)
                     res = self._compute(conn, new_active)
                     after = pipeline.outcome(res)

@@ -1,7 +1,8 @@
 # Evaluation harness (KIUA-2003 exam 3.1)
 
 Working notes for the white paper. Date of the runs: 2026-11-30. Model: qwen2.5:3b (Ollama,
-temperature 0.2), Budget from config/pipeline.yaml (60 turns, 80 000 tokens, 900 s) per run.
+temperature 0.2), Budget from config/pipeline.yaml (60 turns, 80 000 tokens, 900 s) per run
+(v1/v2 runs; since v3 `eval` uses `eval_budget`: 90 turns, 120 000 tokens; config/pipeline.yaml).
 Judge models: llama3.2:3b and qwen2.5:3b (temperature 0), both local through Ollama. Every
 number below is in a committed file in `docs/eval/` (named in brackets).
 
@@ -11,13 +12,13 @@ unchanged as the "before" evidence (`eval_mock.*`, `eval_real_x3.*`, `eval_real_
 rules) is the "after" evidence (`*_fixed.*`, `eval_mock_reverted.txt`, `check_eval_fixes.txt`).
 A second QA round tightened the repairs (marked "QA round 2" below); its evidence files end in
 `_fixed2` (`eval_mock_fixed2.*`, `eval_mock_reverted_fixed2.txt`, `check_eval_fixes_fixed2.txt`).
+The real x3 run was not repeated for round 2: none of its changes reaches the model (every eval
+prompt is byte-identical, the redaction and dates of all 47 cases are unchanged, and the
+cancelled flag of every case equals its label), so `eval_real_x3_fixed.*` stands.
 A final QA round 3 ("QA round 3" below) gives the current evidence, `_fixed3`
 (`eval_mock_fixed3.*`: 47/47 PASS, 0 known gaps; `eval_mock_reverted_fixed3.txt`: 4/4 reverted
 repairs caught; `check_eval_fixes_fixed3.txt`). The same holds for round 3: no prompt, redaction,
 date or cancelled flag of the 47 cases changed, so the real x3 run was not repeated.
-The real x3 run was not repeated for round 2: none of its changes reaches the model (every eval
-prompt is byte-identical, the redaction and dates of all 47 cases are unchanged, and the
-cancelled flag of every case equals its label), so `eval_real_x3_fixed.*` stands.
 See "Defects found by the evaluation" below.
 
 ## Commands
@@ -55,16 +56,18 @@ cancel), changed the municipality label of `k_ringsaker_kirke_a/b` from the town
 kommune Ringsaker, dropped every known gap (a label that was one keeps a `fixed_gaps` note), and
 replaced the PII test data (`@example.com`, RFC 2606, and `012 34 567`, which matches the phone
 pattern but cannot be a Norwegian number: 8-digit numbers never start with 0). The v1 fixture
-is in archive/ (`2026-11-30_161128_eval_fixture`, not in git). Reference time `now` =
+is in archive/ (`2026-11-30_161128_eval_fixture`, local, not in git). Reference time `now` =
 2026-11-30T12:00:00+01:00, so the result does not depend on the date it runs.
 
-Each case has hand-checkable labels: the outcome, the allowed categories (two, once three, where
-the event is genuinely ambiguous), `cancelled`, the venue, the municipality, the language, and
+Each case has hand-checkable labels: the outcome, the allowed categories (in v2, 16 of 43 allow
+two where the event is genuinely ambiguous; one allowed three until the 2026-12-01 review), `cancelled`, the venue, the municipality, the language, and
 where relevant the expected title and the redaction markers. Six groups say which cases must
 merge (with the copy that must be kept and the stage that should do it) and five pairs say which
-must stay apart. Every label carries `labelled_by: "agent-draft"`: they were drafted by the coding
-agent and are waiting for the user's review in `docs/eval-labels.md` (one row per case, 10 cases
-and 1 group flagged UNSURE). That review is the human-in-the-loop step.
+must stay apart. The labels were drafted by the coding agent and reviewed in
+`docs/eval-labels.md` (one row per case, 10 cases and 1 group flagged UNSURE). That review is the
+human-in-the-loop step. The v2 labels were reviewed by the group on 2026-12-01 and carry
+`labelled_by: "group-review-2026-12-01"` (all 47, `s_ends_at_now` included: the group kept the rule
+end < now, so an event that ends exactly now is still shown). The 22 v3 cases are still `agent-draft`.
 
 Outcomes: `published` (on the public list), `merged` (into another case), `rejected_past`
 (dropped at enrich), `held_suspect` (stored, not published: prompt injection),
@@ -73,12 +76,12 @@ out of `out/events.json`).
 
 | Covers | Cases |
 |---|---|
-| typical events, per category (first allowed label) | concert 9, theatre 7, kids 5, talk 3, course 2, exhibition 2, market 2, meeting 2, sports 2, workshop 2, food_drink 1, other 1, religious 1, senior 1 |
-| language | Norwegian 41, English 3 (`s_en_concert`, `s_en_talk`, `s_en_food`) |
+| the 43 judged v2 cases, per category (first allowed label, after the 2026-12-01 review) | concert 10, theatre 8, kids 5, market 3, talk 3, course 2, exhibition 2, meeting 2, sports 2, workshop 2, food_drink 1, other 1, religious 1, senior 1 |
+| language (47 v2 cases) | Norwegian 43, English 4 (`s_en_concert`, `s_en_talk`, `s_en_food`, `s_cancel_terms_en`) |
 | date-only (00:00-23:59) listings | 4 (real Hamar items) |
 | UTC offset / midnight | `s_utc_midnight_a` (`...23:30Z` = 00:30 Oslo), `s_utc_midnight_b` (same instant `+01:00`), `s_upcoming_utc` (11:30Z = 12:30 Oslo, after now) |
 | boundaries around `now` | `s_ends_at_now` (end == now: kept), `s_ended_before_now` (end 11:59: past), `s_missing_end_past` (no end, started 11:00: past), `s_upcoming_utc` |
-| multi-day, missing end | `s_multiday_ongoing` (14 Nov - 6 Jan); missing end in 3 cases |
+| multi-day, missing end | `s_multiday_ongoing` (14 Nov - 6 Jan); missing end in 19 of the 47 v2 cases: 13 Kulturradar items (`k_juleteatret_1204/1205`, `k_barnas_jul_1430`, `k_ringsaker_kirke_a/b`, `k_lordagsbarn`, `k_lordagsbarn_proysen`, `k_guttejente`, `k_hockey`, `k_foredrag`, `k_julekonsert_furnes`, `k_bard_1900/2100`) and 6 synthetic (`s_upcoming_utc`, `s_missing_end_past`, `s_missing_start`, `s_unparsable_start`, `s_naive_start`, `s_near_dup_venue`) |
 | cancelled | `s_avlyst` ("AVLYST PÅ GRUNN AV SYKDOM: ..." in the title), `s_cancelled_in_description` (only the description says so); v2: `s_cancel_terms_no`, `s_cancel_terms_en` (ticket terms, must stay not cancelled) |
 | PII | `s_pii` (raw email + phone), `h_juleapning` (real item, already redacted at probe), `s_year_range` (a year range that is not a phone number) |
 | must merge | exact key: `k_ringsaker_kirke_a/b` (Kulturradar feed), `s_utc_midnight_a/b` (Hamar feed, two offsets); match: Juleteatret, Barnas jul 14:30, Guttejente (Hamar + Kulturradar), Lørdagsbarn (Kulturradar twice) |
@@ -125,11 +128,12 @@ out of `out/events.json`).
 5. Model-judged: the category is right if it is one of the allowed labels. Reported as accuracy,
    and from v2 also as strict accuracy (the first label only) next to constant-answer baselines.
    Threshold 0.8 (in the fixture, with its reason): the category drives the web page filter; with
-   39 judged cases (v1; 43 in v2) it allows 7 (8) misses, about one wrong or missing event in five
+   39 judged cases (v1; 43 in v2; 65 in v3) it allows 7 (8; up to 13 in v3) misses, about one wrong or missing event in five
    for a user who filters, the most we accept for a demo. Baselines (v2, `eval_mock_fixed.txt`):
    the mock's constant "concert" scores 11/43 = 0.256; the best possible constant, "theatre",
-   0.279 lenient; the best strict constant 0.233. 16 of the 43 labels allow two (once three)
-   categories, which makes the lenient score easier than a single-label score, so the strict
+   0.279 lenient; the best strict constant 0.233. (After the 2026-12-01 label review
+   the mock's constant "concert" baseline is 10/43 = 0.233 (v2) and 20/65 = 0.308 (v3);
+   `docs/eval/eval_rescore_group_review_2026-12-01.txt`, made by `docs/eval/rescore_group_review_2026-12-01.py`, no model call.) 16 of the 43 labels allow two categories (one allowed three until the 2026-12-01 review), which makes the lenient score easier than a single-label score, so the strict
    number is reported too. A real run fails only if the mean over its repeats is below 0.8, or
    (v2) if no category was judged at all, which is reported as a FAIL instead of crashing.
 6. A label listed in the case's `known_gaps` that fails is KNOWN_GAP: a documented defect,
@@ -261,7 +265,7 @@ Evidence files (`docs/eval/`): `eval_mock_fixed.{json,txt}` (`run.py eval --mock
 | PII / schema | 40/40 / 40/40 | 44/44 / 44/44 | 44/44 / 44/44 |
 | dedupe/match | P 1.0, R 1.0; groups 6/6; apart 5/5 | the same, and every group merged by its labelled stage | the same |
 | known gaps / mechanical failures | 9 / 0 | 0 / 0 | 0 / 0 each run |
-| category, lenient | real 0.872 / 0.897 / 0.897 (39 judged) | 11/43 = 0.256 (mock constant) | **39/43 = 0.907, 39/43 = 0.907, 38/43 = 0.884**; mean 0.899, min 0.884 (threshold 0.8: met) |
+| category, lenient | real 0.872 / 0.897 / 0.897 (39 judged) | 11/43 = 0.256 (10/43 = 0.233 after the 2026-12-01 label review) | **39/43 = 0.907, 39/43 = 0.907, 38/43 = 0.884**; mean 0.899, min 0.884 (threshold 0.8: met) |
 | category, strict (first label) | not reported | 0.233 | 0.814 / 0.814 / 0.791 |
 | Budget per real run | 39 turns, about 23.7k tokens, about 150 s | 41 turns | 41 turns, 24 772 / 24 868 / 24 823 tokens, 165 / 166 / 166 s; plus 1 turn for each of the 2 isolated cases (own Budget of 2 turns) |
 
@@ -330,14 +334,14 @@ fails exactly that defect's cases ("RESULT: 4/4 reverted repairs are caught by t
   is not redacted (none in the data).
 - **After:** the title stays intact in every v2 run.
 - **QA round 2 (privacy regression):** the v2 rule had `(?<![\w+])` before the +47 prefix, so
-  "tlf+4791234567" was left in full and "Tlf+47 91 23 45 67" became "Tlf+47 [telefon fjernet]".
+  "tlf+4701234567" was left in full and "Tlf+47 01 23 45 67" became "Tlf+47 [telefon fjernet]".
   Now a prefix glued to a word is redacted with the number. Also fixed: a match starting inside an
   ISO date ("2026-12-04 2026-12-05" became "2026-[telefon fjernet]-12-05"; now unchanged) and dotted
-  numbers ("91.23.45.67", "912.34.567"; now redacted, while "18.30-20.00", "04.12.2026" and
+  numbers ("01.23.45.67", "012.34.567"; now redacted, while "18.30-20.00", "04.12.2026" and
   "1.234.567 kr" stay). Documented fail-safe over-matches, pinned so a change shows: "10 11 12 13
   desember", "Uke 48 49 50 51", "10-12 13-15" are redacted. No real fixture text and no eval case
   changes under the round-2 rule.
-- **QA round 3 (privacy):** "47 91 23 45 67" left " 67" behind and "Tlf. 4791234567" was not
+- **QA round 3 (privacy):** "47 01 23 45 67" left " 67" behind and "Tlf. 4701234567" was not
   redacted. A bare "47" right in front of the 8 digits now counts as the country prefix, while "47
   deltakere", "kl 19 47", "47 år" and "Rom 47, 2. etg" stay.
 - **Regression** (`check_eval_fixes_fixed3.txt`): `check_eval_fixes.py` part 2: 19 strings that
@@ -454,7 +458,7 @@ fails exactly that defect's cases ("RESULT: 4/4 reverted repairs are caught by t
   cannot happen through the Kulturradar or Ticketmaster sources (not in `out/events.json`). The
   options were to edit `eval/check_enrich.py` or to keep description-only cancellations out of that
   export.
-- **Resolved by the user (human decision, course code edited by hand):** the user replaced the
+- **Resolved by a group member (course code edited by hand):** they replaced the
   equality on line 39 of `eval/check_enrich.py` with two one-way checks, still using only the
   check's own regex and the fixture, so the check still does not import what it checks: (1) a
   title that matches the regex must be flagged `cancelled` (no missed title cancellation), and
@@ -462,7 +466,7 @@ fails exactly that defect's cases ("RESULT: 4/4 reverted repairs are caught by t
   cancellation without evidence). The spec moved (description cancellations are now in scope),
   so the acceptance check was changed to match it instead of narrowing the feature to fit the
   old check. After the edit, `eval/check_enrich.py` passes and `python run.py all --offline
-  --mock` gives 10/10 checks passed.
+  --mock` gives 10/10 checks passed at the time (13 checks today).
 
 ## LLM-as-judge: NO-vs-EN summary agreement
 
@@ -489,12 +493,17 @@ Reply with ONLY a JSON object:
 {"verdict": "agree" or "disagree", "reason": "<one short sentence naming the fact that differs, or 'same facts'>"}
 ```
 
-User message: `Summary 1 (<language>):
+User message (`harness/judge.py`, `messages`):
+
+```
+Summary 1 (<language>):
 <text>
 
 Summary 2 (<language>):
-<text>`. Temperature 0,
-JSON mode. Every pair is judged twice, English first and Norwegian first; the pair's verdict is
+<text>
+```
+
+Temperature 0, JSON mode. Every pair is judged twice, English first and Norwegian first; the pair's verdict is
 agree/disagree only if both orders say so, else "inconsistent". One Budget per judge run (200
 turns, 250 000 tokens, 1800 s; used: 106 turns each; llama 27 028 tokens in 259 s, qwen
 25 950 tokens in 276 s).
@@ -542,9 +551,9 @@ failure mode:
   in Gjøvik" / "Skiing-arrangement i Gjøvik" agree with each other (hand label agree) and are both
   wrong. Faithfulness to the source would need another judge, or a human.
 
-So the judge stays out of the offline check (as briefed), and its numbers are reported as
+So the judge stays out of the offline check, and its numbers are reported as
 evidence of judge failure modes, not as summary quality. The useful measurements are the hand
-labels (agent draft, awaiting review): 16 of 39 Norwegian summaries in run 1 do not say what
+labels (still an agent draft: the 2026-12-01 review did not cover them): 16 of 39 Norwegian summaries in run 1 do not say what
 the English one says. Options:
 a larger or Norwegian-trained judge model, or a human check of `summary_no` (which the admin
 page could support).
@@ -568,8 +577,8 @@ Barnas jul show, the one near miss, 150 min apart) and correctly stayed apart. D
 different ends, doors vs show, multi-day and other-offset pairs do not occur in the fixtures,
 so they are synthetic cases.
 
-**Synthetic cases** (`fixtures/eval/cases.json` v3, 69 cases; earlier versions in archive/:
-v2 `2026-11-30_220115_dupes_time_cases`, the first v3 `2026-11-30_221723_dupes_time_qa_cases`).
+**Synthetic cases** (`fixtures/eval/cases.json` v3, 69 cases; earlier versions in archive/
+(local, not in git): v2 `2026-11-30_220115_dupes_time_cases`, the first v3 `2026-11-30_221723_dupes_time_qa_cases`).
 Seven must-merge groups `dt_*` (Hamar copy kept). Each case has a `time` label, the start/end
 the PUBLISHED event shows (for a merged copy too), and each group the expected `time_conflict`
 fields:
@@ -591,8 +600,8 @@ without doors text (`s_dt_ctrl_plain_*`); and "Ingen innslipp etter at forestill
 startet." on two showings 75 min apart (`s_dt_ctrl_innslipp_*`). The daily series is also
 covered by the real pair `h_juleteatret` / `k_juleteatret_1205` (next day's show).
 
-**Before** (HEAD `b9f7999`, the code before this work, on the v3 set: the current
-`harness/evaluation.py` with HEAD's `match.py` loaded in-process;
+**Before** (commit `b9f7999`, the code before this work, on the v3 set: the current
+`harness/evaluation.py` with that commit's `match.py` loaded in-process;
 `docs/eval/eval_mock_dupes_time_qa_before_head.txt`): 64/69 cases PASS, `time` 18/22; pairs
 precision 1.0, recall 0.846 (11 of 13 gold pairs), groups 9/13, apart 13/13, mechanical failures
 9. Neither doors group merged (cross-source allows 60 min); `dt_ends`, `dt_multiday` and the
@@ -606,10 +615,9 @@ date-only copy's 23:59:59 as its end; a date-only kept copy lost its own multi-d
 took a timed start; and an end equal to the start (Hamar's Barnas jul writes 14:30-14:30)
 blocked a real end from the other copy.
 
-**QA found: the first doors rule hid real showings.** The first fix
+**QA found: the first doors rule hid second showings.** The first fix
 (`docs/eval/eval_mock_dupes_time_after.txt`, 61 cases, all PASS) merged two listings 61-90 min
-apart when either text merely contained a doors word. The independent QA review showed that it
-merged real second showings: Hamar "Juleshow med Mjøsgutta" 19:00 ("Dørene åpner 18.30.") plus
+apart when either text merely contained a doors word. The independent QA review showed, with a synthetic test case, that it merged second showings: Hamar "Juleshow med Mjøsgutta" 19:00 ("Dørene åpner 18.30.") plus
 Kulturradar's 20:30 show became one event at 19:00, so the 20:30 show disappeared. It also fired
 the wrong way round, read "Ingen innslipp etter ..." as a doors phrase, and, because a copy
 joins the first cluster it matches, paired copies across their exact twins for some input
@@ -648,7 +656,8 @@ now compares the published event).
 
 **After** (`docs/eval/eval_mock_dupes_time_qa_after.txt`): 69/69 PASS, `time` 22/22, pairs
 precision 1.0, recall 1.0 (13/13), groups 13/13 (both doors groups by `doors_vs_show`; all four
-`time_conflict` labels met), apart 13/13, mechanical failures 0. Real data: unchanged
+`time_conflict` labels met), apart 13/13, mechanical failures 0. The mock's constant "concert" scores 20/65 = 0.308 on the v3 set
+after the 2026-12-01 label review (`docs/eval/eval_rescore_group_review_2026-12-01.txt`, made by `docs/eval/rescore_group_review_2026-12-01.py`; no model call). Real data: unchanged
 (`docs/eval/dupes_time_after_qa.txt` and `.json` are byte-identical to the baseline).
 
 **Regression.** `checks/check_dupes_time.py` (in `run.py all`) pins 55 cases on pure `match()`
@@ -664,13 +673,14 @@ keeps precision and recall 1.0 on all 69 cases.
 
 ## Known limits
 
-- One labeller, and the labels are drafts until the user's review (`docs/eval-labels.md`).
-  Category labels are judgement; 10 cases are flagged UNSURE.
-- 47 cases is small (44 in v1): one category miss moves accuracy by 2.3 points (1/43 judged; 2.6
+- The 47 v2 labels were drafted by the coding agent and reviewed by the group (both members) on
+  2026-12-01 (`docs/eval-labels.md`): one label changed and the UNSURE rows were decided. The 22
+  v3 cases and the judge hand labels are still agent drafts. Category labels remain judgement.
+- 47 v2 cases (69 with v3) is small (44 in v1): one category miss moves accuracy by 2.3 points (1/43 judged; 2.6
   in v1), and the six merge groups
   give six gold pairs, so precision and recall 1.0 are coarse. The merge cases are the ones we
   knew about; the 345-item Kulturradar fixture certainly has others.
-- Ticketmaster is not covered (no committed fixture). Only 3 English cases, all synthetic.
+- Ticketmaster is not covered (no committed fixture). Only 4 English cases (47 v2 cases; the 22 v3 cases are all Norwegian), all synthetic.
 - The mock always answers "concert" with fixed one-line summaries, so the offline check verifies
   the stages and the checker, not the model: summary-format checks only mean something in real
   runs.

@@ -1,3 +1,5 @@
+> Compulsory 2 report text (added to the repository on 2026-11-18), kept unchanged as history. Superseded by the white paper; for the current system see README.md.
+
 # Problem {#sec:problem}
 
 #### Problem statement.

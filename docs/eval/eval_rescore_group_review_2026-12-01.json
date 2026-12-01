@@ -1,0 +1,359 @@
+{
+  "about": "Rescoring of stored eval runs against the group review of 2026-12-01 (fixtures/eval/cases.json; before = archive/2026-12-01_122831_eval-label-review/fixtures/eval/cases.json). Only the stored category answers are rescored; no model was called. Labels changed: k_lordagsbarn_proysen ['kids', 'theatre', 'concert'] -> ['kids', 'theatre']",
+  "changed_labels": {
+    "k_lordagsbarn_proysen": {
+      "before": [
+        "kids",
+        "theatre",
+        "concert"
+      ],
+      "after": [
+        "kids",
+        "theatre"
+      ]
+    }
+  },
+  "runs": [
+    {
+      "file": "docs/eval/eval_real_x3_fixed.json",
+      "label": "real qwen2.5:3b v2",
+      "run": 1,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 43,
+        "lenient": "39/43 = 0.907",
+        "strict": "35/43 = 0.814",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      },
+      "after": {
+        "judged": 43,
+        "lenient": "39/43 = 0.907",
+        "strict": "35/43 = 0.814",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_real_x3_fixed.json",
+      "label": "real qwen2.5:3b v2",
+      "run": 2,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 43,
+        "lenient": "39/43 = 0.907",
+        "strict": "35/43 = 0.814",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      },
+      "after": {
+        "judged": 43,
+        "lenient": "39/43 = 0.907",
+        "strict": "35/43 = 0.814",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_real_x3_fixed.json",
+      "label": "real qwen2.5:3b v2",
+      "run": 3,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 43,
+        "lenient": "38/43 = 0.884",
+        "strict": "34/43 = 0.791",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      },
+      "after": {
+        "judged": 43,
+        "lenient": "38/43 = 0.884",
+        "strict": "34/43 = 0.791",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_real_x3.json",
+      "label": "real qwen2.5:3b v1 (before the repairs)",
+      "run": 1,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 39,
+        "lenient": "34/39 = 0.872",
+        "strict": "30/39 = 0.769",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      },
+      "after": {
+        "judged": 39,
+        "lenient": "34/39 = 0.872",
+        "strict": "30/39 = 0.769",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_real_x3.json",
+      "label": "real qwen2.5:3b v1 (before the repairs)",
+      "run": 2,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 39,
+        "lenient": "35/39 = 0.897",
+        "strict": "31/39 = 0.795",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      },
+      "after": {
+        "judged": 39,
+        "lenient": "35/39 = 0.897",
+        "strict": "31/39 = 0.795",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_real_x3.json",
+      "label": "real qwen2.5:3b v1 (before the repairs)",
+      "run": 3,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "kids"
+      },
+      "before": {
+        "judged": 39,
+        "lenient": "35/39 = 0.897",
+        "strict": "31/39 = 0.795",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      },
+      "after": {
+        "judged": 39,
+        "lenient": "35/39 = 0.897",
+        "strict": "31/39 = 0.795",
+        "baselines": {
+          "cases": 39,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.282
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.231
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_mock_dupes_time_qa_after.json",
+      "label": "mock v3",
+      "run": 1,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "concert"
+      },
+      "before": {
+        "judged": 65,
+        "lenient": "21/65 = 0.323",
+        "strict": "20/65 = 0.308",
+        "baselines": {
+          "cases": 65,
+          "two_or_more_allowed": 26,
+          "best_constant_lenient": {
+            "label": "concert",
+            "accuracy": 0.323
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.308
+          }
+        }
+      },
+      "after": {
+        "judged": 65,
+        "lenient": "20/65 = 0.308",
+        "strict": "20/65 = 0.308",
+        "baselines": {
+          "cases": 65,
+          "two_or_more_allowed": 26,
+          "best_constant_lenient": {
+            "label": "concert",
+            "accuracy": 0.308
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.308
+          }
+        }
+      }
+    },
+    {
+      "file": "docs/eval/eval_mock_fixed3.json",
+      "label": "mock v2",
+      "run": 1,
+      "answers_on_changed": {
+        "k_lordagsbarn_proysen": "concert"
+      },
+      "before": {
+        "judged": 43,
+        "lenient": "11/43 = 0.256",
+        "strict": "10/43 = 0.233",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      },
+      "after": {
+        "judged": 43,
+        "lenient": "10/43 = 0.233",
+        "strict": "10/43 = 0.233",
+        "baselines": {
+          "cases": 43,
+          "two_or_more_allowed": 16,
+          "best_constant_lenient": {
+            "label": "theatre",
+            "accuracy": 0.279
+          },
+          "best_constant_strict": {
+            "label": "concert",
+            "accuracy": 0.233
+          }
+        }
+      }
+    }
+  ],
+  "run1_raw_reply_categories": {
+    "k_lordagsbarn_proysen": [
+      "kids"
+    ]
+  }
+}

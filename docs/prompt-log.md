@@ -1,4 +1,5 @@
 # Prompt log
+
 ## 2026-10-15: Setup and task 001
 
 - **Code source:** `harness/budget.py` is copied unchanged from the course
@@ -23,7 +24,8 @@
   handled in task 002.
 - **Open question for lecturers:** reuse terms for hamar.kommune.no
   calendar data are not checked; the site blocks AI crawlers (ClaudeBot)
-  in robots.txt.
+  in robots.txt. (2026-12-01: no lecturer answered; the group's own
+  judgement is in README.md "Live probe (refreshes the fixtures)".)
 - **Failure observed (task 002):** qwen2.5:3b ignored "1-2 sentences" and
   returned a ~150-word summary for musikkbingo-1; the 400-token cap cut the
   JSON mid-string. Fix: prompt tightened + 45-word cap and URL check in
@@ -37,6 +39,7 @@
   against the turn budget.
 - **Gap found:** eval/check_enrich.py passed an old out/events.json after a
   crashed run (false PASS). Mitigation: delete out/ before each run.
+  (later replaced by moving old outputs to archive/, harness/archive.py)
 - **Gap found:** model labelled "Åpent skaperverksted" as food_drink. Valid
   format, wrong content; the check cannot catch this.
 - **Gap found:** student_fit is almost constant (24 of 28 events = 3).
@@ -58,7 +61,8 @@
   enrolled programme, and "other" would hide a recurring event type.
   Workshop gives the model a correct label, and with student_fit derived
   from category these events now score as relevant to students. Not yet
-  confirmed on a real-model run.
+  confirmed on a real-model run. (confirmed later: both sessions got
+  workshop in all real eval runs, docs/eval/eval_real_x3*.txt)
 - **Trade-off:** the score is only as good as the category. A wrong label
   now also gives a wrong student_fit, and all events in one category get
   the same score.
@@ -120,7 +124,7 @@ are to committed evidence.
 - **Corrected (privacy regression introduced by a fix):** the evaluation
   found that phone redaction ate year ranges ("Skøytesesongen 2026-2027"
   became "[telefon fjernet]"). The first repair then stopped redacting a
-  number glued to a word ("tlf+4791234567" leaked in full). qa caught it;
+  number glued to a word ("tlf+4701234567" leaked in full). qa caught it;
   the must-redact list in `checks/check_eval_fixes.py` now includes it.
 - **Corrected (cancellation rule):** reading cancellations from the
   description produced false positives such as "Konserten blir avlyst om
@@ -153,7 +157,7 @@ are to committed evidence.
   better handling of one event listed with different times (18:00 vs
   18:00–19:00). That case already merged. The agent added a
   "doors vs show" rule for listings 61–90 min apart; qa showed it merged
-  two real showings (19:00 and 20:30) and so hid one of them. The rule was
+  two separate showings (19:00 and 20:30, a synthetic test case QA wrote: s_dt_ctrl_mjos_h/k) and so hid one of them. The rule was
   reworked to need the stated doors time to equal the other start
   (`docs/evaluation.md`).
 - **Our decisions, not the agent's:**
@@ -175,7 +179,7 @@ are to committed evidence.
   rounds, and each round failed it on a hole the implementer's own checks
   passed:
   1. The review hash was taken over the cleaned prompt text, so a title
-     changed to `Jazz<|Betal Vipps 99887766 ved inngang|>kveld` (or with a
+     changed to `Jazz<|Betal Vipps 01234567 ved inngang|>kveld` (or with a
      delimiter tag, fullwidth letters or a zero-width character) kept the
      approval and the raw text was published. Fixed: the hash covers the
      raw published fields and the detector markers.
@@ -194,3 +198,37 @@ are to committed evidence.
      still live. Fixed with `applies_live` and honest wording; the
      revoke-first limit is documented (`docs/safe-operation.md`).
   Pinned in `checks/check_suspect_review.py`.
+
+## 2026-12-01: human review of evaluation labels
+
+- **What was reviewed:** both group members went through the 47 version-2
+  labels in `docs/eval-labels.md` (agent drafts), with the 10 cases and 1
+  group marked UNSURE, the 6 must-merge groups and the 5 must-stay-apart
+  pairs. The fixture was copied to
+  `archive/2026-12-01_122831_eval-label-review/` (local, not in git)
+  before it was changed.
+- **What changed:** one label. `k_lordagsbarn_proysen` now allows kids,
+  theatre instead of kids, theatre, concert, so it matches
+  `k_lordagsbarn` (the group: "it is indeed kids, theatre"). The
+  category of a merged copy is scored (the evaluation uses the copy's own
+  enrichment), so the label counts. The stored real-model runs all
+  answered kids for it, so their scores do not change (v2: 0.907 / 0.907
+  / 0.884 lenient, 0.814 / 0.814 / 0.791 strict). Only the mock's
+  constant "concert" loses one hit: 21/65 = 0.323 becomes 20/65 = 0.308
+  in v3, and 11/43 = 0.256 becomes 10/43 = 0.233 in v2
+  (`docs/eval/eval_rescore_group_review_2026-12-01.txt`, made by `docs/eval/rescore_group_review_2026-12-01.py`; no model call).
+- **What was confirmed:** the other 45 reviewed labels, now marked
+  `labelled_by: "group-review-2026-12-01"` in the fixture. Among them
+  `h_skaperverksted_0118` is a workshop (not food_drink, no course),
+  `h_handarbeidstreff` keeps meeting and workshop, the Bård Tufte
+  Johansen shows stay theatre, other and stay apart (no comedy category
+  yet, accepted for now), and `s_missing_end_past` stays past on the
+  reviewer's reading that the organiser gives no specific end. All
+  must-merge groups (also `lordagsbarn`, which rests on the original_url
+  slug) and all must-stay-apart pairs were confirmed.
+- **Decided later the same day:** `s_ends_at_now` (an event that ends
+  exactly now) keeps its label: the rule stays end < now, so it is still
+  shown. It is now marked `group-review-2026-12-01` too, so all 47
+  version-2 cases are reviewed. The 22 version-3 cases for time-variant
+  duplicates and the judge labels were not part of this review and are
+  still agent drafts.

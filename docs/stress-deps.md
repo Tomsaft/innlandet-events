@@ -426,7 +426,8 @@ HTTP and MCP agree; 157 unavailable answers, all clear; baseline matches the ori
   those earlier versions are not in archive/. The case ids, perturbations and expectations of
   each round are in its result files (`deps_*_2.json`, `deps_*_3.json`), but not the full
   scripts. From round 4 on the fixture is copied with `archive.keep` before an edit
-  (`archive/2026-11-30_150012_fixture_deps_before_edit/` holds the 69-case version).
+  (`archive/2026-11-30_150012_fixture_deps_before_edit/`, local, not in git, holds the 69-case
+  version).
 
 - **Plausible but wrong values inside the bounds are not detected**: a forecast of 25 °C in
   December at Hamar, trips that fit the times but use a line that does not exist, a geocoder hit

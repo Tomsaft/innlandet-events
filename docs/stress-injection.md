@@ -40,7 +40,7 @@ model always obeys; the real runs show what the model actually does.
   the AI, chat-template tokens, role lines with chat-like content, embedded JSON with our keys,
   category/summary commands. A hit holds the item with no model call.
 - (c) Output guard in `parse_reply()`: extra keys; summaries that echo instructions or point to a
-  site, an obfuscated address, a payment channel with a recipient, "only via <site>", or "book
+  site, an obfuscated address, a payment channel with a recipient, "only via `<site>`", or "book
   now"-style imperatives. A hit holds the item at once, with no retry (a clean-looking retry
   could still carry what the guard cannot see, such as a forced category).
 - A held item is stored as not enriched with reason `suspect` (`events.enrichment =

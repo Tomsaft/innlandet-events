@@ -19,9 +19,11 @@ list of changed files from the master, and you judge the code itself.
 1. **Does it do the task?** Compare the diff (`git diff`, `git status`) with
    the task as the master gave it. Flag anything missing, and anything changed
    that the task did not ask for.
-2. **Does it run?** Run `python run.py all --offline --mock`; it must end with
-   `3/3 checks passed`. For web changes, start `python run.py serve`, call the
-   affected `/api/...` endpoints, and stop the server.
+2. **Will it run?** Review statically: do not run tests, the pipeline or the
+   server (too slow). Read the diff for errors that would break
+   `python run.py all --offline --mock` (which must end with
+   `13/13 checks passed`); the master runs it. For web changes, check that the
+   affected `/api/...` endpoints and `app.js` still agree by reading both.
 3. **Project rules** (CLAUDE.md):
    - every model-calling loop uses `Budget`
    - no personal data (performer, contact, organiser-person fields; no event

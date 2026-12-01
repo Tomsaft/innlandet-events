@@ -6,14 +6,17 @@ and PDFs, mostly in Norwegian only. People miss events, especially
 newcomers and visitors who do not know where to look.
 
 ## Users
-Everyone in Innlandet, and people from outside the county who want to see
-what is on there. Norwegian and English from the start. (First version:
-students in Hamar; widened in meeting 4, see docs/meetings/.)
+Youth (13–21) and pensioners (67+) in Innlandet. Norwegian and English from
+the start. (First version: students in Hamar; widened to everyone in
+Innlandet and visitors in meeting 4, see docs/meetings/; narrowed to these
+two groups on 2026-11-18, when the Beveg page was rebuilt for them.)
 
 ## Definition of success (binary-checkable)
-The workflow is correct when every stage check below exits 0. Each check is
-independent of the code it tests: it reimplements its own patterns rather
-than importing them, and it compares output against the committed fixture.
+The workflow is correct when every stage check exits 0. The table below lists
+the three course checks in `eval/`. Each is independent of the code it tests:
+it reimplements its own patterns rather than importing them, and it compares
+output against the committed fixture. `python run.py all` runs 13 checks in
+total: these 3 and the 10 in `DB_CHECKS` in `run.py` (in `checks/`).
 
 | Stage | Run | Check |
 |---|---|---|
@@ -33,8 +36,8 @@ What the checks verify:
    mentioned in a summary appears in the source text; `category` is one of
    the fixed list; `summary_en` and `summary_no` are non-empty.
 3. **Rules done in code are applied** (`check_enrich.py`): no event that has
-   already ended is kept; `cancelled` is true exactly when the title says
-   avlyst/cancelled.
+   already ended is kept; a title that says avlyst/cancelled must be flagged,
+   and a flagged event must have the word in its title or source description.
 4. **No event is duplicated** (`check_dedupe.py`, task 003): no two output
    events share (normalised title, start instant in UTC, normalised venue);
    output count equals the number of unique keys in the input; synthetic
@@ -46,13 +49,12 @@ What the checks verify:
 6. **Every run is bounded and recorded** (`check_enrich.py`): `out/run.json`
    names the model and temperature, and the budget recorded a `stop_reason`.
 
-## Planned (exam)
-Travel (Entur), weather (Yr), more kommuner and delivery to users are
-planned, not built: see docs/plan.md.
-
-## Known gaps (not yet checked by code)
-- Correctness of `category` (a valid but wrong label passes; see
-  docs/prompt-log.md, "Åpent skaperverksted" labelled food_drink).
-- `language` and `venue` presence on enriched events.
-- Translation quality of `summary_no` vs `summary_en` (candidate for
-  LLM-as-judge in the final evaluation harness).
+## Since Compulsory 2
+Built since: more sources, a fuzzy match stage, the Beveg web page with
+travel (Entur) and weather (Yr), an admin page and an MCP server (README.md:
+"Match stage", "Ticketmaster source", "Kulturradar source", "Demo web page",
+"MCP server"). Category correctness is now measured on a labelled set
+(docs/evaluation.md: 0.899 lenient mean on v2 with qwen2.5:3b); an
+LLM-as-judge for `summary_no` vs `summary_en` was tried and found unusable.
+Safe operation and the kill switch: docs/safe-operation.md. Stress tests:
+docs/stress-injection.md, docs/stress-deps.md.

@@ -15,7 +15,10 @@ from harness.sources.sitemap import event_urls, fetch_sitemap_urls
 BASE = "https://www.hamar.kommune.no"
 SITEMAP_URL = BASE + "/sitemap.xml"
 EVENT_PREFIX = BASE + "/kulturkalender/"
-CRAWL_DELAY = 5.0  # robots.txt: Crawl-delay 5
+# robots.txt: Crawl-delay 5. Taken by hand from
+# https://www.hamar.kommune.no/robots.txt and not re-read at run time
+# (unlike kulturradar.py, which reads its robots.txt once per run).
+CRAWL_DELAY = 5.0
 
 # Hand-picked: normal series page, a cancelled event, a numbered recurring series.
 RAW_PICKS = [

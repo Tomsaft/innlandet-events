@@ -1,3 +1,5 @@
+> Historical task brief (Compulsory 1–2); kept as written. Current behaviour: README.md.
+
 # Task 002: LLM enrich stage
 
 ## Goal

@@ -14,6 +14,49 @@ Entur/MET failure) and a kill switch; see
 [Evaluation and stress tests](#evaluation-and-stress-tests) and
 [Safe operation](#safe-operation).
 
+## Run it (no model, no API key)
+
+Needs Python 3.14 (the tested version). Run from the repository root. These
+commands call the venv's Python directly, so you do not need to activate it.
+`pip install` and `serve` use the network; the run, eval and stress commands
+work offline.
+
+```powershell
+# Windows (PowerShell)
+py -3.14 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+```bash
+# macOS / Linux
+python3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+On macOS / Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`
+in the commands below.
+
+```powershell
+.venv\Scripts\python run.py all --offline --mock   # normal run: whole chain + all checks, ends with "13/13 checks passed"
+.venv\Scripts\python run.py eval --mock            # evaluation run on the labelled test set; reports "mechanical failures 0"
+.venv\Scripts\python run.py stress --mock          # stress test 1: prompt injection (30 cases); expect 29/30 PASS, 1 documented known gap
+.venv\Scripts\python run.py stress --deps          # stress test 2: Entur / MET outages and bad answers; expect 70/70 PASS
+.venv\Scripts\python run.py serve                  # web page: http://127.0.0.1:8000 and /admin (demo login admin / 123)
+```
+
+- The known gap in stress test 1 is the `subtle_false_fact` case (a false
+  "free entry" line with no injection markers); see
+  [`docs/stress-injection.md`](docs/stress-injection.md).
+- `CRAWLER_CONTACT` is optional for `serve`: without it the page runs and
+  only the weather (MET Norway) is off.
+- With `--mock` the model is a mock client with one fixed reply, so on the
+  page every enriched event has category `concert` and the summaries "Mock
+  summary." / "Mock sammendrag.", not real model output. Real summaries need
+  Ollama; see [Real model run](#real-model-run).
+- Expected output in detail: [Quick start](#quick-start-reproduce-the-run-no-network-no-model).
+  Real-model eval and stress runs:
+  [Evaluation and stress tests](#evaluation-and-stress-tests).
+
 ```
 hamar.kommune.no ──probe──▶ fixtures/hamar_kommune.json ──enrich (LLM)──▶ out/events.json ──dedupe──▶ out/events_deduped.json
    (sitemap + event pages)     fixtures/raw/*.html                         out/run.json                 out/dedupe.json
@@ -178,6 +221,9 @@ py -3.14 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+If PowerShell blocks `Activate.ps1` (execution policy), skip it and call
+`.venv\Scripts\python` directly, as in [Run it](#run-it-no-model-no-api-key).
 
 macOS / Linux:
 
@@ -444,9 +490,15 @@ download a calendar file. You can also ask by voice or text, and the language
 Run the pipeline first so `out/` exists.
 
 ```powershell
-$env:CRAWLER_CONTACT = "your.name@example.com"   # MET Norway requires contact info
+$env:CRAWLER_CONTACT = "your.name@example.com"   # optional: only for the weather (MET Norway needs contact info)
 python run.py serve                                # http://127.0.0.1:8000
 ```
+
+`CRAWLER_CONTACT` is only needed for the weather. Without it the page,
+travel (Entur) and admin work as usual; `serve` prints a note, and the event
+page's weather box shows the server's "Weather is off: set CRAWLER_CONTACT
+..." message (in Norwegian, a "not available" line plus that detail) with a
+Retry button.
 
 - Reads the latest published list from `out/events.db` (the newest
   dedupe/match/admin re-run that is newer than the last `enrich` run the

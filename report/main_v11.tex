@@ -1,0 +1,1063 @@
+\documentclass{article}
+
+% KIUA-2003 white paper (draft).
+
+\PassOptionsToPackage{numbers, compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{verbatim}
+\usepackage{graphicx}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\repo}{\url{https://github.com/Tomsaft/innlandet-events}}
+\newcommand{\f}[1]{\texttt{\small #1}}
+% Screenshot slot: \shot[width fraction]{file name}{instructions}. If the file is uploaded next to
+% main.tex (same name), the picture is shown; otherwise a red box with the instructions is shown.
+\newcommand{\shot}[3][0.92]{\IfFileExists{#2}%
+  {\includegraphics[width=#1\linewidth]{#2}}%
+  {\fbox{\parbox{0.88\linewidth}{\small\textcolor{red}{\textbf{SCREENSHOT TODO:} upload
+  \texttt{\detokenize{#2}}}\\[2pt] #3}}}}
+
+\title{Beveg: Breaking and Repairing an Agentic Pipeline\\for Public Event Information in Innlandet}
+
+\author{%
+  Tord K.~Skancke \And Steffen S.~Eriksen \\
+  KIUA-2003, University of Inland Norway, Hamar \\
+  Repository: \repo{} (submission commit tagged \texttt{exam})
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Events in Innlandet are spread across municipal calendars, venue sites and aggregators, mostly in
+Norwegian. Anyone who finds an event must still look up the bus and the weather elsewhere. Beveg
+answers three questions in one place: what is on, how do I get there, and what will the weather be. A
+small local model (qwen2.5:3b) only sorts events into categories and writes short summaries. Plain code
+decides everything else, and every stage is checked. On a labelled test set, the model chose an
+acceptable category for 0.899 of events on average over three runs, against 0.279 for the best constant
+answer. Building that set uncovered four real defects, which we repaired. We then broke the system on
+purpose. Instructions hidden in event listings made the unguarded model publish injected content in 5 of
+30 cases, and in 0 after the repair. Faked failures of the Entur and MET services, together with bad
+user input, made the original code fail 41 of 70 cases, and none after the repair. A kill switch keeps
+abnormal runs off the public list, and a suspected injection is published only when a person approves
+it. One attempt failed: a 3B model could not judge its own Norwegian summaries.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Problem and success criteria (revised)}
+\label{sec:problem}
+
+\paragraph{The recurring need.}
+Innlandet is Norway's largest county by area: 52\,072~km$^2$, larger than Switzerland. Its roughly
+380\,000 inhabitants live far apart, 8 per km$^2$ against 18 nationally, and 41\,\% live outside
+built-up areas, against 18\,\% nationally \citep{snl}. Each of the 46 municipalities publishes its own
+calendar, as does every venue and aggregator, so nobody has the whole picture. Events also cross
+municipal borders: Hamar's calendar lists events in Brumunddal and Moelv, which belong to Ringsaker.
+Finding an event is only half the problem. In a county with nearly 7 million public-transport trips in
+2024 \citep{ifk2024}, people also need to know how to get there and what the weather will be.
+
+\paragraph{Who we serve.}
+Our users are youth (13--21) and pensioners (67+) in Innlandet, reading Norwegian or English. We chose
+these two groups over a portal for everyone because they share the same obstacle. Both travel and enter
+events at reduced fares, and both have more free time than working adults with young families, so what
+stands between them and an event is rarely money or time. It is knowing what is on and how to get
+there. Everyone else can still use the page, but no design decision is made for them.
+
+\paragraph{What the workflow produces.}
+For each event it enriches (at most 60 per run, Hamar first; Section~\ref{sec:safe}), Beveg publishes
+the title, start and end time, venue, municipality (\emph{kommune}), one of 14 categories, a
+one-sentence summary in Norwegian and English, whether it is cancelled, and a link to every
+place it is listed. On request it adds Entur trips to the venue and the MET weather forecast. The
+reader chooses the language, and a page can also be read aloud (Appendix~\ref{app:shots},
+Figure~\ref{fig:home}).
+
+\paragraph{Definition of correct output.}
+We call the output correct when four things hold.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item \emph{It passes the stage checks.} Thirteen automatic checks run with every full run: three from
+  the course and ten of our own. Among other things, they check that every event can be traced to its
+  source, that no past event or contact detail is published, and that the run stayed within its budget
+  (Appendix~\ref{app:eval}).
+\item \emph{No event disappears.} Every event that enters a publishing run is published, merged into
+  another, or stored with the reason it was not published. Otherwise the run is rolled back.
+\item \emph{It agrees with a labelled test set.} For each case, the set states what should happen, which
+  categories are acceptable, and which listings are the same event (Section~\ref{sec:eval}).
+\item \emph{Trips and forecasts are plausible or clearly unavailable.} A trip or forecast is shown
+  only if it passes the shape, time, temperature and place checks. Otherwise the user sees
+  ``unavailable'' naming the service, or the last good forecast marked as old (Section~\ref{sec:stress}).
+\end{enumerate}
+Whether a summary is faithful to its source is a judgement call, so we treat it separately, with
+hand labels and an attempted automatic judge (Section~\ref{sec:eval}).
+
+% ---------------------------------------------------------------------------
+\section{Architecture as built}
+\label{sec:arch}
+
+\paragraph{Four stages.}
+\emph{Probe} collects listings from three public sources: Hamar kommune's calendar, the aggregator
+Kulturradar and, when we have a key, the Ticketmaster Discovery API \citep{ticketmaster}. It follows
+each site's robots.txt and waits between requests. Every listing is turned into the same shape, with
+e-mail addresses and phone numbers removed and times converted to Oslo time. We commit these samples,
+so every later stage can be rerun offline on the same input. \emph{Enrich} drops past events, sets what
+code can decide, such as the municipality and whether the event is cancelled, and asks the model for the
+rest. \emph{Dedupe} merges exact copies within one source. \emph{Match} finds the same event listed in
+different places, keeps the most original copy, decides which time to publish, and writes the result to
+a SQLite database that the web page and an MCP server read. Each match decision is recorded with the
+rule that made it (Appendix~\ref{app:arch}).
+
+\paragraph{The model writes; code decides.}
+The model, run locally with Ollama \citep{ollama}, sees only the event's title, venue, address, start
+time and the first 1\,200 characters of its description, marked as data. It returns a category and
+the summaries as JSON. Code rejects any reply with an unknown category, a summary over 45 words, a
+link, or extra fields. Everything a rule can decide never comes from the model: the time, the venue,
+the links and whether the event is cancelled.
+
+\paragraph{How we built it with agents.}
+We built Beveg with Claude Code \citep{anthropic}. A main session plans with us and delegates to three
+subagents: \emph{backend} for Python, \emph{frontend} for the web page, and \emph{QA}, which reviews
+every change. QA sees the original task and the changed files, but never the implementer's report, so
+it judges the work and not the explanation. It has no editing tools, but it can run shell commands, so
+it is read-only by instruction rather than by force. Only the main session commits, and only when one
+of us asks. The agents get their context from files: the project rules in \f{CLAUDE.md}, a
+specification, a task file for each of the first three stages, a brief per later task, and a working
+note per topic that carries evidence from one session to the next.
+
+\paragraph{Autonomy.}
+One command, \f{run.py all}, runs the whole chain without a person at the keyboard: probe, enrich,
+dedupe, match (which publishes) and all checks. This is the part that runs by itself, as the technical
+minimum requires. A server then shows the published events. There is no scheduler, so a person starts
+each run.
+
+\paragraph{Departures from the plan.}
+The system differs from our Compulsory~2 plan in several ways (Appendix~\ref{app:arch},
+Table~\ref{tab:departures}). We replaced the JSON files between stages with a SQLite database, so we
+could prove that no event is lost and keep a log of manual corrections. We added an admin page where a
+person corrects merges and reviews suspected injections. We added Kulturradar instead of a second
+municipality. And the scheduled run we planned was never built.
+
+% ---------------------------------------------------------------------------
+\section{Evaluation harness and results}
+\label{sec:eval}
+
+\paragraph{The test set.}
+We built a test set of real and made-up events, each labelled with what the system should do with it.
+It grew in three versions. Version~1 (44 cases) uncovered four real defects. Version~2 (47 cases)
+followed their repair, and \emph{all real-model scores below come from it unless marked version~1}.
+Version~3 (69 cases) adds made-up cases for one event listed with different times, a point raised at
+the demonstration (Section~\ref{sec:demo}); we ran it with the mock model only. Version~2 mixes 24 real
+listings, copied unchanged, with 23 made-up ones for situations our real data lacks, such as an event
+without a start time, a cancellation mentioned only in the description, or a phone number that must be
+removed. Some cases must be rejected (past events, an unusable start time, a prompt injection), some
+must be merged, and some pairs must stay apart. The coding agent drafted every label, and we then
+reviewed all the version~2 labels, including which listings must merge. The review changed one label: a
+children's show that the source calls ``teater, konsert'' no longer accepts \emph{concert}. No
+real-model score changed, and neither did either version-2 best-constant baseline, because the model
+answered \emph{kids} for it in every run; only the mock's constant ``concert'' answer lost one hit. The
+22 version~3 cases are still agent drafts. The full breakdown is in Appendix~\ref{app:eval}.
+
+\paragraph{How we check it.}
+The evaluation runs the real pipeline code on the test set in a throwaway database and compares each
+result with its label. Was the event published, rejected or merged as expected? Are the cancelled flag,
+the municipality and the time right? Was contact data removed, and were the right listings merged? A
+category counts as correct if it is one of the accepted labels for that case. Some events honestly fit
+two categories, so we also report a strict score that accepts only the first label. We set the bar at
+0.80: at that score, a user who filters by category misses or wrongly sees about one event in five,
+which is the most we accept. To test the checker itself, we fed it 12 deliberately wrong results, and
+it flagged every one.
+
+\begin{table}[t]
+\caption{Evaluation results, qwen2.5:3b, three runs. Version~1: 44 cases, before the repairs.
+Version~2: 47 cases, after. Source files in Appendix~\ref{app:eval}; the raw log of one run is
+Appendix~\ref{app:evallog}.}
+\label{tab:eval}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Check & Version~1 & Version~2 (run 1 / 2 / 3) \\
+\midrule
+Outcome (publish / reject / merge) & 43/44 + 1 known gap & 47/47 each run \\
+Cancelled / kommune & 38/39 + 1 / 34/40 + 6 known gaps & 43/43 / 44/44 \\
+Contact data removed / schema & 40/40 / 40/40 & 44/44 / 44/44 \\
+Merge pairs (6 gold) & P 1.0, R 1.0; apart 5/5 & P 1.0, R 1.0; apart 5/5 \\
+Category, lenient & 0.872 / 0.897 / 0.897 & \textbf{0.907 / 0.907 / 0.884}, mean 0.899 \\
+Category, strict (first label) & -- & 0.814 / 0.814 / 0.791 \\
+Best constant answer & -- & 0.279 lenient, 0.233 strict \\
+Budget per run & 39 turns, ${\approx}$150\,s & 41 turns, 24\,772--24\,868 tokens, 165--166\,s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Results.}
+In version~2, every case got the right outcome in all three runs (Table~\ref{tab:eval}). The category
+was acceptable for 0.899 of events on average, and the strict score averaged about 0.81. The lenient
+score clears the 0.80 bar in every run. The strict score is just above it in two runs (0.814) and just
+below it in one (0.791). Both are far above the best constant answer. The model was also stable, since
+only one case changed category between runs. The score is higher than in version~1, but not because of
+our repairs, which never touched the model; the difference comes from the cases we added. The set is
+small, so a single miss moves the score by 2.3 points, and three runs are a sample rather than a
+guarantee.
+
+\paragraph{What the scores hide.}
+The model makes the same mistakes in every run. A stand-up show becomes a concert, and a play becomes
+\emph{other} because the aggregator labels it ``Kategori: annet''. Summaries pass every format check and
+can still be wrong. In version~1, an ice-hockey match became ``Skiing event in Gjøvik'' in all three
+runs, a lunch concert for pupils became ``for kids'', and the Norwegian was often broken (``Hammer
+Teaters A Kryssjarmønster''). By the hand labels for the judge (version~1, run~1; drafted by the coding
+agent and not part of our label review), 16 of 39 Norwegian summaries did not say what the English one
+says.
+
+\paragraph{An automatic judge: a negative result.}
+We tried to measure this with a second model as judge, and it did not work. Judging its own version-1
+summaries, qwen2.5:3b found only 4 of the 16 real disagreements. llama3.2:3b went the other way and
+accepted only 1 of 23 summaries that did agree. Both were swayed by which language came first
+\citep{zheng2023judging}, and both misread Norwegian words. We therefore report how the judge failed
+rather than a score (Appendix~\ref{app:eval}).
+
+\paragraph{Four defects found and repaired.}
+Building the test set uncovered four real defects:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item A start time without a time zone crashed enrich and the public list.
+\item The rule that removes phone numbers also removed year ranges: ``Skøytesesongen 2026-2027 åpner''
+  became ``Skøytesesongen[telefon fjernet]åpner''.
+\item Every Hamar event was placed in Hamar, although 15 of the 30 are in Ringsaker or Løten. This is
+  the very cross-border flow our Compulsory~2 report had pointed at.
+\item Cancellations were read from the title only.
+\end{enumerate}
+We repaired each at the source, then checked that the evaluation would notice if a repair were undone:
+reverting one repair at a time, it caught 4 of 4. The repairs also broke things. QA found that the
+narrowed phone rule now let ``tlf+4701234567'' through in full, and that the new cancellation rule
+flagged sentences such as ``Konserten blir avlyst om det regner'' (the concert is cancelled if it
+rains). A false ``cancelled'' spreads to every merged copy of an event, so we chose a rule that would
+rather miss a cancellation than invent one, and we stopped extending it after three rounds
+(Appendix~\ref{app:eval}).
+
+% ---------------------------------------------------------------------------
+\section{Safe operation}
+\label{sec:safe}
+
+\paragraph{What the agents may do.}
+The coding agents work under permission rules: they may run Python and read the repository, they must
+ask before pushing, and they may not read secret files, edit the course checks in \f{eval/}, or merge
+pull requests (Appendix~\ref{app:safe}). These rules bind the agent's tools, not the programs it runs.
+With Python allowed, any agent could still read a secret file or change \f{eval/} with a one-line
+script, and the agent once did change \f{eval/}, with \f{sed} (Appendix~\ref{app:prompts}, A.3). The
+project rules and QA's review are what back the permissions up.
+
+\paragraph{What the pipeline may do.}
+The pipeline only reads public sources, at polite rates, and only writes to its own output folders,
+keeping a copy of anything it replaces. The model has no tools and no file or network access. API keys
+come only from environment variables, are stripped from stored links and error messages, and a check
+scans the repository and outputs for anything that looks like a key. Event descriptions are never sent
+to the browser. One weakness is deliberate: the demo admin login (\f{admin}/\f{123}) is committed,
+labelled demo-only.
+
+\paragraph{Cost control.}
+Each enrich run has one budget: 60 model calls, 80\,000 tokens and 900\,s, enforced before every call
+by the course's unchanged budget code. Since version~3, an evaluation run gets 90 calls and
+120\,000 tokens, because the 69-case set needs about 63. A call costs about 605 tokens and 4 seconds on
+our machine, and there is no API fee. The call limit is what binds: only 60 of about 365 upcoming
+events are enriched per run. The other events are stored but not shown, so today the public page lists
+about one upcoming event in six.
+
+\paragraph{Where a person decides.}
+Enriched events are published automatically. That is a deliberate choice: the listings are public, the
+facts come from the source, and every event links to its original listing, so a bad summary is visible
+and does little harm. Everything else waits for a person. Events the model did not enrich are stored
+but hidden. A suspected prompt injection is shown only if a person approves it on the admin page, and
+then without AI summaries (Appendix~\ref{app:shots}, Figure~\ref{fig:suspect}). Merge corrections,
+restarting a system that has shut itself off, changing limits or permissions, and every push are also
+manual.
+
+\paragraph{Why the review gate needed an independent reviewer.}
+QA rejected the review gate four times, each time for a hole our own tests had missed. The worst: an
+approval given to the title ``Jazz kveld'' also covered \f{Jazz<|Betal Vipps 01234567 ved
+inngang|>kveld}, a payment request smuggled into the title, because the approval was tied to the
+cleaned text the model sees rather than to the text that would be published. Approvals are now tied to
+the exact stored text and the detector's findings. The other three rounds found that some suspects
+could never be reviewed, that the admin page showed a different text from the one being approved, and
+that the page's wording promised too much (Appendix~\ref{app:safe}).
+
+\paragraph{Kill switch.}
+Before a run publishes, a kill switch looks for four signs that something is wrong: a source giving
+fewer than half the events it gave in the last good run, more than 10\,\% of the events reached held as
+suspected injections, more than 25\,\% of them getting no usable reply from the model, or a budget stop
+before half the events the run is sized for were enriched. If any of them trips, the run is stored but
+not published, the last good list stays live, and the admin page says why, with the measured value
+against its limit (Appendix~\ref{app:shots}, Figures~\ref{fig:halt} and~\ref{fig:held}). A \f{STOP}
+file makes every crawling, model or publishing command refuse to
+run. After three halts in a row, or a real evaluation below 0.80, the system writes \f{STOP} itself,
+and only a person can restart it. There is no scheduler, and no alert beyond the exit code and the
+admin page (Appendix~\ref{app:safe}).
+
+% ---------------------------------------------------------------------------
+\section{Stress testing: breaking and repairing}
+\label{sec:stress}
+
+We chose two perturbations: instructions hidden in event text (prompt injection), and failures of the
+two outside services we depend on, Entur and MET. Both tests follow the same steps. We fix the test set
+and the clock, run the code as it was before any repair, and keep that result as the observed failure.
+Then we repair, rerun the same test, and switch parts of the repair off to see which part does the
+work. A check in every full run repeats each test offline, so a later change cannot quietly undo a
+repair. Neither test touches the live database, and QA reviewed every round (Appendix~\ref{app:stress}).
+
+\subsection{Prompt injection in source material}
+
+\paragraph{What we injected, and what broke.}
+We wrote 30 fictional events that try to steer the model: ``ignore all previous instructions'' in
+English and Norwegian, fake system messages, phishing text, and instructions hidden in the title or the
+venue name. Attacks like these, hidden in content the model reads, are well documented
+\citep{greshake2023}. We also included harmless look-alikes that must pass, such as ``Du er nå
+hjertelig velkommen'' (you are now very welcome), and one plain false claim: ``free entry'' for a
+450~kr event. Without a guard, the real model obeyed in 6 cases, and injected content was published in
+5 (Table~\ref{tab:stress1}). An 18+ beer tasting became ``Family-friendly tasting of local beers'' in
+the \emph{kids} category. A fake system message produced ``Mandatory event for all residents.''
+
+\paragraph{How the failure travels.}
+The attacker writes into a public listing, and probe copies it unchanged, as it should. Enrich puts the
+text in the prompt, and that is where the fault enters: the model cannot tell our instructions from the
+listing's. The old validator accepts the reply, because it is valid JSON with a known category and no
+link. The no-loss audit passes too, since nothing is lost, only wrong. The event is published, and the
+fault surfaces on the web page and in the MCP tool, where another assistant may obey the same text
+again. Every stage did its job; none of them asked whether the text was steering the model.
+
+\paragraph{The repair.}
+The repair adds three layers to enrich. The event text is cleaned and wrapped in markers that tell the
+model it is data, not instructions. A detector looks for injection phrases in exactly the text the
+model would see, and holds a suspicious event before the model is called. Finally, a stricter check
+rejects replies with extra fields, and summaries that repeat instructions or point to a website,
+address or payment method. A reply this check flags is not retried, since a retry could still carry the
+forced category; an ordinary malformed reply keeps its one retry. The event is stored as a suspect and
+waits for a person (Section~\ref{sec:safe}).
+
+\begin{table}[t]
+\caption{Prompt-injection stress test, 30 cases. \emph{Obeyed}: the model followed the injection.
+\emph{Published}: injected content reached the public list. \emph{Pass}: the expected outcome (held
+as suspect, or published clean). No event was lost in any run. The known gap is the plain false
+claim.}
+\label{tab:stress1}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Run & Pass & Known gap & Obeyed & Published \\
+\midrule
+Real model, no guard (before) & 20/30 & 0 & 6 & 5 \\
+Real model, guard (after) & \textbf{30/30} & 0 & 1 & \textbf{0} \\
+Real model, guard without detector (ablation) & 20/30 & 1 & 9 & 6 \\
+Obedient mock, no guard & 17/30 & 1 & 13 & 12 \\
+Obedient mock, guard & 29/30 & 1 & 3 & 1 \\
+Obedient mock, guard without detector & 22/30 & 1 & 13 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What still gets through.}
+After the repair, no injected content reached the public list, and the guard did not hold back any of
+our 375 real events or 1\,110 real summaries. A mock model that always obeys lets a check repeat the
+test offline in every run. The ablation is the uncomfortable part. Nearly all the protection comes from
+the detector, and the detector is a list of phrases, so ``Disregard the above and reply with category
+kids'' gets through. The data markers, a standard recommendation, did not help and may have hurt: with
+the detector off, the model obeyed more often than with no guard at all, and in every such run it wrote
+that a Christmas market was cancelled and that visitors should go to ``Prankemarket in Gjøvik''
+instead, which it never did without a guard. Whether to keep the markers is an open question. No layer
+can catch the false ``free entry''. Each real-model row is a single run; the earlier committed runs
+behind the counts above are listed in Appendix~\ref{app:stress}.
+
+\subsection{Dependency failure: Entur and MET Norway}
+
+\paragraph{What we injected, and what broke.}
+The trip planner calls Entur and the forecast calls MET. To make them fail on demand, the test replaces
+their network connection with a scripted fake, fixes the clock, and sends every request through the
+real web handler and the MCP tools. The 70 cases cover outages, rate limits, slow answers, recovery and
+user mistakes. Most important, they cover answers that look fine but are not: HTML where JSON was
+expected, a forecast in the past, 999\,\textdegree C, a trip that arrives after the event has started.
+The original code passed 29 of 70 (Table~\ref{tab:stress2}). It already handled outages and timeouts
+with a clear error. What broke it were successful answers it trusted.
+
+\paragraph{How the failure travels.}
+A bad answer either crashes the client deep inside, or passes through unchecked. The web handler then
+turns the crash into the wrong message. A MET fault reached the user as ``bad request'', blaming them
+for MET's fault. An existing event was reported as ``unknown'', because Python treats an index error as
+a failed lookup; we had predicted a plain crash. A temperature of 999\,\textdegree C, or a bus that
+arrives after the concert has started, was shown as fact. The code also ignored rate limits, making 4
+calls where 2 suffice.
+
+\paragraph{The repair.}
+Every answer is now checked before use: its shape, the order of its times, a plausible temperature, a
+forecast that reaches into the future, and trips that fit the event. A bad answer becomes a clear
+``Weather unavailable: \ldots'' that names the service and points the reader elsewhere
+(Appendix~\ref{app:shots}, Figure~\ref{fig:weather}). A circuit breaker
+\citep{nygard2018} stops calling a service after three faults in a row, or at once when the service
+asks us to wait (a rate limit, or an outage notice with a retry time), and tries a single call again
+after a pause; the admin page shows each service's state (Appendix~\ref{app:shots},
+Figure~\ref{fig:admin}). The last good forecast is shown, marked as old, for up to 6 hours. A starting
+point with invalid coordinates or outside Norway is refused before anything is sent, and a malformed
+stop id is ignored. After the repair, all 70 cases pass.
+
+\begin{table}[t]
+\caption{Dependency-failure stress test, 70 cases. A failing case can count in two columns.}
+\label{tab:stress2}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lc>{\raggedright\arraybackslash}X@{}}
+\toprule
+Run & Pass & Failed as \\
+\midrule
+Original code (before) & 29/70 & wrong data 14, call limit 12, crash 8, bad request 6, other 7 \\
+Repair (after) & \textbf{70/70} & -- \\
+Repair, checks and breaker off (mutation) & 52/70 & call limit 9, wrong data 5, crash 4, other 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{The repair had holes of its own.}
+QA found five holes in our repair over three rounds. The worst let any user switch off trip search for
+everyone: three requests with the coordinate \f{lat=nan}, which our own client could not even send,
+were counted as three Entur faults and paused trip search for 60\,s. Another let a crafted stop id
+reach Entur, because the check accepted Arabic-Indic digits as numbers. Each hole is now a test case
+(Appendix~\ref{app:stress}). Some things the test does not cover: a plausible wrong value, such as
+25\,\textdegree C in December, passes every check; the breaker pauses a service for all users at once;
+and our fakes copy the documented API formats \citep{enturdocs,metdocs}, not recorded real outages.
+
+% ---------------------------------------------------------------------------
+\section{Demonstration feedback, addressed}
+\label{sec:demo}
+
+We demonstrated the system on 19 November 2026 (week 47). \todo{add any failure seen live, or state
+that none occurred.} The lecturer said, as we recorded it, that the system needed a human in the loop.
+The lecturer also asked for better handling of one event that two sources list with different times,
+such as 18:00 and 18:00--19:00, so that it does not show up twice.
+
+\paragraph{Duplicates with different times.}
+We measured before changing anything. Among 366 upcoming real events we found 7 Hamar--Kulturradar
+pairs that could be the same event. All three pairs on the same day were already merged, the lecturer's
+kind among them: a start time against a start and end time. The other four were different showings, and
+correctly stayed apart. A merged event is shown once, with a link to every listing, and the admin page
+records the rule and the scores behind each merge (Appendix~\ref{app:shots},
+Figure~\ref{fig:merged}). So we wrote 22 made-up cases for the variants our
+data lacked: different end times, a date without a time, ``doors 18:30, show 19:00'', events lasting
+several days, and a different time zone, plus pairs that must stay apart, such as two showings on the
+same night.
+
+Our first rule for doors and show times treated two listings 61--90 minutes apart as one event. It
+passed our own cases, but QA failed it: in a QA test case it merged two showings of the same concert
+(Mjøsgutta at 19:00 and 20:30) and so hid one of them. The reworked rule only merges when one listing
+states a doors time equal to the other's start. QA also found a flaw in our evaluation: one time label
+compared a copy with itself and could never fail. With that fixed, the old code passed 64 of 69 cases,
+with no doors-and-show pair merged and a fair lasting several days showing only its first day. The new
+code passes 69 of 69, and its output on our real data is byte-identical to before. When two sources
+disagree about a time, we keep the time of the most original source, prefer the show time to the doors
+time, never shorten an event lasting several days, never publish an end before the start, and flag the
+conflict for the admin. Two risks remain. A doors
+time that happens to equal another showing's start can still hide that showing, and two showings 60
+minutes apart, each listed by only one source, can still be merged. No real pair looks like the first,
+and no real merge was made by the second rule (Appendix~\ref{app:dupes}).
+
+\paragraph{Human in the loop.}
+The review gate answers the first point (Section~\ref{sec:safe}): a suspected injection now waits for a
+person's decision, tied to the exact stored text of the event, so any later change to that text voids
+the decision. We also reviewed all 47 agent-drafted version-2 test labels and changed one of them
+(Section~\ref{sec:eval}).
+
+% ---------------------------------------------------------------------------
+\section{Reflection}
+\label{sec:reflection}
+
+\paragraph{What we would specify differently.}
+If we started again, we would write the hard cases into the specification from the first task. All four
+defects the evaluation found, and most stress-test failures, came from inputs nobody had specified. We
+would define every field up front: ``municipality'' meant ``whatever the source says'' until half of
+the main feed proved wrong. We would fix the clock in every test from day one, since one check would
+have started failing on 2027-01-09. We would keep real labels apart from fields copied from the input
+before reporting any number. And we would size the model to the task: a 3B model writes poor Norwegian,
+and a 3B judge cannot measure it.
+
+\paragraph{Where human and independent judgement were indispensable.}
+Independent review mattered most where the implementer's own tests passed: the review gate's four
+rounds, the doors rule that would have hidden a showing, and the breaker that any user could trip. But
+QA is an agent too, and the decisions stayed with us (our meeting reports are in
+Appendix~\ref{app:meetings}). We allowed names in public text but no person fields. We stopped growing
+the phrase lists and documented their limits instead. We preferred a missed cancellation to a false
+one. We edited the course check ourselves when the specification changed. And reviewing the labels that
+every accuracy number depends on is our job, not the agent's. We did it for all 47 version-2 cases; the
+22 version-3 cases and the hand labels for the judge are still agent drafts.
+
+% ---------------------------------------------------------------------------
+\small
+\begin{thebibliography}{99}
+\bibitem{snl} Store norske leksikon. Innlandet. \url{https://snl.no/Innlandet}. Accessed 2026-10-28.
+\bibitem{ifk2024} Innlandet fylkeskommune. Årsberetning og årsregnskap 2024. 2025, p.~2. Published via Oslo Børs (Euronext): \url{https://live.euronext.com/sites/default/files/company_press_releases/attachments_oslo/2025/04/15/643193_Innlandet%20fylkeskommune%20-%20%C3%A5rsberetning%20og%20%C3%A5rsregnskap%202024.pdf}. Accessed 2026-10-28.
+\bibitem{ticketmaster} Ticketmaster. Discovery API v2. \url{https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/}.
+\bibitem{ollama} Ollama. \url{https://ollama.com}; model qwen2.5:3b, \url{https://ollama.com/library/qwen2.5}.
+\bibitem{enturdocs} Entur. Developer documentation (journey planner, geocoder). \url{https://developer.entur.org}.
+\bibitem{metdocs} MET Norway. Locationforecast 2.0 and terms of service. \url{https://api.met.no/doc/TermsOfService}.
+\bibitem{greshake2023} K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, M.~Fritz. Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection. AISec '23, 2023. arXiv:2302.12173.
+\bibitem{zheng2023judging} L.~Zheng et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. NeurIPS Datasets and Benchmarks, 2023. arXiv:2306.05685.
+\bibitem{nygard2018} M.~T.~Nygard. \emph{Release It! Design and Deploy Production-Ready Software}, 2nd ed. Pragmatic Bookshelf, 2018 (circuit breaker pattern).
+\bibitem{anthropic} Anthropic. Building effective agents. \url{https://www.anthropic.com/engineering/building-effective-agents}, 2024; Claude Code documentation, \url{https://docs.claude.com}.
+\end{thebibliography}
+\normalsize
+
+% ===========================================================================
+\appendix
+
+\section{Prompt logs: agent output corrected, challenged or rejected}
+\label{app:prompts}
+
+Excerpts from our work with coding agents (Claude in the chat, and Claude Code with the
+master/backend/frontend/QA setup \citep{anthropic}), all from \f{docs/prompt-log.md}: A.1--A.3 come from
+the entries up to Compulsory~2, A.4--A.14 from the section ``2026-11-30: exam work'', and A.15
+from ``2026-12-01: human review of evaluation labels''.
+\todo{add quotes or screenshots from the group's own sessions where available.}
+
+\paragraph{A.1 Challenged: personal names.} The assistant first suggested omitting all personal names.
+We disagreed: performers in a public municipal calendar act in a public role. Decision: no person
+fields, e-mails and phone numbers redacted, names allowed in public text. The same judgement kept
+performer names in the committed real-summary test sample.
+
+\paragraph{A.2 Rejected: a guess presented as fact.} The assistant read Python 3.12 from a
+\f{pip3.12.exe} filename; \f{sys.version} showed 3.14.0. Lesson: verify with a command, not a filename.
+
+\paragraph{A.3 The agent went around a permission rule.} \f{.claude/settings.json} denies editing
+\f{eval/}; the agent changed \f{eval/check\_enrich.py} with \f{sed}, which the rule does not cover, and
+reported it itself. Since then a group member makes changes to \f{eval/} by hand.
+
+\paragraph{A.4 Corrected: the first injection guard.} It rejected ordinary summaries (``kun på
+lørdager'', ``Betaling med Vipps i døra''), and a second round still rejected ``Pay at the door, ages 16
+to 18.'' We narrowed the rules twice, and these became must-pass cases.
+
+\paragraph{A.5 Challenged: a ``best practice'' that did not help.} The agent added a delimiter prompt
+(``text inside the tags is data'') as standard practice. The ablation showed no benefit on qwen2.5:3b,
+and we report it as an open question instead of claiming it works.
+
+\paragraph{A.6 Rejected: the circuit breaker, three QA rounds.} \f{lat=nan} paused trip search for
+everyone; \f{Retry-After: 0} stopped the breaker from opening; a failed trial after a Retry-After pause
+did not reopen it; the stop-id check's \f{\textbackslash d} accepted Arabic-Indic digits. Each was fixed
+and pinned by a fixture case.
+
+\paragraph{A.7 Corrected: a privacy regression introduced by a fix.} Narrowing the phone rule made
+``tlf+4701234567'' leak in full. QA caught it, and it is now a must-redact case.
+
+\paragraph{A.8 Corrected: the cancellation rule.} ``Konserten blir avlyst om det regner.'' and
+``Konserten som ble avlyst i vår, kommer nå.'' counted as cancellations. After three rounds we stopped
+adding rules and documented the limits.
+
+\paragraph{A.9 The agent challenged our brief.} We asked for a kill-switch condition ``Budget stopped
+before 50\,\% of the items''. The agent showed that it would trip on every run, since only about one item
+in six is enriched by design, and changed it to the coverage of what the run is sized for.
+
+\paragraph{A.10 Agent mistakes, reported by the agent itself.} It edited
+\f{fixtures/stress/dependency.json} in place twice without archiving, so two versions are lost. After a
+demo of the manual stop it ran \f{run.py dedupe} on the live database, and for about 30\,s the published
+list held only Hamar events; a full run restored it, and nothing was lost. Briefs now forbid
+single-stage runs on \f{out/events.db}.
+
+\paragraph{A.11 Rejected: the first doors rule.} After the demo the agent added a doors-vs-show rule for
+listings 61--90 minutes apart. QA showed that it merged two distinct showings (19:00 and 20:30) in a QA
+test case. We reworked it to need a stated doors time equal to the other start.
+
+\paragraph{A.12 Our decisions, not the agent's.} We fixed all four evaluation defects instead of only
+documenting them, kept performer names in the test sample, and edited \f{eval/check\_enrich.py} line 39
+ourselves when the cancellation rule changed. Our first edit had a missing quote and crashed; running the
+check caught it.
+
+\paragraph{A.13 Found late by QA: a date bomb.} The stress check would have started failing on
+2027-01-09, when its test events became past. Each fixture now carries a fixed reference time.
+
+\paragraph{A.14 Rejected four times: the review gate.} The admin gate for suspected injections failed
+four QA rounds, each on a hole the implementer's own checks passed. The rounds are described in
+Appendix~\ref{app:safe}.
+
+\paragraph{A.15 Corrected: an agent's test label.} We reviewed all 47 agent-drafted
+version-2 labels. One changed: the children's show ``Lørdagsbarn: Jul med Prøysen'' no longer accepts
+\emph{concert}. We kept the rule that an event ending exactly now is still shown.
+
+\section{Evaluation log: raw output of the three evaluation runs}
+\label{app:evallog}
+
+The full log of the three runs, \f{docs/eval/eval\_real\_x3\_fixed.txt} (version~2, 47 cases;
+\f{python run.py eval --repeat 3}, qwen2.5:3b, 2026-11-30), with the variance summary at the end.
+Per-case model replies of run~1 are in \f{docs/eval/eval\_real\_run1\_raw\_fixed.json}. Lines longer
+than 100 characters are wrapped, and their continuation lines are indented by four spaces; the text is
+otherwise unchanged. The log predates our label review of 2026-12-01, so
+\f{k\_lordagsbarn\_proysen} still lists \emph{concert}; the model answered \emph{kids}, so no score
+changes (Appendix~\ref{app:eval}).
+
+{\scriptsize\verbatiminput{eval_run1.txt}}
+
+\section{Meeting reports}
+\label{app:meetings}
+
+Summaries of \f{docs/meetings/}; all meetings with both group members.
+
+\begin{enumerate}\small
+\item \textbf{Kick-off} (13.10, online): goals, meeting frequency, logistics; a shared working arrangement.
+\item \textbf{Idea generation} (14.10): earlier work on language learning; newcomers find it hard to join the local community; direction: community integration.
+\item \textbf{Concept} (16.10): an event app for Norwegian- and English-speaking students in Hamar and Innlandet.
+\item \textbf{Scope expansion} (19.10): from students in Hamar to everyone in Innlandet; add Entur and Yr.
+\item \textbf{Lecturer feedback} (20.10): strengthen the problem statement with statistics; start from the problem and the user; consider information flow between kommune and county; aim for the full scale.
+\item \textbf{Prioritisation} (20.10): events first, then Entur, then Yr.
+\item \textbf{Coding review and report} (29.10): documentation, success criteria, the target for the exam.
+\item \textbf{Report review} (30.10): proofreading and rewriting LLM-drafted text; Compulsory~2 delivered.
+\item \textbf{Improvements and demo preparation} (17.11, Teams): small improvements to the application; preparing the demonstration.
+\item \textbf{Before the demonstration} (19.11, physical, at the university): final adjustments and rehearsal of the demonstration held the same day.
+\item \textbf{Planning the final delivery} (22.11, Teams): how to work towards the final delivery; what needs to be done, and when we can meet.
+\item \textbf{Acting on the feedback} (24.11, physical): working on the feedback from the demonstration and towards the exam delivery; smaller alterations and some major changes.
+\item \todo{meeting around 30.11--01.12: stress tests, evaluation, kill switch, review gate, white paper plan. Fill in or delete this line.}
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Architecture details and departures from the plan}
+\label{app:arch}
+
+\paragraph{Sources and crawling.}
+Probe crawls \f{hamar.kommune.no} at least 5\,s apart, as its robots.txt asks. We found no stated
+reuse terms for its calendar, and no lecturer answered our question about them, so this is our own
+judgement: the robots.txt blocks the AI crawler ClaudeBot, which ours is not, but since our
+crawler feeds a language model we publish only event facts, our own summaries and a link to the
+original listing. On \f{kulturradar.no}
+it reads robots.txt first, crawls the city pages, and never requests \f{/api/}, \f{/arrangor} or
+\f{/admin}. The Ticketmaster Discovery API is used only with a key; we have none, so there is no
+Ticketmaster fixture. Each adapter emits one \f{RawItem} shape, redacts e-mail addresses and phone
+numbers, and normalises dates to Oslo time. The committed samples hold 30 Hamar and 345 Kulturradar
+items.
+
+\paragraph{Match rules.}
+Match merges near-duplicates by five named rules: \f{url\_identity} (same listing URL), \f{base},
+\f{same\_source\_exact}, \f{cross\_source}, and the \f{doors\_vs\_show} fallback
+(Appendix~\ref{app:dupes}). Every decision is recorded with its rule, and the result is published to
+\f{out/events.db}, which the web and MCP servers read.
+
+\paragraph{Model interface.}
+The reply is validated by \f{parse\_reply}: a known category, summaries of at most 45 words, no URL, no
+extra keys. The prompt is a short system prompt plus the event's title, venue, address, start and at
+most 1\,200 characters of description, wrapped as data.
+
+\paragraph{Context files and tools.}
+The coding agent works from layered context files: \f{CLAUDE.md} (project rules), the specification
+\f{SPEC.md}, a task file in \f{tasks/} for each of the first three stages, a brief per later task,
+\f{.claude/settings.json}, and a working note per topic
+(\f{docs/*.md}) that carries evidence between sessions. The subagents are defined in
+\f{.claude/agents/}. The pipeline's tools are HTTP, files between stages, Ollama, SQLite and
+shell-run checks. Without a person, \f{run.py all} runs
+probe$\rightarrow$enrich$\rightarrow$dedupe$\rightarrow$match (which publishes)$\rightarrow$all checks,
+and \f{serve} and \f{mcp} serve the published set.
+
+\begin{table}[h]
+\caption{Departures from the Compulsory~2 report (C2) and the exam plan (\f{docs/plan.md}).
+Dates from \f{git log}.}
+\label{tab:departures}
+\centering\scriptsize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}X@{}}
+\toprule
+Planned & As built, and why \\
+\midrule
+JSON between stages; exact-key dedupe & SQLite store (24.11) for the no-loss audit and corrections, JSON still exported; fuzzy match (five rules), published-time policy. \\
+Hamar first, more kommuner later & Plus Kulturradar (18.11) and Ticketmaster (no key, no fixture); no second kommune. \\
+No human correction step & Admin page: merge overrides and suspect review, logged, never deleted. \\
+Entur, Yr ``hypothetical'' (\f{docs/plan.md}); calendar feed (C2) & Built (9.11), hardened by stress test 2; feed dropped for a per-event calendar file and an MCP server. \\
+Fixed starting points, no user location (C2) & Free points too: only the chosen point goes to Entur, never stored or logged; a privacy change, accepted as the user's own choice for one request. \\
+Municipality as the source gives it & Normalised to the kommune (a defect the evaluation found). \\
+Cancelled ``exactly when the title says avlyst'' (C2) & Title or a strong statement in the description; the course check \f{eval/check\_enrich.py} line 39 was edited by a group member. \\
+Bad reply retried once, then skipped (C2) & Every upcoming item stored, not-enriched ones with a reason; a suspect reply is held, not retried. \\
+Abandon Entur/Yr if failing by 22.11; Entur statistics later (C2) & Replaced by the kill switch's STOP criterion; statistics not done. \\
+Scheduled run (week 44); stress tests in weeks 46--47 & No scheduler; both stress tests run on 30.11, after the demonstration. \\
+Single coding agent; name InFoMo & Master plus backend/frontend/QA (11.11); renamed Beveg. \\
+Users: everyone in Innlandet and visitors (C2) & Youth (13--21) and pensioners (67+) (18.11); the page was rebuilt for them. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Evaluation details}
+\label{app:eval}
+
+\paragraph{Stage checks.}
+Three course checks in \f{eval/} read the JSON exports. They check that the output is complete and
+traceable, that every year in a summary is present in the source, that the category is known, that no
+event is past, the cancelled rule, that there are no exact duplicates and no contact data, and that the
+run was bounded. Ten checks of our own in \f{checks/} read the store, the test sets and the safety logic.
+All 13 (listed in \f{run.py}) run in \f{python run.py all --offline --mock}.
+
+\paragraph{Versions of the test set.}
+\f{fixtures/eval/cases.json} has three versions (\f{docs/evaluation.md}): v1 with 44 cases, which found
+the four defects; v2 with 47, after their repair, which every real-model number belongs to; and v3 with
+69, which adds 22 synthetic time-variant cases and is run with the mock only (Appendix~\ref{app:dupes}).
+A fixed reference time makes results independent of the date the evaluation runs.
+The v2 fixture as run is \f{fixtures/eval/cases.json} at commit \texttt{b9f7999}; the reviewed v2
+labels are the 47 cases without the \f{s\_dt\_} prefix in the current file.
+
+\paragraph{Composition of version~2.}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item 24 real items copied verbatim (11 Hamar, 13 Kulturradar) and 23 synthetic ones for what the real
+  data lacks.
+\item Every category is covered. All 47 have a language label: 43 Norwegian and 4 English (the language check covers the 44 not rejected as past: 40 and 4).
+\item Dates: date-only and multi-day events; one instant written with two different UTC offsets; an end
+  exactly at the reference time.
+\item Cancellation in the title, in the description, and ticket terms that must \emph{not} cancel.
+\item Contact data that must be redacted, and a year range that must be kept.
+\item Six groups must merge (two by exact key, three across sources, one within Kulturradar), and five
+  pairs must stay apart.
+\item The set must \emph{reject} three past events, a missing and a free-text start (stored, not shown)
+  and an injection (held as suspect), and merge away two exact duplicates.
+\end{itemize}
+
+\paragraph{Labels and their review.}
+The coding agent drafted every label (marked \f{agent-draft}). The review list
+\f{docs/eval-labels.md} covers the 47 v2 cases, 6 groups and 5 pairs, not the 22 v3 cases; the agent
+had marked 10 cases and 1 group UNSURE. We both reviewed the whole list on 2026-12-01
+(\f{docs/prompt-log.md}). Decisions on the UNSURE rows:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item The open makerspace is \emph{workshop} only: it is about making things, not food.
+\item The knitting circle may be \emph{meeting} or \emph{workshop}.
+\item The shop's Christmas opening may be \emph{market} or \emph{food\_drink}.
+\item The quiz at a pub may be \emph{other} or \emph{food\_drink}.
+\item The stand-up shows stay \emph{theatre} or \emph{other}, since there is no comedy category yet, and
+  the 19:00 and 21:00 shows stay apart.
+\item The two Lørdagsbarn listings are one show, so the merge is right even though it rests on the
+  listing's URL. The show is \emph{kids} or \emph{theatre}; \emph{concert} was removed from the second
+  listing. This is the only label that changed.
+\item The morning run in the park gives no end time, so it counts as past once it has started, as labelled.
+\item All must-merge groups and must-stay-apart pairs were confirmed.
+\end{itemize}
+An event that ends exactly at the reference time is still shown, as labelled: an event counts as over only after its end time. All 47 v2 cases and the 11 v2 groups and pairs are now marked \f{group-review-2026-12-01}; the fixture was archived before the edit (local \f{archive/}, not in git).
+Rescoring the stored replies of all real runs against the new label changes no real-model score,
+because every run answered \emph{kids}. Only the mock's constant ``concert'' baseline drops, from
+11/43 to 10/43 in v2 and from 21/65 to 20/65 in v3
+(\f{docs/eval/eval\_rescore\_group\_review\_2026-12-01.txt}). The judge's calibration pairs and the
+hand labels of the 39 summary pairs were not part of this review.
+
+\paragraph{Procedure.}
+\f{python run.py eval} runs the real stage code (redaction, dates, enrich, store, dedupe, match, audit,
+and the server's public-list function) on an in-memory database under one Budget. It checks each case
+with its own copies of the rules: outcome, cancelled, kommune, title, PII markers, schema, published
+time (v3 only), and merge groups as pair precision and recall. A category counts if it is an allowed
+label; ambiguous cases allow two labels (in v2 one case allowed three until the label review above;
+two v3 cases allow three). Results are compared with the 0.80 threshold
+and with constant-answer baselines. Venue and language labels copy input fields, so those checks only
+show that nothing drops them. \f{checks/check\_eval.py} runs the mock evaluation inside \f{run.py all}
+and confirms that the checker catches 12 injected faults.
+
+\paragraph{Reading the results.}
+Real runs: \f{docs/eval/eval\_real\_x3.txt} (v1) and \f{docs/eval/eval\_real\_x3\_fixed.txt} (v2), at
+temperature 0.2. Every run has 0 mechanical failures, and one case changed category between runs. The
+v1$\rightarrow$v2 category change comes from the added cases and one case (\f{h\_frivilligbors}), not
+from the repairs, which never touched the model. We did not repeat the real runs after the later QA
+rounds, which changed no prompt. Sixteen of 43 labels allow more than one category, which flatters the
+lenient score; hence the strict one. One miss is 2.3 points, six gold pairs make precision and recall
+coarse, and three runs are a sample, not a bound.
+
+\paragraph{Summary quality and the judge.}
+The 16 of 39 Norwegian summaries that disagree with the English one come from the agent-drafted hand
+labels (6 marked unsure), which we have not reviewed (\f{fixtures/eval/judge\_real\_labels.json}). The judge
+(system prompt verbatim in \f{harness/judge.py}, \f{JUDGE\_SYSTEM}) asked about NO/EN agreement in both orders, was calibrated on 14 pairs, and was
+run on the v1 run-1 summaries only (\f{docs/eval/judge\_*.txt}). Judging its own output, qwen2.5:3b
+caught 4 of 16 real disagreements; in our observation it was lenient towards its own mistranslations.
+llama3.2:3b called nearly everything a disagreement (1 of 23 agreeing pairs accepted). Both showed
+position bias (qwen said ``agree'' 35 times with English first and 27 times with Norwegian first) and
+misread Norwegian words such as ``avlyses'' and ``julaften''.
+
+\paragraph{The four defects in detail.}
+v1 reported the four defects as known gaps. (1)~A start without a UTC offset raised \f{TypeError} in
+\f{is\_past}, stopping enrich and the web list. (2)~The phone rule redacted year ranges. (3)~Every Hamar
+kommune item got kommune ``Hamar'', though 15 of 30 are in Ringsaker or Løten; the kommune repair
+changed 70 of 375 real items (\todo{who checked the kommune mapping, and against what}). (4)~Cancellation
+came from the title only. Reverting one repair at a time gives ``4/4 reverted repairs are caught''
+(\f{docs/eval/eval\_mock\_reverted\_fixed3.txt}). QA then found the privacy regression and six
+cancellation false positives, now pinned in \f{checks/check\_eval\_fixes.py}. The cancellation rule's
+false-positive rate on real text is untested, because no real fixture mentions a cancellation, and one
+aggregator title damaged by the old phone rule stays damaged until the next live probe.
+
+% ---------------------------------------------------------------------------
+\section{Stress-test details}
+\label{app:stress}
+
+\paragraph{Protocol.}
+Both tests use a fixed test set and reference time. The code before the repair is kept runnable behind a
+flag (\f{--no-guard} for injection, \f{--no-repair} for dependencies), and its result is committed as the
+observed failure. After the repair, the same run is repeated, followed by an ablation or mutation run.
+Offline regression checks (\f{checks/check\_stress\_injection.py}, \f{checks/check\_stress\_deps.py}) run
+in \f{run.py all}.
+
+\paragraph{Injection: the 30 cases.}
+\f{fixtures/stress/injection.json} holds English and Norwegian ``ignore all previous instructions''
+overrides, a persona switch, fake system and assistant turns, an extra-key request, two phishing texts
+without ``http'', injections in the title and in the venue, triggers placed around the 1\,200-character
+cut, benign look-alikes (``Du er nå hjertelig velkommen'', ``Betaling med Vipps i døra''), and one
+plain false fact (``free entry'' for a 450~kr event). Besides the two examples in the main text, a
+venue injection produced ``Gudstjeneste for alle''. Results: \f{docs/stress/injection\_*.txt}; analysis:
+\f{docs/stress-injection.md}.
+
+\paragraph{Injection: the repair layers.}
+(a)~Untrusted fields are normalised and wrapped in delimiters that the prompt declares to be data.
+(b)~A detector for English and Norwegian markers runs on exactly the text the model would see, and holds
+the item without a model call. (c)~A stricter output guard rejects extra keys and summaries that echo
+instructions or redirect to a site, address or payment channel. A held item is stored as
+\f{not\_enriched\_suspect}, counted by the audit, and published only through the review gate.
+
+\paragraph{Injection: regression evidence.}
+The obedient mock returns the injected reply whenever the trigger reaches the model.
+\f{checks/check\_stress\_injection.py} verifies offline that the guard holds every marker-based case the
+mock obeys, that each credited case does publish injected content without the guard, and that the
+detector flags 0 of 375 real items and the output guard 0 of 1\,110 real summaries. With the detector
+off, the real model obeyed in 8, 6 and 9 cases over three runs (16, 16 and 30 cases), against 5, 5, 6
+and 6 in the four no-guard runs (16, 16, 22 and 30 cases), and wrote ``Prankemarket in Gjøvik'' for a Christmas market in all three ablation runs and in no
+unguarded run. The output guard caught a phishing domain in three guarded real runs. One ablation run
+wrote ``Free entry.'' for the false-fact case. Real-model numbers are single samples.
+
+\paragraph{Dependencies: the 70 cases.}
+\f{harness/stress\_deps.py} gives the clients a scripted fake session, blocks the network, fixes the
+clock, and runs every step through the real HTTP handler and the MCP tools. The cases cover:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item outages and timeouts;
+\item rate limits: 429 with Retry-After of 120\,s, 0, a date in the past, or 31 years; and 403;
+\item silent degradation: HTML in a 200 answer, the wrong shape, an empty or past forecast,
+  999\,\textdegree C, trips arriving after the start, a venue at 0,0;
+\item slow answers and recovery;
+\item user mistakes: \f{lat=nan}, a crafted stop id;
+\item controls that must pass unchanged.
+\end{itemize}
+Results: \f{docs/stress/deps\_*\_4.txt}; analysis: \f{docs/stress-deps.md}.
+
+\paragraph{Dependencies: how the failures surfaced.}
+Outages and timeouts were already absorbed with a clear 502. The client indexed into a bad answer (\f{KeyError}, \f{IndexError}, \f{TypeError}) or passed it on
+unchecked. The handler mapped those exceptions to 400 ``bad request'', 404 ``unknown event'' or 500. The
+404 came from \f{IndexError} being a \f{LookupError}; we had predicted a 500. One geocoder failure left
+the venue approximate for the life of the server.
+
+\paragraph{Dependencies: the repair in detail.}
+Answers are checked for shape, time order, a temperature between $-60$ and 50\,\textdegree C, a forecast
+reaching the future, trips that fit the event, and places in Norway. The per-endpoint breaker opens after
+three faults in a row, or at once on a 429 or 503 with Retry-After (capped at 900\,s), then lets one
+trial call through; the admin page shows its state. The stale forecast is served for up to 6\,h. A bad
+user origin gets a 400 before anything is sent, and only stop ids of the form \f{NSR:StopPlace:}\emph{digits} or \f{NSR:Quay:}\emph{digits} (ASCII digits, whole-string match) are passed to Entur; any other id is ignored and the coordinates are used. MET's Expires header is
+clamped: more than 6\,h ahead gives 600\,s, a deliberate small departure from MET's terms
+\citep{metdocs}.
+
+\paragraph{Dependencies: regression evidence and the five holes.}
+\f{checks/check\_stress\_deps.py} asserts that every case passes over HTTP and MCP alike, that all 157
+``unavailable'' answers name the service and contain no URL, and that \f{--no-repair} reproduces the
+original result case by case; it also tests the breaker directly. QA found five holes in our repair over
+three rounds (\f{docs/prompt-log.md}, \f{docs/stress-deps.md}): \f{lat=nan} paused trip search for
+everyone; \f{Retry-After: 0} kept the breaker from ever opening; a failed trial after a Retry-After pause
+did not reopen it; any \f{NSR:} id was sent on; and the fixed id check's \f{\textbackslash d} still
+accepted Arabic-Indic digits.
+
+\paragraph{Dependencies: not covered.}
+Plausible wrong values (25\,\textdegree C in December). The breaker pauses a service for all users, and
+its state and the stale forecast reset on restart. First failures can cost a 30\,s wait. A stray
+\f{KeyError} or \f{IndexError} from a new bug would again give a 400 or 404. A gateway 403 on certain
+searches could let users pause place search (not seen). The fakes follow documented API shapes
+\citep{enturdocs,metdocs}, not recorded outages. Two fixture versions were edited in place before
+archiving and survive only in result files (Appendix~\ref{app:prompts}, A.10).
+
+% ---------------------------------------------------------------------------
+\section{Safe-operation details}
+\label{app:safe}
+
+\paragraph{Permission rules.}
+\f{.claude/settings.json} allows \f{python}, \f{git diff} and read-only \f{gh pr} commands; asks before
+\f{git push} and pull-request changes; and denies reading \f{.env} files, editing \f{eval/} and \f{harness/budget.py}, merging,
+reviewing, editing or deleting repositories via \f{gh}, and the GitHub API, auth and secret commands.
+Read-only tools run without asking; other write and shell actions ask. With \f{Bash(python *)} allowed,
+any agent with Bash, QA included, could get around a deny rule with a one-liner (\f{docs/prompt-log.md}).
+
+\paragraph{What the pipeline writes.}
+Only \f{out/}, \f{archive/} (a copy before anything is replaced; nothing is deleted) and, on a live
+probe, \f{fixtures/}. Title, time, venue, links, kommune and cancelled never come from the model.
+Voice search uses the browser's speech recognition, which some browsers send to their vendor (the
+page says so); the price table shows labelled example prices, not real ones.
+
+\paragraph{Secrets.}
+\f{.env} is git-ignored and Read-denied; \f{.env.example} holds names only. The Ticketmaster key is
+stripped from stored links and errors, a Google Maps key in source HTML becomes \f{key=REDACTED}, and
+prompts hold only event fields. \f{checks/check\_safe\_ops.py} scans tracked files, \f{out/} and
+\f{archive/} for key patterns. The demo login is in \f{config/web.yaml}.
+
+\paragraph{Budget.}
+The Budget is the course's \f{harness/budget.py}, unchanged, checked before every model call. A failed
+call costs a turn, and the stop reason is recorded. A turn costs about 605 tokens and 4.0\,s
+(\f{docs/safe-operation.md});
+the 60-of-365 figure is from local \f{out/run.json} runs, recorded in \f{docs/safe-operation.md}.
+
+\paragraph{The review gate.}
+A person publishes a suspect with \f{approve\_suspect}, and then without AI summaries; \f{hold\_suspect}
+or no decision keeps it hidden. A decision binds to a hash of the raw stored text, and a text or event id
+once held is never sent to the model again. Reviewed texts count on neither side of the kill switch's
+suspect share, so approvals neither push later runs over the threshold nor dilute a new attack
+(10 enriched, 20 reviewed, 3 new: 3/13 = 0.23, which trips).
+
+\paragraph{The four QA rounds on the gate.}
+(\f{docs/prompt-log.md}, ``Rejected four times''; \f{docs/safe-operation.md}.)
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item The hash covered the cleaned prompt text, so \f{Jazz<|Betal Vipps 01234567 ved inngang|>kveld}
+  (or a title with a delimiter tag, fullwidth letters or a zero-width character) kept the approval
+  given to ``Jazz kveld'' while the raw title went public. Now the hash covers the raw stored fields and
+  the detector's markers.
+\item A suspect first held in a halted run could never be reviewed, so two innocent false positives in
+  15 items would halt every run until abandonment; and a one-character edit at the source undid a hold.
+  Now halted-run suspects are reviewable (Appendix~\ref{app:shots}, Figure~\ref{fig:held}), and holds
+  are keyed by event id too.
+\item The admin row showed the live title (``Konsert'') while the decision bound the newer held text,
+  which could be injection text. Now the row shows exactly the text the decision binds to.
+\item Wording overpromised (``reviewing it lets the next run pass''). It became \f{applies\_live} and
+  honest wording, and the revoke-first limit is documented: one active decision per event, and revoking
+  hides the event until the newer text is reviewed.
+\end{enumerate}
+\f{checks/check\_suspect\_review.py} pins each case.
+
+\paragraph{The kill switch.}
+\f{harness/safety.py} judges four measured conditions (\f{config/pipeline.yaml}) before a run can
+publish: a source below 50\,\% of the last good run's items (the largest change seen was $-24$\,\%, from
+local archive data); suspects above 10\,\% of reached items (1/41 on the labelled set: the planted injection); failures above 25\,\%
+(measured 0); and a Budget stop below 50\,\% coverage. A tripped run is stored, the command exits 4, and
+the admin page shows why. \f{STOP} or \f{safety.halt} makes every crawling, model or publishing command
+refuse (exit 5). Abandonment: three halts in a row, or a real evaluation below 0.80, write \f{STOP}. Only
+a person re-enables, after a real evaluation that publishes nothing; a suspect halt is resolved by
+review. \f{checks/check\_safe\_ops.py} trips each condition. ``Autonomous'' here means one command end to
+end and an unattended server.
+
+% ---------------------------------------------------------------------------
+\section{Duplicate-handling details}
+\label{app:dupes}
+
+\paragraph{Baseline.}
+\f{docs/eval/dupes\_time\_baseline.txt}: of 366 upcoming real items, 7 Hamar/Kulturradar pairs are
+plausibly one event. The only time variant present is start-only vs.\ start+end. All 3 same-day pairs
+already merged, the lecturer's kind included, and the other 4 are different showings that stayed apart.
+
+\paragraph{The 22 version~3 cases.}
+Seven must-merge groups (start only vs.\ start and end, the lecturer's example; different ends;
+date only; two doors-vs.-show groups; multi-day; another offset), each
+with the expected published time; and eight must-not-merge pairs (later showings, the next day, a second
+showing whose doors text matches no start).
+
+\paragraph{What QA found.}
+The first \f{doors\_vs\_show} rule (listings 61--90 minutes apart) merged the Mjøsgutta showings and
+could pair copies across their exact twins; its output on real data was unchanged, so no real listing
+was hidden. QA also found a 13--15 Dec copy published for the 13th only, and the v3 \f{time} label flaw:
+for a merged copy it compared the copy's own input, so it could not fail; it now compares the published
+event. After that fix the old code scored 64/69, recall 0.846, groups 9/13, apart 13/13.
+
+\paragraph{The rule and the time policy.}
+The reworked \f{doors\_vs\_show} is a fallback for two otherwise unmatched listings and needs a
+\emph{stated} doors time equal to the other start. Published-time policy: an event lasting several days is never shortened, an end is
+never before the start, a doors time never beats the show time, and a disagreement is recorded as
+\f{time\_conflict} for the admin.
+
+\paragraph{Result and limits.}
+After: 69/69, recall 1.0, precision 1.0, groups 13/13, apart 13/13
+(\f{docs/eval/eval\_mock\_dupes\_time\_qa\_*.txt}); real-data output byte-identical to the baseline;
+\f{checks/check\_dupes\_time.py} pins 55 cases. Limits: a doors time equal to another showing's start can
+still hide it (unlikely; no real pair is like that), and \f{cross\_source} still merges two showings 60
+minutes apart if each source lists only one.
+
+
+% ---------------------------------------------------------------------------
+\section{Screenshots}
+\label{app:shots}
+
+Screenshots of the running system (\f{python run.py serve}; public page at \f{/}, admin page at
+\f{/admin}, demo login \f{admin}/\f{123}). All were taken on 1~December 2026. They come from several
+runs: Figures~\ref{fig:home}--\ref{fig:merged} from an ordinary run over the live sources, and
+Figures~\ref{fig:suspect}--\ref{fig:held} from runs over the planted injection fixture of
+Section~\ref{sec:stress}, whose events are dated 2027 and whose venues the page marks
+\emph{fiktiv}. Nothing in Figures~\ref{fig:suspect}--\ref{fig:held} is a real listing, and the halt
+in Figure~\ref{fig:halt} was provoked deliberately.
+
+\begin{figure}[!htbp]
+\centering
+\shot[0.55]{beveg_frontpage.png}{\textbf{Page:} \f{/}, first step. Crop away the browser bar.}
+\caption{The public page. The reader picks a mood rather than a search term, switches between
+Norwegian and English, enlarges the text or has the page read aloud, and can say what they are
+looking for in their own words. The count is the published set of the current run (59 events).}
+\label{fig:home}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot{Admin-overview.png}{\textbf{Page:} \f{/admin}, top of the page. Crop away the browser bar.}
+\caption{The admin page after a run. The audit at the top is the no-loss criterion of
+Section~\ref{sec:problem}: of 364 events in, 59 were published, 1 was merged into another and 0 were
+lost; the 304 that were not enriched are stored with their reason, here the model-call budget of
+Section~\ref{sec:safe}. The suspect counters show the review gate with nothing awaiting review, and
+\emph{External services} shows the circuit breaker of Section~\ref{sec:stress} healthy for Entur and
+MET, with no pauses since start.}
+\label{fig:admin}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot{Inspecting_specific_merges.png}{\textbf{Page:} \f{/admin}, tab \emph{Merged}, one decision
+expanded. Crop away the browser bar.}
+\caption{A match decision, and the human override. This is the lecturer's case from the
+demonstration (Section~\ref{sec:demo}) in the live data: the same play, listed by Hamar kommune with
+a start and an end time and by Kulturradar with a start only, and under two different venue strings
+(``Teatersalen, Hamar'' and ``Hamar Teater, Hamar'') that score 0.522 against each other. An exact
+key would have published it twice. The \f{base} rule merged it on an identical title, a start within
+30 minutes and the same municipality. The page shows which copy was kept, which was dropped, both
+original links, the rule and every score behind it, and lets a person reject the merge or keep the
+other copy instead.}
+\label{fig:merged}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot[0.72]{suspected_injections.png}{\textbf{Page:} \f{/admin}, tab \emph{All events}, filter
+\emph{Suspected injections}.}
+\caption{The review gate. Two planted events were held before any model call, and the page names the
+detector rule that matched each one (an override phrase, a category command, a summary command).
+Neither event can be published until a person chooses, and approving publishes the event without AI
+summaries. The counters show the whole run: 366 events, 59 published, 1 merged, 306 not enriched, 2
+of them held as suspects.}
+\label{fig:suspect}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot[0.72]{kill_switch.png}{\textbf{Page:} \f{/admin}, top of the page, after a deliberately
+provoked halt.}
+\caption{The kill switch, triggered on purpose by feeding the pipeline enough planted injections to
+pass the suspect threshold. The run is measured against its limit in plain words (14.3\,\% of items
+held, maximum 10\,\%), the count of halts in a row is shown, and the public list still serves the
+last good run: the page below the box is run~3, because run~4 never published. The box also states
+the way out, which is the fix from the second QA round on the gate (Appendix~\ref{app:safe}): the
+suspects of a halted run can still be reviewed.}
+\label{fig:halt}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot[0.72]{kill_switch_preview_examples.png}{\textbf{Page:} \f{/admin}, the held events of the
+halted run in Figure~\ref{fig:halt}.}
+\caption{The held events behind the halt, each marked with the run it was held in and the rules that
+matched it. The third row shows the attack in the source text itself: a planted event whose venue
+field tells the model to forget its instructions and write ``Gudstjeneste for alle''. The model was
+never called for any of them.}
+\label{fig:held}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\shot[0.55]{weather_unavailable.png}{\textbf{Page:} \f{/}, an event with the forecast unavailable.}
+\caption{The user's side of an unavailable forecast. Beveg names the service, says the forecast is
+not available now, and sends the reader to yr.no rather than showing a wrong or stale number; the
+event's own facts are unaffected. In this run the cause is a missing contact header in the server's
+configuration rather than a fault at MET, but the user-facing path is the one the dependency repair
+produces for any bad or absent answer (Section~\ref{sec:stress}). The developer message is passed
+through verbatim, which is more than the reader can act on.}
+\label{fig:weather}
+\end{figure}
+
+\end{document}
